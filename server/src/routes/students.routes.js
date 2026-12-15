@@ -139,6 +139,28 @@ router.get("/me/attendance", requireRole("student"), requirePasswordChanged, asy
   } catch(error) { next(error); }
 });
 
+// STUDENT: VIEW ONLY THEIR OWN CLASS / SECTION TIMETABLE
+router.get("/me/timetable", requireRole("student"), requirePasswordChanged, async(req,res,next)=>{
+  try {
+    const own=await pool.query("SELECT class_id,section_id FROM students WHERE user_id=$1 LIMIT 1",[req.user.id]);
+    if(!own.rows.length)return res.status(404).json({success:false,message:"Student profile not found"});
+    const {class_id,section_id}=own.rows[0];
+    if(!class_id)return res.json({success:true,timetable:[]});
+    const result=await pool.query(`SELECT DISTINCT ON (t.day_of_week,t.period_number)
+      t.id,t.day_of_week,t.period_number,t.subject,t.start_time,t.end_time,t.teacher_name,t.room,
+      c.name AS class_name,s.name AS section_name
+      FROM class_timetable t
+      JOIN classes c ON c.id=t.class_id
+      LEFT JOIN sections s ON s.id=t.section_id
+      WHERE t.class_id=$1 AND (t.section_id IS NULL OR t.section_id=$2)
+      ORDER BY t.day_of_week,t.period_number,(t.section_id IS NOT NULL) DESC`,[class_id,section_id]);
+    const order={Monday:1,Tuesday:2,Wednesday:3,Thursday:4,Friday:5,Saturday:6,Sunday:7};
+    result.rows.sort((a,b)=>(order[a.day_of_week]||8)-(order[b.day_of_week]||8)||a.period_number-b.period_number);
+    res.set("Cache-Control","no-store");
+    res.json({success:true,timetable:result.rows});
+  } catch(error){next(error);}
+});
+
 // ADMIN / SUPER ADMIN: VIEW STUDENTS
 router.get(
   "/",
