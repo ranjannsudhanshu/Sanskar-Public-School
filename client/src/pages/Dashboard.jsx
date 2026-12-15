@@ -1,0 +1,477 @@
+
+import { useEffect, useState } from "react";
+import {
+  LayoutDashboard,
+  Users,
+  GraduationCap,
+  ShieldCheck,
+  BookOpen,
+  UserCircle,
+  LogOut,
+  RefreshCw,
+  Menu,
+  X,
+  AlertCircle,
+  School,
+  ClipboardList,
+  CalendarDays
+} from "lucide-react";
+import api from "../lib/api";
+import "./Dashboard.css";
+
+function Dashboard({ user, onLogout }) {
+  const [activeTab, setActiveTab] = useState("overview");
+  const [students, setStudents] = useState([]);
+  const [admins, setAdmins] = useState([]);
+  const [studentProfile, setStudentProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const role = user?.role || "student";
+  const isSuperAdmin = role === "super_admin";
+  const isAdmin = role === "admin";
+  const isStudent = role === "student";
+
+  const loadDashboard = async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      if (isStudent) {
+        const response = await api.get("/students/me");
+        const data = response.data;
+        setStudentProfile(data.student || data.profile || data.data || data);
+      }
+
+      if (isAdmin || isSuperAdmin) {
+        const requests = [api.get("/students")];
+
+        if (isSuperAdmin) {
+          requests.push(api.get("/admins"));
+        }
+
+        const responses = await Promise.allSettled(requests);
+
+        if (responses[0].status === "fulfilled") {
+          const data = responses[0].value.data;
+          setStudents(data.students || data.data || []);
+        } else {
+          setStudents([]);
+          setError(
+            responses[0].reason?.response?.data?.message ||
+            "Unable to load student records. Check your permissions."
+          );
+        }
+
+        if (isSuperAdmin && responses[1].status === "fulfilled") {
+          const data = responses[1].value.data;
+          setAdmins(data.admins || data.data || []);
+        }
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Dashboard data could not be loaded. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadDashboard();
+  }, [role]);
+
+  const navigation = [
+    { id: "overview", label: "Overview", icon: LayoutDashboard }
+  ];
+
+  if (isSuperAdmin) {
+    navigation.push(
+      { id: "admins", label: "Admin Management", icon: ShieldCheck },
+      { id: "students", label: "Students", icon: GraduationCap }
+    );
+  }
+
+  if (isAdmin) {
+    navigation.push(
+      { id: "students", label: "Students", icon: GraduationCap }
+    );
+  }
+
+  if (isStudent) {
+    navigation.push(
+      { id: "profile", label: "My Profile", icon: UserCircle }
+    );
+  }
+
+  const displayName = user?.full_name || user?.name || "User";
+
+  const StatCard = ({ title, value, icon: Icon, description }) => (
+    <div className="dash-stat-card">
+      <div className="dash-stat-top">
+        <div>
+          <span>{title}</span>
+          <h2>{value}</h2>
+        </div>
+        <div className="dash-stat-icon">
+          <Icon size={23} />
+        </div>
+      </div>
+      <p>{description}</p>
+    </div>
+  );
+
+  const renderOverview = () => {
+    if (isStudent) {
+      return (
+        <>
+          <div className="dash-welcome">
+            <div>
+              <span className="dash-eyebrow">STUDENT PORTAL</span>
+              <h2>Welcome, {displayName}!</h2>
+              <p>Your personal school dashboard.</p>
+            </div>
+            <div className="dash-welcome-icon"><GraduationCap size={42} /></div>
+          </div>
+
+          <div className="dash-stats">
+            <StatCard
+              title="My Account"
+              value="Active"
+              icon={UserCircle}
+              description="Your student account status"
+            />
+            <StatCard
+              title="My Class"
+              value={studentProfile?.class_name || "—"}
+              icon={BookOpen}
+              description="Your current class"
+            />
+            <StatCard
+              title="Section"
+              value={studentProfile?.section_name || "—"}
+              icon={School}
+              description="Your assigned section"
+            />
+          </div>
+
+          <div className="dash-panel">
+            <h3><ClipboardList size={20} /> Student Information</h3>
+            {studentProfile ? (
+              <div className="dash-profile-grid">
+                <ProfileField label="Student Name" value={studentProfile.full_name || studentProfile.name} />
+                <ProfileField label="Admission Number" value={studentProfile.admission_number} />
+                <ProfileField label="Roll Number" value={studentProfile.roll_number} />
+                <ProfileField label="Class" value={studentProfile.class_name} />
+              </div>
+            ) : (
+              <p className="dash-muted">Your student profile is not available yet.</p>
+            )}
+          </div>
+        </>
+      );
+    }
+
+    return (
+      <>
+        <div className="dash-welcome">
+          <div>
+            <span className="dash-eyebrow">
+              {isSuperAdmin ? "SUPER ADMIN CONTROL PANEL" : "SCHOOL ADMINISTRATION"}
+            </span>
+            <h2>Welcome, {displayName}!</h2>
+            <p>Manage school information from your dashboard.</p>
+          </div>
+          <div className="dash-welcome-icon"><School size={42} /></div>
+        </div>
+
+        <div className="dash-stats">
+          <StatCard
+            title="Total Students"
+            value={students.length}
+            icon={GraduationCap}
+            description="Student records available"
+          />
+
+          {isSuperAdmin && (
+            <StatCard
+              title="Total Admins"
+              value={admins.length}
+              icon={ShieldCheck}
+              description="School administrator accounts"
+            />
+          )}
+
+          <StatCard
+            title="Your Role"
+            value={isSuperAdmin ? "Super Admin" : "Admin"}
+            icon={UserCircle}
+            description="Your account access level"
+          />
+        </div>
+
+        <div className="dash-panel">
+          <h3><LayoutDashboard size={20} /> Quick Access</h3>
+          <div className="dash-quick-grid">
+            {isSuperAdmin && (
+              <button onClick={() => setActiveTab("admins")}>
+                <ShieldCheck />
+                <span>Admin Management</span>
+              </button>
+            )}
+            <button onClick={() => setActiveTab("students")}>
+              <GraduationCap />
+              <span>Student Records</span>
+            </button>
+            <div className="dash-coming-soon">
+              <CalendarDays />
+              <span>Attendance</span>
+              <small>Coming soon</small>
+            </div>
+            <div className="dash-coming-soon">
+              <BookOpen />
+              <span>Examinations</span>
+              <small>Coming soon</small>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  };
+
+  const renderStudents = () => (
+    <div className="dash-panel">
+      <div className="dash-panel-heading">
+        <div>
+          <h3><GraduationCap size={21} /> Student Records</h3>
+          <p>Student information registered in the school ERP.</p>
+        </div>
+        <button className="dash-refresh" onClick={loadDashboard}>
+          <RefreshCw size={16} /> Refresh
+        </button>
+      </div>
+
+      {students.length === 0 ? (
+        <div className="dash-empty">
+          <Users size={35} />
+          <h4>No student records found</h4>
+          <p>Student records will appear here when available.</p>
+        </div>
+      ) : (
+        <div className="dash-table-wrap">
+          <table className="dash-table">
+            <thead>
+              <tr>
+                <th>Admission No.</th>
+                <th>Student Name</th>
+                <th>Class</th>
+                <th>Section</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {students.map((student) => (
+                <tr key={student.id}>
+                  <td>{student.admission_number || "—"}</td>
+                  <td>{student.full_name || student.name || "—"}</td>
+                  <td>{student.class_name || "—"}</td>
+                  <td>{student.section_name || "—"}</td>
+                  <td>
+                    <span className={`dash-status ${student.status || "active"}`}>
+                      {student.status || "active"}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderAdmins = () => (
+    <div className="dash-panel">
+      <div className="dash-panel-heading">
+        <div>
+          <h3><ShieldCheck size={21} /> Admin Management</h3>
+          <p>Administrator accounts managed by Super Admin.</p>
+        </div>
+        <button className="dash-refresh" onClick={loadDashboard}>
+          <RefreshCw size={16} /> Refresh
+        </button>
+      </div>
+
+      {admins.length === 0 ? (
+        <div className="dash-empty">
+          <ShieldCheck size={35} />
+          <h4>No additional admins found</h4>
+          <p>Administrator accounts will appear here.</p>
+        </div>
+      ) : (
+        <div className="dash-table-wrap">
+          <table className="dash-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>User ID</th>
+                <th>Email</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {admins.map((admin) => (
+                <tr key={admin.id}>
+                  <td>{admin.full_name || "—"}</td>
+                  <td>{admin.user_id || "—"}</td>
+                  <td>{admin.email || "—"}</td>
+                  <td>
+                    <span className={`dash-status ${admin.status || "active"}`}>
+                      {admin.status || "active"}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderProfile = () => (
+    <div className="dash-panel">
+      <h3><UserCircle size={21} /> My Student Profile</h3>
+      {studentProfile ? (
+        <div className="dash-profile-grid">
+          <ProfileField label="Full Name" value={studentProfile.full_name || studentProfile.name} />
+          <ProfileField label="Admission Number" value={studentProfile.admission_number} />
+          <ProfileField label="Roll Number" value={studentProfile.roll_number} />
+          <ProfileField label="Class" value={studentProfile.class_name} />
+          <ProfileField label="Section" value={studentProfile.section_name} />
+          <ProfileField label="Date of Birth" value={studentProfile.date_of_birth} />
+          <ProfileField label="Guardian Name" value={studentProfile.guardian_name} />
+          <ProfileField label="Guardian Phone" value={studentProfile.guardian_phone} />
+          <ProfileField label="Address" value={studentProfile.address} />
+        </div>
+      ) : (
+        <p className="dash-muted">Profile information is not available.</p>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="school-dashboard">
+      <aside className={`dash-sidebar ${menuOpen ? "open" : ""}`}>
+        <div className="dash-brand">
+          <div className="dash-brand-icon"><GraduationCap size={28} /></div>
+          <div>
+            <strong>SANSKAR</strong>
+            <span>PUBLIC SCHOOL</span>
+          </div>
+          <button className="dash-mobile-close" onClick={() => setMenuOpen(false)}>
+            <X />
+          </button>
+        </div>
+
+        <div className="dash-user-card">
+          <div className="dash-avatar">{displayName.charAt(0).toUpperCase()}</div>
+          <div>
+            <strong>{displayName}</strong>
+            <span>{role.replace("_", " ")}</span>
+          </div>
+        </div>
+
+        <span className="dash-nav-label">MAIN MENU</span>
+        <nav className="dash-navigation">
+          {navigation.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              className={activeTab === id ? "active" : ""}
+              onClick={() => {
+                setActiveTab(id);
+                setMenuOpen(false);
+              }}
+            >
+              <Icon size={19} />
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="dash-sidebar-bottom">
+          <div className="dash-sidebar-note">
+            <School size={20} />
+            <span>Learning today,<br />leading tomorrow.</span>
+          </div>
+          <button className="dash-logout" onClick={onLogout}>
+            <LogOut size={19} /> Sign Out
+          </button>
+        </div>
+      </aside>
+
+      {menuOpen && (
+        <button
+          className="dash-mobile-overlay"
+          aria-label="Close menu"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+
+      <section className="dash-main">
+        <header className="dash-topbar">
+          <button className="dash-mobile-menu" onClick={() => setMenuOpen(true)}>
+            <Menu />
+          </button>
+          <div>
+            <span>Sanskar Public School</span>
+            <strong>{navigation.find((item) => item.id === activeTab)?.label || "Dashboard"}</strong>
+          </div>
+          <button className="dash-top-refresh" onClick={loadDashboard} title="Refresh dashboard">
+            <RefreshCw size={18} />
+          </button>
+        </header>
+
+        <main className="dash-content">
+          {loading ? (
+            <div className="dash-loading">
+              <RefreshCw className="dash-spin" size={28} />
+              <p>Loading your dashboard...</p>
+            </div>
+          ) : (
+            <>
+              {error && (
+                <div className="dash-error">
+                  <AlertCircle size={18} />
+                  {error}
+                </div>
+              )}
+
+              {activeTab === "overview" && renderOverview()}
+              {activeTab === "students" && (isAdmin || isSuperAdmin) && renderStudents()}
+              {activeTab === "admins" && isSuperAdmin && renderAdmins()}
+              {activeTab === "profile" && isStudent && renderProfile()}
+            </>
+          )}
+
+          <footer className="dash-footer">
+            © {new Date().getFullYear()} Sanskar Public School. All rights reserved.
+          </footer>
+        </main>
+      </section>
+    </div>
+  );
+}
+
+function ProfileField({ label, value }) {
+  return (
+    <div className="dash-profile-field">
+      <span>{label}</span>
+      <strong>{value || "Not available"}</strong>
+    </div>
+  );
+}
+
+export default Dashboard;

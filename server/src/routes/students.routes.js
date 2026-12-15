@@ -1,0 +1,442 @@
+
+import { Router } from "express";
+import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
+import { z } from "zod";
+
+import pool from "../config/db.js";
+import {
+  requireAuth,
+  requireRole,
+  requirePermission,
+  requirePasswordChanged,
+} from "../middleware/auth.middleware.js";
+
+const router = Router();
+
+router.use(requireAuth);
+
+const studentSchema = z.object({
+  full_name: z.string().trim().min(2).max(150),
+  email: z.string().trim().email().max(255),
+  phone: z.string().trim().max(20).optional().nullable(),
+  admission_number: z.string().trim().min(1).max(50),
+  roll_number: z.string().trim().max(30).optional().nullable(),
+  class_id: z.string().uuid().optional().nullable(),
+  section_id: z.string().uuid().optional().nullable(),
+  date_of_birth: z.string().optional().nullable(),
+  gender: z.string().trim().max(20).optional().nullable(),
+  address: z.string().trim().max(2000).optional().nullable(),
+  admission_date: z.string().optional().nullable(),
+  guardian_name: z.string().trim().max(150).optional().nullable(),
+  guardian_phone: z.string().trim().max(20).optional().nullable(),
+});
+
+const statusSchema = z.object({
+  status: z.enum(["active", "inactive", "transferred"]),
+});
+
+function generateCredentials() {
+  return {
+    userId: `STU${crypto.randomBytes(8).toString("hex").toUpperCase()}`,
+    temporaryPassword: crypto.randomBytes(18).toString("base64url"),
+  };
+}
+
+// STUDENT: VIEW OWN PROFILE
+router.get(
+  "/me",
+  requireRole("student"),
+  requirePasswordChanged,
+  async (req, res, next) => {
+    try {
+      const result = await pool.query(
+        `SELECT
+            s.id AS student_record_id,
+            s.admission_number,
+            s.roll_number,
+            s.date_of_birth,
+            s.gender,
+            s.address,
+            s.admission_date,
+            s.guardian_name,
+            s.guardian_phone,
+            s.status AS student_status,
+            u.id AS user_id,
+            u.user_id AS login_id,
+            u.full_name,
+            u.email,
+            u.phone,
+            c.name AS class_name,
+            sec.name AS section_name
+         FROM students s
+         JOIN users u ON u.id = s.user_id
+         LEFT JOIN classes c ON c.id = s.class_id
+         LEFT JOIN sections sec ON sec.id = s.section_id
+         WHERE s.user_id = $1
+         LIMIT 1`,
+        [req.user.id]
+      );
+
+      if (!result.rows.length) {
+        return res.status(404).json({
+          success: false,
+          message: "Student profile not found",
+        });
+      }
+
+      res.json({
+        success: true,
+        student: result.rows[0],
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+// ADMIN / SUPER ADMIN: VIEW STUDENTS
+router.get(
+  "/",
+  requireRole("super_admin", "admin"),
+  requirePasswordChanged,
+  requirePermission("students.view"),
+  async (req, res, next) => {
+    try {
+      const result = await pool.query(
+        `SELECT
+            s.id,
+            s.admission_number,
+            s.roll_number,
+            s.date_of_birth,
+            s.gender,
+            s.admission_date,
+            s.guardian_name,
+            s.guardian_phone,
+            s.status,
+            u.user_id AS login_id,
+            u.full_name,
+            u.email,
+            u.phone,
+            c.name AS class_name,
+            sec.name AS section_name
+         FROM students s
+         JOIN users u ON u.id = s.user_id
+         LEFT JOIN classes c ON c.id = s.class_id
+         LEFT JOIN sections sec ON sec.id = s.section_id
+         ORDER BY s.created_at DESC`
+      );
+
+      res.json({
+        success: true,
+        count: result.rows.length,
+        students: result.rows,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+// ADMIN / SUPER ADMIN: CREATE STUDENT
+router.post(
+  "/",
+  requireRole("super_admin", "admin"),
+  requirePasswordChanged,
+  requirePermission("students.manage"),
+  async (req, res, next) => {
+    const validation = studentSchema.safeParse(req.body);
+
+    if (!validation.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid student details",
+        errors: validation.error.issues.map((issue) => ({
+          field: issue.path.join("."),
+          message: issue.message,
+        })),
+      });
+    }
+
+    const data = validation.data;
+    const email = data.email.toLowerCase();
+
+    const client = await pool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      // Check duplicate email.
+      const existingEmail = await client.query(
+        "SELECT id FROM users WHERE LOWER(email) = $1 LIMIT 1",
+        [email]
+      );
+
+      if (existingEmail.rows.length) {
+        await client.query("ROLLBACK");
+        return res.status(409).json({
+          success: false,
+          message: "This email already belongs to an account.",
+        });
+      }
+
+      // Check duplicate admission number.
+      const existingAdmission = await client.query(
+        "SELECT id FROM students WHERE admission_number = $1 LIMIT 1",
+        [data.admission_number]
+      );
+
+      if (existingAdmission.rows.length) {
+        await client.query("ROLLBACK");
+        return res.status(409).json({
+          success: false,
+          message: "Admission number already exists.",
+        });
+      }
+
+      // Validate class.
+      if (data.class_id) {
+        const classResult = await client.query(
+          "SELECT id FROM classes WHERE id = $1",
+          [data.class_id]
+        );
+
+        if (!classResult.rows.length) {
+          await client.query("ROLLBACK");
+          return res.status(400).json({
+            success: false,
+            message: "Selected class does not exist.",
+          });
+        }
+      }
+
+      // Validate section and its class.
+      if (data.section_id) {
+        if (!data.class_id) {
+          await client.query("ROLLBACK");
+          return res.status(400).json({
+            success: false,
+            message: "Select a class before assigning a section.",
+          });
+        }
+
+        const sectionResult = await client.query(
+          `SELECT id FROM sections
+           WHERE id = $1 AND class_id = $2`,
+          [data.section_id, data.class_id]
+        );
+
+        if (!sectionResult.rows.length) {
+          await client.query("ROLLBACK");
+          return res.status(400).json({
+            success: false,
+            message: "Selected section does not belong to this class.",
+          });
+        }
+      }
+
+      const { userId, temporaryPassword } = generateCredentials();
+      const passwordHash = await bcrypt.hash(temporaryPassword, 12);
+
+      // Create login account.
+      const userResult = await client.query(
+        `INSERT INTO users (
+            user_id,
+            full_name,
+            email,
+            phone,
+            role,
+            status,
+            password_hash,
+            must_change_password,
+            created_by
+         )
+         VALUES ($1, $2, $3, $4, 'student', 'active', $5, TRUE, $6)
+         RETURNING id`,
+        [
+          userId,
+          data.full_name,
+          email,
+          data.phone || null,
+          passwordHash,
+          req.user.id,
+        ]
+      );
+
+      const newUserId = userResult.rows[0].id;
+
+      // Create student admission record.
+      const studentResult = await client.query(
+        `INSERT INTO students (
+            user_id,
+            admission_number,
+            roll_number,
+            class_id,
+            section_id,
+            date_of_birth,
+            gender,
+            address,
+            admission_date,
+            guardian_name,
+            guardian_phone,
+            status
+         )
+         VALUES (
+            $1, $2, $3, $4, $5, $6, $7,
+            $8, COALESCE($9::date, CURRENT_DATE),
+            $10, $11, 'active'
+         )
+         RETURNING id, admission_number`,
+        [
+          newUserId,
+          data.admission_number,
+          data.roll_number || null,
+          data.class_id || null,
+          data.section_id || null,
+          data.date_of_birth || null,
+          data.gender || null,
+          data.address || null,
+          data.admission_date || null,
+          data.guardian_name || null,
+          data.guardian_phone || null,
+        ]
+      );
+
+      // Record activity without storing the temporary password.
+      await client.query(
+        `INSERT INTO audit_logs (
+            actor_id,
+            action,
+            entity_type,
+            entity_id,
+            details
+         )
+         VALUES ($1, 'STUDENT_CREATED', 'student', $2, $3::jsonb)`,
+        [
+          req.user.id,
+          studentResult.rows[0].id,
+          JSON.stringify({
+            admission_number: data.admission_number,
+            login_id: userId,
+          }),
+        ]
+      );
+
+      await client.query("COMMIT");
+
+      res.status(201).json({
+        success: true,
+        message: "Student account created successfully.",
+        student: {
+          id: studentResult.rows[0].id,
+          admission_number: studentResult.rows[0].admission_number,
+          full_name: data.full_name,
+          email,
+        },
+        credentials: {
+          user_id: userId,
+          temporary_password: temporaryPassword,
+          must_change_password: true,
+        },
+        warning: "Save these credentials securely. The temporary password is shown only once.",
+      });
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      next(error);
+    } finally {
+      client.release();
+    }
+  }
+);
+
+// ADMIN / SUPER ADMIN: CHANGE STUDENT STATUS
+router.patch(
+  "/:id/status",
+  requireRole("super_admin", "admin"),
+  requirePasswordChanged,
+  requirePermission("students.manage"),
+  async (req, res, next) => {
+    const validation = statusSchema.safeParse(req.body);
+
+    if (!validation.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Status must be active, inactive or transferred.",
+      });
+    }
+
+    const client = await pool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      const studentResult = await client.query(
+        `SELECT id, user_id
+         FROM students
+         WHERE id = $1
+         FOR UPDATE`,
+        [req.params.id]
+      );
+
+      if (!studentResult.rows.length) {
+        await client.query("ROLLBACK");
+        return res.status(404).json({
+          success: false,
+          message: "Student not found.",
+        });
+      }
+
+      const student = studentResult.rows[0];
+      const { status } = validation.data;
+
+      await client.query(
+        "UPDATE students SET status = $1 WHERE id = $2",
+        [status, student.id]
+      );
+
+      // Inactive/transferred students cannot log in.
+      const accountStatus = status === "active" ? "active" : "inactive";
+
+      await client.query(
+        "UPDATE users SET status = $1, updated_at = NOW() WHERE id = $2",
+        [accountStatus, student.user_id]
+      );
+
+      if (accountStatus !== "active") {
+        await client.query(
+          `UPDATE user_sessions
+           SET revoked_at = NOW()
+           WHERE user_id = $1 AND revoked_at IS NULL`,
+          [student.user_id]
+        );
+      }
+
+      await client.query(
+        `INSERT INTO audit_logs (
+            actor_id, action, entity_type, entity_id, details
+         )
+         VALUES ($1, 'STUDENT_STATUS_UPDATED', 'student', $2, $3::jsonb)`,
+        [
+          req.user.id,
+          student.id,
+          JSON.stringify({ status }),
+        ]
+      );
+
+      await client.query("COMMIT");
+
+      res.json({
+        success: true,
+        message: "Student status updated successfully.",
+        status,
+      });
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      next(error);
+    } finally {
+      client.release();
+    }
+  }
+);
+
+export default router;
