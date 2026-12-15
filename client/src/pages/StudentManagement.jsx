@@ -1,31 +1,157 @@
-import { useEffect, useState } from "react";
-import { GraduationCap, UserPlus, RefreshCw, Copy, CheckCircle2, AlertCircle } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  GraduationCap, UserPlus, RefreshCw, Copy, CheckCircle2, AlertCircle,
+  Eye, Search, X, CalendarCheck, Wallet, Award, UserRound, FileText
+} from "lucide-react";
 import api from "../lib/api";
 import "./AccountManagement.css";
 
-const emptyForm = { full_name:"", email:"", phone:"", admission_number:"", roll_number:"", date_of_birth:"", gender:"", address:"", guardian_name:"", guardian_phone:"" };
+const emptyForm = {
+  full_name:"", email:"", phone:"", admission_number:"", roll_number:"",
+  date_of_birth:"", gender:"", address:"", guardian_name:"", guardian_phone:""
+};
+const date = value => value ? new Date(value).toLocaleDateString("en-IN") : "Not provided";
+const money = value => new Intl.NumberFormat("en-IN", { style:"currency", currency:"INR", maximumFractionDigits:0 }).format(Number(value || 0));
+
 export default function StudentManagement({ canCreate = false }) {
-  const [students,setStudents]=useState([]), [form,setForm]=useState(emptyForm), [open,setOpen]=useState(false);
-  const [credentials,setCredentials]=useState(null), [loading,setLoading]=useState(true), [saving,setSaving]=useState(false), [error,setError]=useState(""), [notice,setNotice]=useState("");
-  const load=async()=>{setLoading(true);setError("");try{const r=await api.get("/students");setStudents(r.data.students||[]);}catch(e){setError(e.response?.data?.message||"Could not load student records.");}finally{setLoading(false);}};
+  const [students,setStudents]=useState([]);
+  const [form,setForm]=useState(emptyForm);
+  const [open,setOpen]=useState(false);
+  const [credentials,setCredentials]=useState(null);
+  const [loading,setLoading]=useState(true);
+  const [saving,setSaving]=useState(false);
+  const [error,setError]=useState("");
+  const [notice,setNotice]=useState("");
+  const [search,setSearch]=useState("");
+  const [selected,setSelected]=useState(null);
+  const [profileLoading,setProfileLoading]=useState(false);
+
+  const load=async()=>{
+    setLoading(true);setError("");
+    try{const r=await api.get("/students");setStudents(r.data.students||[]);}
+    catch(e){setError(e.response?.data?.message||"Could not load student records.");}
+    finally{setLoading(false);}
+  };
   useEffect(()=>{load();},[]);
-  const create=async(e)=>{e.preventDefault();setSaving(true);setError("");setNotice("");setCredentials(null);try{const r=await api.post("/students",form);setCredentials(r.data.credentials);setNotice("Student account created. Save the credentials securely; the temporary password is shown only once.");setForm(emptyForm);setOpen(false);await load();}catch(e){setError(e.response?.data?.message||"Could not create student account.");}finally{setSaving(false);}};
-  const copy=async(value)=>{try{await navigator.clipboard.writeText(value);setNotice("Copied to clipboard.");}catch{setNotice("Please select and copy the credential manually.");}};
-  return <section className="account-panel"><div className="account-heading"><div><span className="dash-eyebrow">{canCreate?"SUPER ADMIN CONTROL":"STUDENT RECORDS"}</span><h2><GraduationCap size={23}/> Student Management</h2><p>{canCreate?"Create student accounts with generated login IDs and temporary passwords.":"View student admission and account records."}</p></div>{canCreate&&<button className="account-primary" onClick={()=>{setOpen(v=>!v);setCredentials(null);}}><UserPlus size={17}/>{open?"Close Form":"Add Student"}</button>}</div>
-  {error&&<div className="account-alert error"><AlertCircle size={17}/>{error}</div>}{notice&&<div className="account-alert success"><CheckCircle2 size={17}/>{notice}</div>}
-  {credentials&&<div className="credential-card"><h3>New Student Login Credentials</h3><p>Give these credentials to the student or parent. Student must change the temporary password after first login.</p><div><span>User ID</span><strong>{credentials.user_id}</strong><button onClick={()=>copy(credentials.user_id)}><Copy size={15}/> Copy</button></div><div><span>Temporary Password</span><strong>{credentials.temporary_password}</strong><button onClick={()=>copy(credentials.temporary_password)}><Copy size={15}/> Copy</button></div></div>}
-  {open&&canCreate&&<form className="account-form" onSubmit={create}><h3>Create Student Account</h3><div className="account-fields">
-  <label>Student Full Name<input required minLength="2" maxLength="150" value={form.full_name} onChange={e=>setForm({...form,full_name:e.target.value})}/></label>
-  <label>Student Email<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label>
-  <label>Phone Number<input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label>
-  <label>Admission Number<input required value={form.admission_number} onChange={e=>setForm({...form,admission_number:e.target.value})}/></label>
-  <label>Roll Number<input value={form.roll_number} onChange={e=>setForm({...form,roll_number:e.target.value})}/></label>
-  <label>Date of Birth<input type="date" value={form.date_of_birth} onChange={e=>setForm({...form,date_of_birth:e.target.value})}/></label>
-  <label>Gender<select value={form.gender} onChange={e=>setForm({...form,gender:e.target.value})}><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></label>
-  <label>Guardian Name<input value={form.guardian_name} onChange={e=>setForm({...form,guardian_name:e.target.value})}/></label>
-  <label>Guardian Phone<input value={form.guardian_phone} onChange={e=>setForm({...form,guardian_phone:e.target.value})}/></label>
-  <label className="account-wide">Address<textarea rows="2" value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
-  </div><p className="account-help">Class and section can be assigned later. A unique student login ID and temporary password will be generated automatically.</p><button className="account-primary" disabled={saving}>{saving?"Creating...":"Create Student & Generate Login"}</button></form>}
-  <div className="account-table-head"><h3>Student Accounts</h3><button className="account-secondary" onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
-  {loading?<p className="account-muted">Loading students...</p>:students.length===0?<p className="account-empty">No student records found.</p>:<div className="account-table-wrap"><table className="account-table"><thead><tr><th>Admission No.</th><th>Student Name</th><th>Login ID</th><th>Email</th><th>Class</th><th>Status</th></tr></thead><tbody>{students.map(s=><tr key={s.id}><td>{s.admission_number}</td><td>{s.full_name}</td><td>{s.login_id}</td><td>{s.email}</td><td>{s.class_name||"Not assigned"}</td><td><span className={`account-status ${s.status}`}>{s.status}</span></td></tr>)}</tbody></table></div>}</section>;
+
+  const visibleStudents=useMemo(()=>{
+    const q=search.trim().toLowerCase();
+    if(!q)return students;
+    return students.filter(s=>[s.full_name,s.admission_number,s.login_id,s.email,s.class_name,s.guardian_name].some(v=>String(v||"").toLowerCase().includes(q)));
+  },[students,search]);
+
+  const create=async(e)=>{
+    e.preventDefault();setSaving(true);setError("");setNotice("");setCredentials(null);
+    try{
+      const r=await api.post("/students",form);
+      setCredentials(r.data.credentials);
+      setNotice("Student account created. Save the credentials securely; the temporary password is shown only once.");
+      setForm(emptyForm);setOpen(false);await load();
+    }catch(e){setError(e.response?.data?.message||"Could not create student account.");}
+    finally{setSaving(false);}
+  };
+  const copy=async(value)=>{
+    try{await navigator.clipboard.writeText(value);setNotice("Copied to clipboard.");}
+    catch{setNotice("Please select and copy the credential manually.");}
+  };
+  const viewProfile=async(student)=>{
+    setSelected({loading:true,student});
+    setProfileLoading(true);
+    try{const r=await api.get(`/students/${student.id}/profile`);setSelected(r.data);}
+    catch(e){setSelected(null);setError(e.response?.data?.message||"Could not load the complete student profile.");}
+    finally{setProfileLoading(false);}
+  };
+
+  return <section className="account-panel student-management">
+    <div className="account-heading">
+      <div><span className="dash-eyebrow">{canCreate?"SUPER ADMIN CONTROL":"STUDENT RECORDS"}</span>
+        <h2><GraduationCap size={23}/> Student Management</h2>
+        <p>Manage student admission details and view academic, attendance and fee records.</p>
+      </div>
+      {canCreate&&<button className="account-primary" onClick={()=>{setOpen(v=>!v);setCredentials(null);}}>
+        <UserPlus size={17}/>{open?"Close Form":"Add Student"}
+      </button>}
+    </div>
+
+    {error&&<div className="account-alert error"><AlertCircle size={17}/>{error}</div>}
+    {notice&&<div className="account-alert success"><CheckCircle2 size={17}/>{notice}</div>}
+
+    {credentials&&<div className="credential-card">
+      <h3>New Student Login Credentials</h3>
+      <p>Give these credentials to the student or parent. Student must change the temporary password after first login.</p>
+      <div><span>User ID</span><strong>{credentials.user_id}</strong><button onClick={()=>copy(credentials.user_id)}><Copy size={15}/> Copy</button></div>
+      <div><span>Temporary Password</span><strong>{credentials.temporary_password}</strong><button onClick={()=>copy(credentials.temporary_password)}><Copy size={15}/> Copy</button></div>
+    </div>}
+
+    {open&&canCreate&&<form className="account-form" onSubmit={create}>
+      <h3>Create Student Account</h3>
+      <h4>Personal & Admission Details</h4>
+      <div className="account-fields">
+        <label>Student Full Name<input required minLength="2" maxLength="150" value={form.full_name} onChange={e=>setForm({...form,full_name:e.target.value})}/></label>
+        <label>Student Email<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label>
+        <label>Phone Number<input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label>
+        <label>Admission Number<input required value={form.admission_number} onChange={e=>setForm({...form,admission_number:e.target.value})}/></label>
+        <label>Roll Number<input value={form.roll_number} onChange={e=>setForm({...form,roll_number:e.target.value})}/></label>
+        <label>Admission Date<input type="date" value={form.admission_date||""} onChange={e=>setForm({...form,admission_date:e.target.value})}/></label>
+        <label>Date of Birth<input type="date" value={form.date_of_birth} onChange={e=>setForm({...form,date_of_birth:e.target.value})}/></label>
+        <label>Gender<select value={form.gender} onChange={e=>setForm({...form,gender:e.target.value})}><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+      </div>
+      <h4>Parent / Guardian Details</h4>
+      <div className="account-fields">
+        <label>Guardian Name<input value={form.guardian_name} onChange={e=>setForm({...form,guardian_name:e.target.value})}/></label>
+        <label>Guardian Phone<input value={form.guardian_phone} onChange={e=>setForm({...form,guardian_phone:e.target.value})}/></label>
+        <label className="account-wide">Full Address<textarea rows="3" value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
+      </div>
+      <p className="account-help">Class and section assignment can be managed when the class allocation module is enabled. Login ID and temporary password are generated automatically.</p>
+      <button className="account-primary" disabled={saving}>{saving?"Creating...":"Create Student & Generate Login"}</button>
+    </form>}
+
+    <div className="account-table-head">
+      <div><h3>Student Records ({visibleStudents.length})</h3><p className="account-help">Open a student profile to see attendance, fees and examination results.</p></div>
+      <button className="account-secondary" onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button>
+    </div>
+    <div className="student-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by name, admission no., login ID, email or class..."/></div>
+    {loading?<p className="account-muted">Loading students...</p>:visibleStudents.length===0?<p className="account-empty">No matching student records found.</p>:
+      <div className="account-table-wrap"><table className="account-table"><thead><tr>
+        <th>Admission No.</th><th>Student Name</th><th>Login ID</th><th>Class / Section</th><th>Guardian Phone</th><th>Admission Date</th><th>Status</th><th>Profile</th>
+      </tr></thead><tbody>{visibleStudents.map(s=><tr key={s.id}>
+        <td>{s.admission_number}</td><td><strong>{s.full_name}</strong></td><td>{s.login_id}</td>
+        <td>{[s.class_name,s.section_name].filter(Boolean).join(" / ")||"Not assigned"}</td>
+        <td>{s.guardian_phone||"—"}</td><td>{date(s.admission_date)}</td>
+        <td><span className={`account-status ${s.status}`}>{s.status}</span></td>
+        <td><button className="account-secondary student-view-button" onClick={()=>viewProfile(s)}><Eye size={15}/> View</button></td>
+      </tr>)}</tbody></table></div>
+    }
+
+    {selected&&<div className="student-profile-backdrop" onClick={()=>setSelected(null)}>
+      <section className="student-profile-modal" onClick={e=>e.stopPropagation()}>
+        <header><div><span className="dash-eyebrow">STUDENT COMPLETE RECORD</span><h2>{selected.student?.full_name||selected.student?.full_name||"Student Profile"}</h2><p>Admission No. {selected.student?.admission_number||"—"}</p></div><button className="student-close" onClick={()=>setSelected(null)} aria-label="Close profile"><X/></button></header>
+        {profileLoading||selected.loading?<p className="account-muted">Loading complete student profile...</p>:selected.student&&<>
+          <div className="student-profile-grid">
+            <article><UserRound/><span>Personal & Contact</span><strong>{selected.student.full_name}</strong><small>Email: {selected.student.email||"—"}</small><small>Phone: {selected.student.phone||"—"}</small><small>Date of birth: {date(selected.student.date_of_birth)}</small><small>Gender: {selected.student.gender||"—"}</small><small>Address: {selected.student.address||"Not provided"}</small></article>
+            <article><GraduationCap/><span>Admission & Class</span><strong>{selected.student.admission_number}</strong><small>Roll number: {selected.student.roll_number||"—"}</small><small>Class: {selected.student.class_name||"Not assigned"}</small><small>Section: {selected.student.section_name||"Not assigned"}</small><small>Admission date: {date(selected.student.admission_date)}</small><small>Login ID: {selected.student.login_id}</small><small>Account: {selected.student.account_status||selected.student.status}</small></article>
+            <article><UserRound/><span>Parent / Guardian</span><strong>{selected.student.guardian_name||"Not provided"}</strong><small>Guardian phone: {selected.student.guardian_phone||"—"}</small><small>Student address: {selected.student.address||"—"}</small></article>
+          </div>
+
+          <div className="student-summary-grid">
+            <article><CalendarCheck/><span>Attendance</span><strong>{selected.attendance?.summary?.attendance_percentage||0}%</strong><small>{selected.attendance?.summary?.present_days||0} present / {selected.attendance?.summary?.total_days||0} marked days</small></article>
+            <article><Wallet/><span>Fee Balance</span><strong>{money(selected.fees?.summary?.balance_fees)}</strong><small>Paid: {money(selected.fees?.summary?.paid_fees)} · Total: {money(selected.fees?.summary?.total_fees)}</small></article>
+            <article><Award/><span>Exam Records</span><strong>{selected.results?.length||0}</strong><small>Subject result entries available</small></article>
+          </div>
+
+          <div className="student-detail-section"><h3><CalendarCheck size={18}/> Recent Attendance</h3>
+            {selected.attendance?.recent?.length?<div className="student-detail-table"><table><thead><tr><th>Date</th><th>Status</th><th>Remarks</th></tr></thead><tbody>{selected.attendance.recent.map((a,i)=><tr key={i}><td>{date(a.attendance_date)}</td><td><span className={`account-status ${a.status}`}>{a.status}</span></td><td>{a.remarks||"—"}</td></tr>)}</tbody></table></div>:<p className="account-muted">No attendance records available yet.</p>}
+          </div>
+
+          <div className="student-detail-section"><h3><Wallet size={18}/> Fee Invoices</h3>
+            {selected.fees?.invoices?.length?<div className="student-detail-table"><table><thead><tr><th>Invoice</th><th>Total</th><th>Paid</th><th>Balance</th><th>Due Date</th><th>Status</th></tr></thead><tbody>{selected.fees.invoices.map(inv=><tr key={inv.id}><td>{inv.invoice_number}</td><td>{money(inv.total_amount)}</td><td>{money(inv.paid_amount)}</td><td>{money(inv.balance_amount)}</td><td>{date(inv.due_date)}</td><td>{inv.status}</td></tr>)}</tbody></table></div>:<p className="account-muted">No fee invoices available yet.</p>}
+          </div>
+
+          <div className="student-detail-section"><h3><Award size={18}/> Examination Results</h3>
+            {selected.results?.length?<div className="student-detail-table"><table><thead><tr><th>Examination</th><th>Academic Year</th><th>Subject</th><th>Marks</th><th>Percentage</th><th>Remarks</th></tr></thead><tbody>{selected.results.map((r,i)=><tr key={i}><td>{r.examination_name}</td><td>{r.academic_year}</td><td>{r.subject}</td><td>{r.obtained_marks} / {r.maximum_marks}</td><td>{r.percentage}%</td><td>{r.remarks||"—"}</td></tr>)}</tbody></table></div>:<p className="account-muted">No examination results available yet.</p>}
+          </div>
+        </>}
+      </section>
+    </div>}
+  </section>;
 }
