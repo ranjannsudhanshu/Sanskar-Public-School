@@ -319,6 +319,22 @@ return (
         </div>
       </section>
 
+      <section className="school-approach-section section-padding">
+        <div className="container">
+          <div className="section-heading">
+            <span className="section-eyebrow">THE SANSKAR APPROACH</span>
+            <h2>More Than Lessons. <span>A Foundation for Life.</span></h2>
+            <p>Education is strongest when academic learning is supported by confidence, curiosity, good habits and a caring partnership between school and family.</p>
+          </div>
+          <div className="approach-grid">
+            <article><div><BookOpen/></div><h3>Strong Learning Foundations</h3><p>We emphasise clear concepts, reading, communication, number skills and regular practice so children can progress with confidence.</p></article>
+            <article><div><Users/></div><h3>Confidence & Participation</h3><p>Students should feel encouraged to ask questions, share ideas, take part in classroom activities and learn from one another.</p></article>
+            <article><div><ShieldCheck/></div><h3>Values & Responsibility</h3><p>Respect, honesty, discipline, kindness and responsibility are important habits that help children grow into thoughtful individuals.</p></article>
+            <article><div><Heart/></div><h3>School–Family Partnership</h3><p>Parents and teachers share an important role in a child's progress. Open communication helps support learning, attendance and positive habits.</p></article>
+          </div>
+        </div>
+      </section>
+
       <section className="academics-section section-padding" id="academics">
         <div className="container">
           <div className="section-heading">
