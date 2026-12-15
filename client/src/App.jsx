@@ -370,6 +370,7 @@ return (
               {activeAcademic ? (() => {
                 const item = classes.find(programme => programme.number === activeAcademic);
                 return <article className="academic-detail-content">
+                  {websiteMedia[item.imageKey]?.image_url && <img className="academic-programme-photo" src={websiteMedia[item.imageKey].image_url} alt={`${item.name} academic programme`} />}
                   <span className="section-eyebrow">{item.level} · LEARNING FOCUS</span>
                   <h3>{item.name}</h3>
                   <p>{item.detail}</p>
