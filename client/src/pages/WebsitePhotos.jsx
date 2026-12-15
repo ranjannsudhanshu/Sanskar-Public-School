@@ -94,6 +94,19 @@ function WebsitePhotos() {
     }
   };
 
+  const removePhoto = async (slot) => {
+    if (!window.confirm("Remove this photo and restore the normal website design for this section?")) return;
+    setUploading(slot);
+    setFeedback({ type: "", text: "" });
+    try {
+      await api.delete(`/website-media/${slot}`);
+      setFeedback({ type: "success", text: "Photo removed. This section will use its normal website design." });
+      await loadMedia();
+    } catch (error) {
+      setFeedback({ type: "error", text: error.response?.data?.message || "Could not remove this photo." });
+    } finally { setUploading(""); }
+  };
+
   return (
     <section className="website-photos-page">
       <div className="website-photos-heading">
@@ -152,6 +165,7 @@ function WebsitePhotos() {
                     {uploading === item.key ? <RefreshCw className="dash-spin" size={16} /> : <Upload size={16} />}
                     {uploading === item.key ? "Uploading..." : media[item.key] ? "Replace Photo" : "Upload Photo"}
                   </label>
+                  {media[item.key]?.image_url && <button type="button" className="website-photo-reset" disabled={uploading === item.key} onClick={() => removePhoto(item.key)}>Remove Photo / Use Default</button>}
                 </div>
               </article>
             ))}
