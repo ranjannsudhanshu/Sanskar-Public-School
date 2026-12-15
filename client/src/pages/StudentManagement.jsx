@@ -48,7 +48,7 @@ export default function StudentManagement({ canCreate = false }) {
   const create=async(e)=>{
     e.preventDefault();setSaving(true);setError("");setNotice("");setCredentials(null);
     try{
-      const r=await api.post("/students",form);
+      const r=await api.post("/students",{...form,class_id:form.class_id||null,section_id:form.section_id||null});
       setCredentials(r.data.credentials);
       setNotice("Student account created. Save the credentials securely; the temporary password is shown only once.");
       setForm(emptyForm);setOpen(false);await load();
