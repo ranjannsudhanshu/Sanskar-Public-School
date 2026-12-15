@@ -14,6 +14,7 @@ const statuses = [
 export default function AttendanceManagement() {
   const [classes,setClasses] = useState([]);
   const [students,setStudents] = useState([]);
+  const [canManage,setCanManage] = useState(false);
   const [classId,setClassId] = useState("");
   const [attendanceDate,setAttendanceDate] = useState(today());
   const [loading,setLoading] = useState(true);
@@ -28,6 +29,7 @@ export default function AttendanceManagement() {
       if(classId) params.set("class_id",classId);
       const response = await api.get("/school-management/attendance?"+params.toString());
       setClasses(response.data.classes||[]);
+      setCanManage(response.data.can_manage===true);
       setStudents((response.data.students||[]).map(student=>({
         ...student,
         attendance_status:student.attendance_status||"",
@@ -73,7 +75,7 @@ export default function AttendanceManagement() {
     <div className="attendance-filters">
       <label>Attendance Date<input type="date" value={attendanceDate} onChange={e=>setAttendanceDate(e.target.value)}/></label>
       <label>Class<select value={classId} onChange={e=>setClassId(e.target.value)}><option value="">All Classes</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-      <button className="account-secondary" onClick={markAllPresent} disabled={loading||!students.length}>Mark All Present</button>
+      {canManage&&<button className="account-secondary" onClick={markAllPresent} disabled={loading||!students.length}>Mark All Present</button>}
     </div>
     <div className="attendance-counts">
       <article><span>Present</span><strong>{counts.present}</strong></article>
@@ -83,7 +85,7 @@ export default function AttendanceManagement() {
       <article><span>Not Marked</span><strong>{counts.unmarked}</strong></article>
     </div>
     <div className="attendance-roster">
-      <div className="attendance-roster-heading"><h3><Users size={18}/> Student Attendance ({students.length})</h3><button className="account-primary" onClick={save} disabled={saving||loading||!students.some(s=>s.attendance_status)}><Save size={16}/>{saving?"Saving...":"Save Attendance"}</button></div>
+      <div className="attendance-roster-heading"><div><h3><Users size={18}/> Student Attendance ({students.length})</h3>{!canManage&&<p className="account-help">Read-only access. Attendance editing permission is not enabled for this admin.</p>}</div>{canManage&&<button className="account-primary" onClick={save} disabled={saving||loading||!students.some(s=>s.attendance_status)}><Save size={16}/>{saving?"Saving...":"Save Attendance"}</button>}</div>
       {loading?<p className="account-muted">Loading student list...</p>:students.length?<div className="account-table-wrap"><table className="account-table"><thead><tr><th>Admission No.</th><th>Student</th><th>Class / Section</th><th>Status</th><th>Remarks</th></tr></thead><tbody>
         {students.map(s=><tr key={s.id}><td>{s.admission_number}</td><td>{s.full_name}</td><td>{[s.class_name,s.section_name].filter(Boolean).join(" / ")||"Not assigned"}</td><td><select className="attendance-status-select" aria-label={"Attendance status for "+s.full_name} value={s.attendance_status} onChange={e=>updateStudent(s.id,{attendance_status:e.target.value})}><option value="">Not marked</option>{statuses.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></td><td><input className="attendance-remarks-input" value={s.remarks} maxLength={1000} onChange={e=>updateStudent(s.id,{remarks:e.target.value})} placeholder="Optional remark"/></td></tr>)}
       </tbody></table></div>:<div className="account-empty">No active students found for this selection.</div>}
