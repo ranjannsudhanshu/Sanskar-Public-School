@@ -2288,3 +2288,142 @@ body {
 .approach-grid article p { margin:0; color:#63748a; font-size:13px; line-height:1.85; }
 @media(max-width:950px) { .approach-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:560px) { .approach-grid { grid-template-columns:1fr; gap:13px; } .approach-grid article { padding:21px; } }
+
+
+/* ===== Facilities: interactive list + side detail layout ===== */
+.facility-explorer {
+  display: grid;
+  grid-template-columns: minmax(270px, .88fr) minmax(0, 1.55fr);
+  gap: 24px;
+  align-items: stretch;
+  margin-top: 42px;
+}
+.facility-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.facility-list-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0,1fr) 20px;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 86px;
+  padding: 14px 15px;
+  text-align: left;
+  border: 1px solid #e1e8f0;
+  border-radius: 14px;
+  background: #fff;
+  color: #102b4e;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.facility-list-item:hover {
+  transform: translateX(3px);
+  border-color: #c9a45c;
+  box-shadow: 0 9px 22px rgba(16,43,78,.07);
+}
+.facility-list-item.is-active {
+  border-color: #c9a45c;
+  background: linear-gradient(110deg,#fffaf0,#fff);
+  box-shadow: 0 9px 24px rgba(16,43,78,.08);
+}
+.facility-list-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: #edf4fc;
+  color: #b38b43;
+}
+.facility-list-icon svg { width: 22px; height: 22px; }
+.facility-list-copy { display: grid; gap: 5px; min-width: 0; }
+.facility-list-copy strong { color: #102b4e; font-size: 14px; line-height: 1.35; }
+.facility-list-copy small { color: #687991; font-size: 11px; line-height: 1.5; }
+.facility-list-arrow { color: #b38b43; transition: transform .2s ease; }
+.facility-list-item.is-active .facility-list-arrow { transform: translateX(3px); }
+.facility-detail-area {
+  min-width: 0;
+  min-height: 100%;
+  overflow: hidden;
+  border: 1px solid #e1e8f0;
+  border-radius: 20px;
+  background: linear-gradient(145deg,#fff 0%,#f4f8fd 100%);
+  box-shadow: 0 14px 38px rgba(16,43,78,.07);
+}
+.facility-detail-placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100%;
+  padding: clamp(28px,4vw,52px);
+}
+.facility-placeholder-icon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 25px;
+  border-radius: 19px;
+  background: #edf4fc;
+  color: #b38b43;
+}
+.facility-detail-placeholder h3 {
+  max-width: 520px;
+  margin: 12px 0;
+  color: #102b4e;
+  font-size: clamp(23px,3vw,34px);
+  line-height: 1.25;
+}
+.facility-detail-placeholder p {
+  max-width: 520px;
+  color: #61738a;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.facility-placeholder-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 22px;
+  padding: 11px 15px;
+  border-radius: 30px;
+  background: #fffaf0;
+  color: #9c7738;
+  font-size: 12px;
+  font-weight: 800;
+}
+.facility-detail-content { padding: clamp(22px,3vw,36px); animation: detailPanelIn .25s ease both; }
+.facility-detail-photo {
+  height: 205px;
+  margin: calc(clamp(22px,3vw,36px) * -1) calc(clamp(22px,3vw,36px) * -1) 26px;
+  background-position: center;
+  background-size: cover;
+}
+.facility-detail-content .facility-detail-heading { margin-bottom: 17px; }
+.facility-detail-content .facility-detail-heading h3 {
+  margin: 5px 0 0;
+  color: #102b4e;
+  font-size: clamp(22px,2.6vw,30px);
+}
+.facility-detail-description { color: #5b6d83; font-size: 14px; line-height: 1.95; }
+.facility-detail-content h4 { margin: 23px 0 12px; color: #102b4e; font-size: 14px; }
+.facility-detail-content .detail-topic-grid { margin-top: 0; }
+.facility-detail-content .detail-note { margin-bottom: 0; }
+@media(max-width:800px) {
+  .facility-explorer { grid-template-columns: 1fr; }
+  .facility-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .facility-list-item { min-height: 94px; }
+  .facility-detail-area { min-height: 310px; }
+}
+@media(max-width:540px) {
+  .facility-list { grid-template-columns: 1fr; gap: 8px; }
+  .facility-list-item { min-height: 76px; padding: 11px 12px; }
+  .facility-list-copy small { font-size: 10px; }
+  .facility-detail-area { min-height: 280px; }
+  .facility-detail-photo { height: 165px; }
+  .facility-detail-placeholder { padding: 26px 21px; }
+}
