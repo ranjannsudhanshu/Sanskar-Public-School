@@ -614,3 +614,90 @@
 .dash-profile-address strong { display: block; }
 .dash-profile-address span { margin-bottom: 6px; color: #8995a7; font-size: 11px; }
 .dash-profile-address strong { color: #304763; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+
+
+/* ===== Expanded student and admin portal information panels ===== */
+.student-academic-strip {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 12px;
+  padding: 17px;
+}
+.student-academic-strip > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px 15px;
+  border-radius: 11px;
+  background: #f5f8fd;
+  border: 1px solid #e7edf6;
+}
+.student-academic-strip span {
+  color: #8491a5;
+  font-size: 11px;
+  font-weight: 700;
+}
+.student-academic-strip strong {
+  color: #203b63;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.dash-profile-banner {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 22px;
+  margin-bottom: 22px;
+  border-radius: 14px;
+  background: linear-gradient(115deg,#17365f,#315c8e);
+  color: white;
+}
+.dash-profile-avatar {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: #e9bd65;
+  color: #17365f;
+}
+.dash-profile-banner span {
+  color: #f0ca7b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+.dash-profile-banner h2 {
+  margin: 5px 0;
+  font-size: 22px;
+}
+.dash-profile-banner p {
+  margin: 0;
+  color: #d4dfef;
+  font-size: 12px;
+}
+.dash-profile-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 22px 0 12px;
+  color: #203b63;
+  font-size: 14px;
+}
+.dash-quick-grid button {
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.dash-quick-grid button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(25,45,80,.07);
+}
+@media(max-width:900px) {
+  .student-academic-strip { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:520px) {
+  .student-academic-strip { grid-template-columns: 1fr; }
+  .dash-profile-banner { padding: 17px; }
+  .dash-profile-banner h2 { font-size: 19px; }
+}
