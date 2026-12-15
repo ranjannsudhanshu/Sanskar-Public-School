@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Palette,
   Mail,
+  Bell,
   MapPin,
   Clock,
   Star,
@@ -126,6 +127,7 @@ const handleLogout = async () => {
   { label: "Facilities", href: "#facilities", icon: Building2 },
   { label: "Management", href: "#management", icon: Users },
   { label: "Gallery", href: "#gallery", icon: Image },
+  ...(publicNotices.length ? [{ label: "Notices", href: "#notices", icon: Bell }] : []),
   { label: "Contact", href: "#contact", icon: PhoneCall }
 ];
 
@@ -599,6 +601,7 @@ return (
             <a href="#academics">Academics</a>
             <a href="#facilities">Facilities</a>
             <a href="#gallery">Gallery</a>
+            {publicNotices.length > 0 && <a href="#notices">Notices</a>}
             <a href="#contact">Contact</a>
           </div>
 
