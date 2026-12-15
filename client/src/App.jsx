@@ -244,16 +244,6 @@ return (
       <section className="hero-section" id="home" style={websiteMedia.home_hero?.image_url ? { backgroundImage: `url("${websiteMedia.home_hero.image_url}")` } : undefined}>
         <div className="hero-overlay"></div>
         <div className="container hero-content">
-          <div className="hero-label">
-            <Star size={15} fill="currentColor" />
-            LEARN · GROW · SUCCEED
-          </div>
-
-          <h1>
-            Building Bright<br />
-            <span>Futures Together.</span>
-          </h1>
-
           <p>
             Welcome to Sanskar Public School, Jigna Dubey, where learning is a journey of discovery. From Nursery to Class VIII, we focus on strong foundations, good values, curiosity and the confidence children need to take their next steps.
           </p>
