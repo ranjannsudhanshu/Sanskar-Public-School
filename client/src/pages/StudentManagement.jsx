@@ -8,13 +8,15 @@ import "./AccountManagement.css";
 
 const emptyForm = {
   full_name:"", email:"", phone:"", admission_number:"", roll_number:"",
-  date_of_birth:"", gender:"", address:"", guardian_name:"", guardian_phone:""
+  date_of_birth:"", gender:"", address:"", guardian_name:"", guardian_phone:"",
+  class_id:"", section_id:"", admission_date:""
 };
 const date = value => value ? new Date(value).toLocaleDateString("en-IN") : "Not provided";
 const money = value => new Intl.NumberFormat("en-IN", { style:"currency", currency:"INR", maximumFractionDigits:0 }).format(Number(value || 0));
 
 export default function StudentManagement({ canCreate = false }) {
   const [students,setStudents]=useState([]);
+  const [classes,setClasses]=useState([]);
   const [form,setForm]=useState(emptyForm);
   const [open,setOpen]=useState(false);
   const [credentials,setCredentials]=useState(null);
@@ -32,7 +34,10 @@ export default function StudentManagement({ canCreate = false }) {
     catch(e){setError(e.response?.data?.message||"Could not load student records.");}
     finally{setLoading(false);}
   };
-  useEffect(()=>{load();},[]);
+  useEffect(()=>{
+    load();
+    api.get("/students/meta/classes").then(r=>setClasses(r.data.classes||[])).catch(()=>setClasses([]));
+  },[]);
 
   const visibleStudents=useMemo(()=>{
     const q=search.trim().toLowerCase();
@@ -92,6 +97,8 @@ export default function StudentManagement({ canCreate = false }) {
         <label>Phone Number<input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label>
         <label>Admission Number<input required value={form.admission_number} onChange={e=>setForm({...form,admission_number:e.target.value})}/></label>
         <label>Roll Number<input value={form.roll_number} onChange={e=>setForm({...form,roll_number:e.target.value})}/></label>
+        <label>Class<select value={form.class_id} onChange={e=>setForm({...form,class_id:e.target.value,section_id:""})}><option value="">Select class</option>{classes.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <label>Section<select value={form.section_id} disabled={!form.class_id} onChange={e=>setForm({...form,section_id:e.target.value})}><option value="">Select section</option>{(classes.find(item=>item.id===form.class_id)?.sections||[]).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
         <label>Admission Date<input type="date" value={form.admission_date||""} onChange={e=>setForm({...form,admission_date:e.target.value})}/></label>
         <label>Date of Birth<input type="date" value={form.date_of_birth} onChange={e=>setForm({...form,date_of_birth:e.target.value})}/></label>
         <label>Gender<select value={form.gender} onChange={e=>setForm({...form,gender:e.target.value})}><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></label>
@@ -102,7 +109,7 @@ export default function StudentManagement({ canCreate = false }) {
         <label>Guardian Phone<input value={form.guardian_phone} onChange={e=>setForm({...form,guardian_phone:e.target.value})}/></label>
         <label className="account-wide">Full Address<textarea rows="3" value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
       </div>
-      <p className="account-help">Class and section assignment can be managed when the class allocation module is enabled. Login ID and temporary password are generated automatically.</p>
+      <p className="account-help">Select the class and section during admission. Login ID and temporary password are generated automatically. Login ID and temporary password are generated automatically.</p>
       <button className="account-primary" disabled={saving}>{saving?"Creating...":"Create Student & Generate Login"}</button>
     </form>}
 
