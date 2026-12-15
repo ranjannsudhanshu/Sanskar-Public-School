@@ -11,6 +11,7 @@ import adminRoutes from "./routes/admin.routes.js";
 import admissionRoutes from "./routes/admissions.routes.js";
 import contactMessageRoutes from "./routes/contact-messages.routes.js";
 import websiteMediaRoutes from "./routes/website-media.routes.js";
+import staffRoutes from "./routes/staff.routes.js";
 
 
 dotenv.config();
@@ -70,6 +71,7 @@ app.use("/api/students", studentRoutes);
 app.use("/api/admissions", admissionRoutes);
 app.use("/api/contact-messages", contactMessageRoutes);
 app.use("/api/website-media", websiteMediaRoutes);
+app.use("/api/staff", staffRoutes);
 
 // GLOBAL ERROR HANDLER
 app.use((err, req, res, next) => {
