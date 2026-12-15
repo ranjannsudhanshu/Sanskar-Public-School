@@ -89,8 +89,6 @@ function Dashboard({ user, onLogout }) {
     setError("");
 
     try {
-      if (isAdmin || isSuperAdmin) navigation.push({ id: "reports", label: "Reports & Audit", icon: BarChart3 });
-
   if (isStudent) {
         const [profileResponse, recordsResponse] = await Promise.all([api.get("/students/me"), api.get("/students/me/records")]);
         const data = profileResponse.data;
@@ -182,6 +180,8 @@ function Dashboard({ user, onLogout }) {
       { id: "timetable", label: "Class Timetable", icon: CalendarDays }
     );
   }
+
+  if (isAdmin || isSuperAdmin) navigation.push({ id: "reports", label: "Reports & Audit", icon: BarChart3 });
 
   if (isStudent) {
     navigation.push(
