@@ -13,6 +13,7 @@ import {
   Eye,
   EyeOff,
   KeyRound,
+  Heart,
 } from "lucide-react";
 import api from "../lib/api";
 import "./Login.css";
@@ -470,9 +471,10 @@ function Login({ onBack, onLogin }) {
         </div>
       </section>
 
-      <p className="login-footer">
-        © {new Date().getFullYear()} Sanskar Public School. All rights reserved.
-      </p>
+      <footer className="login-footer">
+        <span>© {new Date().getFullYear()} <strong>Sanskar Public School</strong>. All rights reserved.</span>
+        <span className="login-footer-credit">Made with <Heart size={12} fill="currentColor" /> by <a href="https://github.com/srcyberlabs" target="_blank" rel="noopener noreferrer">SR CyberLabs</a></span>
+      </footer>
     </main>
   );
 }
