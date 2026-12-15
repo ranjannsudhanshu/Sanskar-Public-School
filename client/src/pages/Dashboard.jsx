@@ -39,6 +39,7 @@ import AdminManagement from "./AdminManagement";
 import StudentManagement from "./StudentManagement";
 import SchoolOperations from "./SchoolOperations";
 import StudentRecords from "./StudentRecords";
+import ExamResultsManagement from "./ExamResultsManagement";
 
 function Dashboard({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("overview");
@@ -525,7 +526,7 @@ function Dashboard({ user, onLogout }) {
               {activeTab === "admins" && isSuperAdmin && <AdminManagement />}
               {activeTab === "fees" && (isAdmin || isSuperAdmin) && <SchoolOperations section="fees" />}
               {activeTab === "fees" && isStudent && <StudentRecords section="fees" records={studentRecords} />}
-              {activeTab === "results" && (isAdmin || isSuperAdmin) && <SchoolOperations section="results" />}
+              {activeTab === "results" && (isAdmin || isSuperAdmin) && <ExamResultsManagement />}
               {activeTab === "results" && isStudent && <StudentRecords section="results" records={studentRecords} />}
               {activeTab === "notices" && (isAdmin || isSuperAdmin) && <SchoolOperations section="notices" />}
               {activeTab === "school-timing" && (isAdmin || isSuperAdmin) && <SchoolOperations section="timing" />}
