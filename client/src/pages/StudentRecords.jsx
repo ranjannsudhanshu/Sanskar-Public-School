@@ -99,7 +99,7 @@ export default function StudentRecords({ section = "fees", records = {}, attenda
         </div>
         <div className="dash-panel student-record-panel">
           <h3><CreditCard size={19} /> Payment History & Receipts</h3>
-          {payments.length ? <div className="dash-table-wrap"><table className="dash-table"><thead><tr><th>Receipt</th><th>Invoice</th><th>Payment Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead><tbody>
+          {payments.length ? <div className="dash-table-wrap"><table className="dash-table"><thead><tr><th>Receipt</th><th>Invoice</th><th>Payment Date</th><th>Amount</th><th>Method</th><th>Reference</th><th>Action</th></tr></thead><tbody>
             {payments.map((p) => <tr key={p.id}><td>{p.receipt_number || "—"}</td><td>{p.invoice_number}</td><td>{date(p.payment_date)}</td><td>{money(p.amount)}</td><td>{p.payment_method || "—"}</td><td>{p.transaction_reference || "—"}</td><td><button type="button" className="dash-refresh" onClick={() => printDocument("Fee Receipt " + p.receipt_number, `<h2 class="doc-title">Fee Payment Receipt</h2><div class="summary"><div>Receipt Number<strong>${safe(p.receipt_number)}</strong></div><div>Amount Received<strong>${safe(money(p.amount))}</strong></div></div><table><tbody><tr><th>Invoice Number</th><td>${safe(p.invoice_number)}</td></tr><tr><th>Payment Date</th><td>${safe(date(p.payment_date))}</td></tr><tr><th>Payment Method</th><td>${safe(p.payment_method)}</td></tr><tr><th>Transaction Reference</th><td>${safe(p.transaction_reference)}</td></tr><tr><th>Notes</th><td>${safe(p.notes)}</td></tr></tbody></table>`)}>Print Receipt</button></td></tr>)}
           </tbody></table></div> : <p className="dash-muted">No payments have been recorded yet.</p>}
         </div>
