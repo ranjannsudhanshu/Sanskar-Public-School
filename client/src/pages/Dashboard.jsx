@@ -47,6 +47,7 @@ function Dashboard({ user, onLogout }) {
   const [admins, setAdmins] = useState([]);
   const [studentProfile, setStudentProfile] = useState(null);
   const [studentRecords, setStudentRecords] = useState({ fees: { summary: {}, invoices: [], payments: [] }, results: [] });
+  const [schoolLogo, setSchoolLogo] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -127,6 +128,12 @@ function Dashboard({ user, onLogout }) {
   useEffect(() => {
     loadDashboard();
   }, [role]);
+
+  useEffect(() => {
+    let active = true;
+    api.get("/website-media/public").then((response) => { if (active) setSchoolLogo(response.data.media?.school_logo?.image_url || ""); }).catch(() => { if (active) setSchoolLogo(""); });
+    return () => { active = false; };
+  }, []);
 
   const navigation = [
     { id: "overview", label: "Overview", icon: LayoutDashboard }
@@ -436,7 +443,7 @@ function Dashboard({ user, onLogout }) {
     <div className="school-dashboard">
       <aside className={`dash-sidebar ${menuOpen ? "open" : ""}`}>
         <div className="dash-brand">
-          <div className="dash-brand-icon"><GraduationCap size={28} /></div>
+          <div className={"dash-brand-icon " + (schoolLogo ? "has-school-logo" : "")}>{schoolLogo ? <img src={schoolLogo} alt="Sanskar Public School logo" /> : <GraduationCap size={28} />}</div>
           <div>
             <strong>SANSKAR</strong>
             <span>PUBLIC SCHOOL</span>
@@ -496,7 +503,7 @@ function Dashboard({ user, onLogout }) {
             <Menu />
           </button>
           <div>
-            <span>Sanskar Public School</span>
+            <span className="dash-topbar-school"><span className="dash-topbar-logo">{schoolLogo ? <img src={schoolLogo} alt="School logo" /> : <School size={18}/>}</span>Sanskar Public School</span>
             <strong>{navigation.find((item) => item.id === activeTab)?.label || "Dashboard"}</strong>
           </div>
           <button className="dash-top-refresh" onClick={loadDashboard} title="Refresh dashboard">
