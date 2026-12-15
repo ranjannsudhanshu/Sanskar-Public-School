@@ -2427,3 +2427,24 @@ body {
   .facility-detail-photo { height: 165px; }
   .facility-detail-placeholder { padding: 26px 21px; }
 }
+
+
+/* Academic programmes: selectable list with adjacent detail panel */
+.academic-explorer{display:grid;grid-template-columns:minmax(250px,.78fr) minmax(0,1.5fr);gap:22px;margin-top:38px;align-items:stretch}
+.academic-list{display:flex;flex-direction:column;gap:10px}
+.academic-list-item{display:grid;grid-template-columns:42px minmax(0,1fr) 20px;align-items:center;gap:13px;width:100%;min-height:78px;padding:13px 15px;border:1px solid #e1e8f0;border-radius:13px;background:#fff;color:#102b4e;text-align:left;cursor:pointer;transition:.2s}
+.academic-list-item:hover,.academic-list-item.is-active{border-color:#c9a45c;background:#fffaf0;box-shadow:0 8px 20px #102b4e0d}
+.academic-list-number{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#edf4fc;color:#b38b43;font-weight:800;font-size:13px}
+.academic-list-copy{display:grid;gap:5px}
+.academic-list-copy strong{font-size:14px;color:#102b4e}
+.academic-list-copy small{font-size:11px;color:#718096}
+.academic-list-item>svg{color:#b38b43}
+.academic-detail-area{min-width:0;border:1px solid #e1e8f0;border-radius:18px;background:linear-gradient(145deg,#fff,#f4f8fd);box-shadow:0 12px 32px #102b4e0c;overflow:hidden}
+.academic-detail-content,.academic-detail-placeholder{padding:clamp(24px,3vw,38px);min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.academic-detail-content h3,.academic-detail-placeholder h3{margin:9px 0 12px;color:#102b4e;font-size:clamp(23px,2.8vw,32px)}
+.academic-detail-content>p,.academic-detail-placeholder p{color:#61738a;font-size:14px;line-height:1.9}
+.academic-detail-content h4{margin:22px 0 12px;color:#102b4e;font-size:14px}
+.academic-detail-content .detail-topic-grid{margin-top:0}
+.academic-detail-placeholder{align-items:flex-start}
+@media(max-width:800px){.academic-explorer{grid-template-columns:1fr}.academic-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.academic-list{grid-template-columns:1fr}.academic-detail-content,.academic-detail-placeholder{padding:22px}}
