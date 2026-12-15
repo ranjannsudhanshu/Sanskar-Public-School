@@ -297,7 +297,7 @@ router.get("/reports/summary", requirePermission("reports.view"), async(req,res,
   try {
     const from=typeof req.query.from==="string"?req.query.from:new Date(Date.now()-30*24*60*60*1000).toISOString().slice(0,10);
     const to=typeof req.query.to==="string"?req.query.to:new Date().toISOString().slice(0,10);
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to)
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to)
       return res.status(400).json({success:false,message:"Select a valid date range"});
     const [students,fees,payments,attendance,results,activity]=await Promise.all([
       pool.query("SELECT COUNT(*)::int AS total,COUNT(*) FILTER (WHERE status='active')::int AS active,COUNT(*) FILTER (WHERE status IN ('inactive','transferred','suspended'))::int AS inactive FROM students"),
