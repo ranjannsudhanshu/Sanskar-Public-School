@@ -290,6 +290,7 @@ function Dashboard({ user, onLogout }) {
             <button onClick={() => navigateToTab("messages")}><Mail/><span>Parent & Public Messages</span></button>
             <button onClick={() => navigateToTab("website-photos")}><Images/><span>Website Photos</span></button>
             <button onClick={() => navigateToTab("fees")}><Wallet/><span>Fee Management</span></button>
+            <button onClick={() => navigateToTab("results")}><ClipboardCheck/><span>Exam Results</span></button>
             <button onClick={() => navigateToTab("notices")}><Bell/><span>School Notices</span></button>
             <button onClick={() => navigateToTab("school-timing")}><Clock3/><span>School Timing</span></button>
             {isSuperAdmin && <button onClick={() => navigateToTab("staff-management")}><Users/><span>Staff Directory</span></button>}
