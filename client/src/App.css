@@ -2448,3 +2448,18 @@ body {
 .academic-detail-placeholder{align-items:flex-start}
 @media(max-width:800px){.academic-explorer{grid-template-columns:1fr}.academic-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.academic-list{grid-template-columns:1fr}.academic-detail-content,.academic-detail-placeholder{padding:22px}}
+
+/* Expanded school values highlights */
+.highlights-grid{gap:18px;align-items:stretch}
+.highlight-item{align-items:flex-start;gap:16px;padding:24px 20px;border:1px solid #eee8dc;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#fcfaf5 100%);box-shadow:0 8px 24px #142b4508;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.highlight-item:hover{transform:translateY(-4px);border-color:#d8c18e;box-shadow:0 14px 30px #142b4512}
+.highlight-item:first-child{padding-left:20px}
+.highlight-item:last-child{border:1px solid #eee8dc}
+.highlight-icon{width:52px;height:52px;border-radius:15px;box-shadow:inset 0 0 0 1px #e8d9b9}
+.highlight-icon svg{width:24px;height:24px}
+.highlight-copy{min-width:0}
+.highlight-item .highlight-copy strong{font-size:16px;line-height:1.35;margin:1px 0 7px}
+.highlight-item .highlight-copy .highlight-tagline{font-size:11px;font-weight:800;letter-spacing:1.15px;text-transform:uppercase;color:#a47728;margin-bottom:9px}
+.highlight-item .highlight-copy p{margin:0;color:#647387;font-size:12px;line-height:1.75}
+@media(max-width:900px){.highlights-grid{grid-template-columns:1fr;gap:12px}.highlight-item,.highlight-item:first-child{padding:20px}.highlight-item:last-child{border:1px solid #eee8dc}}
+@media(min-width:901px) and (max-width:1100px){.highlight-item{padding:18px 14px;gap:12px}.highlight-item:first-child{padding-left:14px}.highlight-item .highlight-copy strong{font-size:14px}.highlight-item .highlight-copy p{font-size:11px}}
