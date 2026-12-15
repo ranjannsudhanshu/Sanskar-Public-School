@@ -290,4 +290,26 @@ router.delete("/results/:id",requirePermission("results.manage"),async(req,res,n
  try{const r=await pool.query("DELETE FROM results WHERE id=$1 RETURNING id",[req.params.id]);if(!r.rows.length)return res.status(404).json({success:false,message:"Result not found"});res.json({success:true,message:"Result deleted"});}catch(e){next(e);}
 });
 
+
+ 
+// ADMIN REPORTS: AGGREGATED SCHOOL OPERATIONS AND AUDIT ACTIVITY
+router.get("/reports/summary", requirePermission("reports.view"), async(req,res,next)=>{
+  try {
+    const from=typeof req.query.from==="string"?req.query.from:new Date(Date.now()-30*24*60*60*1000).toISOString().slice(0,10);
+    const to=typeof req.query.to==="string"?req.query.to:new Date().toISOString().slice(0,10);
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to)
+      return res.status(400).json({success:false,message:"Select a valid date range"});
+    const [students,fees,payments,attendance,results,activity]=await Promise.all([
+      pool.query("SELECT COUNT(*)::int AS total,COUNT(*) FILTER (WHERE status='active')::int AS active,COUNT(*) FILTER (WHERE status IN ('inactive','transferred','suspended'))::int AS inactive FROM students"),
+      pool.query("SELECT COALESCE(SUM(total_amount),0) AS total_fees,COALESCE(SUM(paid_amount),0) AS paid_fees,COALESCE(SUM(total_amount-paid_amount),0) AS pending_fees,COUNT(*)::int AS invoices FROM fee_invoices WHERE status <> 'cancelled'"),
+      pool.query("SELECT COALESCE(SUM(amount),0) AS collected,COUNT(*)::int AS transactions FROM fee_payments WHERE payment_date::date BETWEEN $1::date AND $2::date",[from,to]),
+      pool.query("SELECT COUNT(*)::int AS marked_days,COUNT(*) FILTER (WHERE status='present')::int AS present,COUNT(*) FILTER (WHERE status='absent')::int AS absent,COUNT(*) FILTER (WHERE status='late')::int AS late,COUNT(*) FILTER (WHERE status='leave')::int AS leave FROM attendance WHERE attendance_date BETWEEN $1::date AND $2::date",[from,to]),
+      pool.query("SELECT COUNT(*)::int AS subject_entries,COALESCE(ROUND(AVG(100.0*r.obtained_marks/NULLIF(r.maximum_marks,0)),1),0) AS average_percentage FROM results r JOIN examinations e ON e.id=r.examination_id WHERE e.exam_date BETWEEN $1::date AND $2::date",[from,to]),
+      pool.query("SELECT l.action,l.entity_type,l.created_at,u.full_name AS actor_name FROM audit_logs l LEFT JOIN users u ON u.id=l.actor_id WHERE l.created_at >= $1::date AND l.created_at < ($2::date + INTERVAL '1 day') ORDER BY l.created_at DESC LIMIT 30",[from,to])
+    ]);
+    res.set("Cache-Control","no-store");
+    res.json({success:true,range:{from,to},students:students.rows[0],fees:fees.rows[0],payments:payments.rows[0],attendance:attendance.rows[0],results:results.rows[0],recent_activity:activity.rows});
+  } catch(e){next(e);}
+});
+
 export default router;
