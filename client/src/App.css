@@ -2644,16 +2644,22 @@ body {
   justify-content: flex-end;
 }
 
-/* FINAL HERO PHOTO ALIGNMENT — consistent crop on desktop and mobile */
+/* Restore the hero photo's intended focal point at each screen size.
+   Desktop: slightly above centre; mobile: keep the subject in the right-side crop. */
 .hero-section {
-  background-size: cover !important;
-  background-position: center center !important;
-  background-repeat: no-repeat !important;
+  background-size: cover;
+  background-position: center 42%;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 950px) {
+  .hero-section {
+    background-position: center center;
+  }
 }
 
 @media (max-width: 700px) {
   .hero-section {
-    background-position: center center !important;
-    background-size: cover !important;
+    background-position: 58% center;
   }
 }
