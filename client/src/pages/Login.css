@@ -459,3 +459,38 @@
     letter-spacing: 2.8px;
   }
 }
+
+
+/* Login portal footer: clear school ownership and SR CyberLabs credit */
+.login-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  line-height: 1.6;
+}
+.login-footer > span:first-child strong {
+  color: #52677b;
+  font-weight: 800;
+}
+.login-footer-credit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #7b8791;
+}
+.login-footer-credit svg {
+  color: #b58b48;
+}
+.login-footer-credit a {
+  color: #a17b39;
+  font-weight: 900;
+  text-decoration: none;
+  letter-spacing: .2px;
+}
+.login-footer-credit a:hover {
+  color: #172f49;
+  text-decoration: underline;
+}
