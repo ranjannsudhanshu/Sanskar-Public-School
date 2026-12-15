@@ -141,9 +141,9 @@ export default function StudentManagement({ canCreate = false }) {
           </div>
 
           <div className="student-summary-grid">
-            <article><CalendarCheck/><span>Attendance</span><strong>{selected.attendance?.summary?.attendance_percentage||0}%</strong><small>{selected.attendance?.summary?.present_days||0} present / {selected.attendance?.summary?.total_days||0} marked days</small></article>
-            <article><Wallet/><span>Fee Balance</span><strong>{money(selected.fees?.summary?.balance_fees)}</strong><small>Paid: {money(selected.fees?.summary?.paid_fees)} · Total: {money(selected.fees?.summary?.total_fees)}</small></article>
-            <article><Award/><span>Exam Records</span><strong>{selected.results?.length||0}</strong><small>Subject result entries available</small></article>
+            <article><CalendarCheck/><span>Attendance</span><strong>{selected.access?.attendance?`${selected.attendance?.summary?.attendance_percentage||0}%`:"Restricted"}</strong><small>{selected.access?.attendance?`${selected.attendance?.summary?.present_days||0} present / ${selected.attendance?.summary?.total_days||0} marked days`:"Attendance permission required"}</small></article>
+            <article><Wallet/><span>Fee Balance</span><strong>{selected.access?.fees?money(selected.fees?.summary?.balance_fees):"Restricted"}</strong><small>{selected.access?.fees?`Paid: ${money(selected.fees?.summary?.paid_fees)} · Total: ${money(selected.fees?.summary?.total_fees)}`:"Fee permission required"}</small></article>
+            <article><Award/><span>Exam Records</span><strong>{selected.access?.results?(selected.results?.length||0):"Restricted"}</strong><small>{selected.access?.results?"Subject result entries available":"Results permission required"}</small></article>
           </div>
 
           <div className="student-detail-section"><h3><CalendarCheck size={18}/> Recent Attendance</h3>
