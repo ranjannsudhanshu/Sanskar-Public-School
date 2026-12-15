@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ShieldCheck, UserPlus, RefreshCw, Copy, CheckCircle2, AlertCircle } from "lucide-react";
+import { ShieldCheck, UserPlus, RefreshCw, Copy, CheckCircle2, AlertCircle, Trash2 } from "lucide-react";
 import api from "../lib/api";
 import "./AccountManagement.css";
 
@@ -51,10 +51,10 @@ export default function AdminManagement() {
     catch (e) { setError(e.response?.data?.message || "Could not update admin status."); }
   };
 
-  const copy = async (value) => { try { await navigator.clipboard.writeText(value); setNotice("Copied to clipboard."); } catch { setNotice("Please select and copy the credential manually."); } };
+  const removeAdmin = async (admin) => {\n    if (!window.confirm(`Permanently delete admin account ${admin.full_name}?`)) return;\n    try { await api.delete(`/admins/${admin.id}`); setNotice(`${admin.full_name} account deleted.`); await load(); }\n    catch (e) { setError(e.response?.data?.message || "Could not delete admin account."); }\n  };\n\n  const copy = async (value) => { try { await navigator.clipboard.writeText(value); setNotice("Copied to clipboard."); } catch { setNotice("Please select and copy the credential manually."); } };
 
   return <section className="account-panel">
-    <div className="account-heading"><div><span className="dash-eyebrow">SUPER ADMIN ONLY</span><h2><ShieldCheck size={23}/> Admin Management</h2><p>Create administrator login IDs and temporary passwords, and manage account status.</p></div><button className="account-primary" onClick={() => { setFormOpen(v => !v); setCredentials(null); }}><UserPlus size={17}/> {formOpen ? "Close Form" : "Add Admin"}</button></div>
+    <div className="account-heading"><div><span className="dash-eyebrow">SUPER ADMIN ONLY</span><h2><ShieldCheck size={23}/> Admin Management</h2><p>Create admin accounts, control permissions, deactivate access or permanently remove an admin account.</p></div><button className="account-primary" onClick={() => { setFormOpen(v => !v); setCredentials(null); }}><UserPlus size={17}/> {formOpen ? "Close Form" : "Add Admin"}</button></div>
     {error && <div className="account-alert error"><AlertCircle size={17}/>{error}</div>}
     {notice && <div className="account-alert success"><CheckCircle2 size={17}/>{notice}</div>}
     {credentials && <div className="credential-card"><h3>New Admin Login Credentials</h3><p>Share these securely with the new admin. They must change the temporary password after first login.</p><div><span>User ID</span><strong>{credentials.user_id}</strong><button onClick={() => copy(credentials.user_id)}><Copy size={15}/> Copy</button></div><div><span>Temporary Password</span><strong>{credentials.temporary_password}</strong><button onClick={() => copy(credentials.temporary_password)}><Copy size={15}/> Copy</button></div></div>}
@@ -64,6 +64,6 @@ export default function AdminManagement() {
       <label>Phone Number<input value={form.phone} maxLength="25" onChange={e => setForm({...form,phone:e.target.value})}/></label>
     </div><h4>Assign Permissions</h4><div className="permission-grid">{permissionGroups.map(([key,label])=><label key={key}><input type="checkbox" checked={form.permissions.includes(key)} onChange={()=>togglePermission(key)}/>{label}</label>)}</div><button className="account-primary" disabled={saving}>{saving ? "Creating..." : "Create Admin & Generate Login"}</button></form>}
     <div className="account-table-head"><h3>Existing Admin Accounts</h3><button className="account-secondary" onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
-    {loading ? <p className="account-muted">Loading admins...</p> : admins.length === 0 ? <p className="account-empty">No additional admin accounts have been created.</p> : <div className="account-table-wrap"><table className="account-table"><thead><tr><th>Name</th><th>Login ID</th><th>Email</th><th>Status</th><th>Account Action</th></tr></thead><tbody>{admins.map(a=><tr key={a.id}><td>{a.full_name}</td><td>{a.user_id}</td><td>{a.email}</td><td><span className={`account-status ${a.status}`}>{a.status}</span></td><td><select value={a.status} onChange={e=>changeStatus(a,e.target.value)}><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option></select></td></tr>)}</tbody></table></div>}
+    {loading ? <p className="account-muted">Loading admins...</p> : admins.length === 0 ? <p className="account-empty">No additional admin accounts have been created.</p> : <div className="account-table-wrap"><table className="account-table"><thead><tr><th>Name</th><th>Login ID</th><th>Email</th><th>Status</th><th>Account Action</th><th>Remove</th></tr></thead><tbody>{admins.map(a=><tr key={a.id}><td>{a.full_name}</td><td>{a.user_id}</td><td>{a.email}</td><td><span className={`account-status ${a.status}`}>{a.status}</span></td><td><select value={a.status} onChange={e=>changeStatus(a,e.target.value)}><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option></select></td><td><button className="ops-delete" onClick={()=>removeAdmin(a)}><Trash2 size={15}/> Delete</button></td></tr>)}</tbody></table></div>}
   </section>;
 }
