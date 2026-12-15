@@ -17,6 +17,7 @@ const money = value => new Intl.NumberFormat("en-IN", { style:"currency", curren
 export default function StudentManagement({ canCreate = false, canManage = canCreate }) {
   const [students,setStudents]=useState([]);
   const [classes,setClasses]=useState([]);
+  const [classesError,setClassesError]=useState("");
   const [form,setForm]=useState(emptyForm);
   const [open,setOpen]=useState(false);
   const [credentials,setCredentials]=useState(null);
@@ -37,7 +38,7 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
   };
   useEffect(()=>{
     load();
-    api.get("/students/meta/classes").then(r=>setClasses(r.data.classes||[])).catch(()=>setClasses([]));
+    api.get("/students/meta/classes").then(r=>{setClasses(r.data.classes||[]);setClassesError("");}).catch(e=>{setClasses([]);setClassesError(e.response?.data?.message||"Class and section list could not be loaded. Check students.view permission and class setup.");});
   },[]);
 
   const visibleStudents=useMemo(()=>{
@@ -93,14 +94,15 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
     {open&&canManage&&<form className="account-form" onSubmit={create}>
       <h3>{editingId?"Update Student Details":"Create Student Account"}</h3>
       <h4>Personal & Admission Details</h4>
+      {classesError&&<div className="account-alert error">{classesError}</div>}
       <div className="account-fields">
         <label>Student Full Name<input required minLength="2" maxLength="150" value={form.full_name} onChange={e=>setForm({...form,full_name:e.target.value})}/></label>
         <label>Student Email<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label>
         <label>Phone Number<input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label>
         <label>Admission Number<input required value={form.admission_number} onChange={e=>setForm({...form,admission_number:e.target.value})}/></label>
         <label>Roll Number<input value={form.roll_number} onChange={e=>setForm({...form,roll_number:e.target.value})}/></label>
-        <label>Class<select value={form.class_id} onChange={e=>setForm({...form,class_id:e.target.value,section_id:""})}><option value="">Select class</option>{classes.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-        <label>Section<select value={form.section_id} disabled={!form.class_id} onChange={e=>setForm({...form,section_id:e.target.value})}><option value="">Select section</option>{(classes.find(item=>item.id===form.class_id)?.sections||[]).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <label>Class<select required value={form.class_id} onChange={e=>setForm({...form,class_id:e.target.value,section_id:""})}><option value="">Select class</option>{classes.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <label>Section<select required={Boolean(classes.find(item=>item.id===form.class_id)?.sections?.length)} value={form.section_id} disabled={!form.class_id} onChange={e=>setForm({...form,section_id:e.target.value})}><option value="">Select section</option>{(classes.find(item=>item.id===form.class_id)?.sections||[]).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
         <label>Admission Date<input type="date" value={form.admission_date||""} onChange={e=>setForm({...form,admission_date:e.target.value})}/></label>
         <label>Date of Birth<input type="date" value={form.date_of_birth} onChange={e=>setForm({...form,date_of_birth:e.target.value})}/></label>
         <label>Gender<select value={form.gender} onChange={e=>setForm({...form,gender:e.target.value})}><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></label>
