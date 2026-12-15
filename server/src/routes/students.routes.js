@@ -401,6 +401,7 @@ router.get(
   requirePermission("students.view"),
   async (req, res, next) => {
     try {
+      await pool.query("INSERT INTO sections (class_id, name) SELECT id, 'A' FROM classes ON CONFLICT (class_id, name) DO NOTHING");
       const result = await pool.query(
         `SELECT c.id, c.name,
                 COALESCE(
