@@ -47,6 +47,68 @@ router.put("/timing", requirePermission("timetable.manage"), async(req,res,next)
   try { await pool.query("INSERT INTO school_settings(setting_key,setting_value,updated_by) VALUES('school_timing',$1::jsonb,$2) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_by=EXCLUDED.updated_by,updated_at=NOW()",[JSON.stringify(p.data),req.user.id]); res.json({success:true,message:"School timings saved",timing:p.data}); } catch(e){next(e);}
 });
 
+const timetableSchema = z.object({
+  class_id: z.string().uuid(),
+  section_id: z.string().uuid().optional().nullable(),
+  day_of_week: z.enum(["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]),
+  period_number: z.coerce.number().int().min(1).max(12),
+  subject: z.string().trim().min(2).max(100),
+  start_time: z.string().regex(/^([01]\\d|2[0-3]):[0-5]\\d$/),
+  end_time: z.string().regex(/^([01]\\d|2[0-3]):[0-5]\\d$/),
+  teacher_name: z.string().trim().max(150).optional().nullable(),
+  room: z.string().trim().max(80).optional().nullable()
+}).refine(d => d.start_time < d.end_time, { message: "End time must be later than start time" });
+
+router.get("/timetable", requirePermission("timetable.manage"), async(req,res,next)=>{
+  try {
+    const [classes, sections, entries] = await Promise.all([
+      pool.query("SELECT id,name FROM classes ORDER BY display_order,name"),
+      pool.query("SELECT id,class_id,name FROM sections ORDER BY name"),
+      pool.query(`SELECT t.*,c.name AS class_name,s.name AS section_name
+        FROM class_timetable t
+        JOIN classes c ON c.id=t.class_id
+        LEFT JOIN sections s ON s.id=t.section_id
+        ORDER BY CASE t.day_of_week WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3 WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 WHEN 'Saturday' THEN 6 ELSE 7 END,t.period_number,c.display_order,c.name`)
+    ]);
+    res.json({success:true,classes:classes.rows,sections:sections.rows,timetable:entries.rows});
+  } catch(e){next(e);}
+});
+
+router.post("/timetable", requirePermission("timetable.manage"), async(req,res,next)=>{
+  const p=timetableSchema.safeParse(req.body);
+  if(!p.success)return res.status(400).json({success:false,message:p.error.issues[0]?.message||"Enter valid timetable details"});
+  try {
+    const d=p.data;
+    if(d.section_id){
+      const section=await pool.query("SELECT id FROM sections WHERE id=$1 AND class_id=$2",[d.section_id,d.class_id]);
+      if(!section.rows.length)return res.status(400).json({success:false,message:"Selected section does not belong to this class"});
+    }
+    const saved=await pool.query(`INSERT INTO class_timetable(class_id,section_id,day_of_week,period_number,subject,start_time,end_time,teacher_name,room,created_by)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,[d.class_id,d.section_id||null,d.day_of_week,d.period_number,d.subject,d.start_time,d.end_time,d.teacher_name||null,d.room||null,req.user.id]);
+    res.status(201).json({success:true,timetable:saved.rows[0],message:"Timetable period added"});
+  } catch(e){if(e.code==="23505")return res.status(409).json({success:false,message:"A period already exists for this class, section, day and period number"});next(e);}
+});
+
+router.put("/timetable/:id", requirePermission("timetable.manage"), async(req,res,next)=>{
+  const p=timetableSchema.safeParse(req.body);
+  if(!p.success)return res.status(400).json({success:false,message:p.error.issues[0]?.message||"Enter valid timetable details"});
+  try {
+    const d=p.data;
+    if(d.section_id){
+      const section=await pool.query("SELECT id FROM sections WHERE id=$1 AND class_id=$2",[d.section_id,d.class_id]);
+      if(!section.rows.length)return res.status(400).json({success:false,message:"Selected section does not belong to this class"});
+    }
+    const saved=await pool.query(`UPDATE class_timetable SET class_id=$1,section_id=$2,day_of_week=$3,period_number=$4,subject=$5,start_time=$6,end_time=$7,teacher_name=$8,room=$9,updated_at=NOW()
+      WHERE id=$10 RETURNING *`,[d.class_id,d.section_id||null,d.day_of_week,d.period_number,d.subject,d.start_time,d.end_time,d.teacher_name||null,d.room||null,req.params.id]);
+    if(!saved.rows.length)return res.status(404).json({success:false,message:"Timetable period not found"});
+    res.json({success:true,timetable:saved.rows[0],message:"Timetable period updated"});
+  } catch(e){if(e.code==="23505")return res.status(409).json({success:false,message:"A period already exists for this class, section, day and period number"});next(e);}
+});
+
+router.delete("/timetable/:id", requirePermission("timetable.manage"), async(req,res,next)=>{
+  try {const r=await pool.query("DELETE FROM class_timetable WHERE id=$1 RETURNING id",[req.params.id]);if(!r.rows.length)return res.status(404).json({success:false,message:"Timetable period not found"});res.json({success:true,message:"Timetable period deleted"});}catch(e){next(e);}
+});
+
 router.get("/fees", requireAnyPermission("fees.view","fees.manage"), async(req,res,next)=>{
   try {
     const [structures,students,invoices,classes]=await Promise.all([
