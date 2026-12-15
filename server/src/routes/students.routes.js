@@ -138,10 +138,10 @@ router.get(
   }
 );
 
-// ADMIN / SUPER ADMIN: CREATE STUDENT
+// SUPER ADMIN ONLY: CREATE STUDENT LOGIN AND ADMISSION RECORD
 router.post(
   "/",
-  requireRole("super_admin", "admin"),
+  requireRole("super_admin"),
   requirePasswordChanged,
   requirePermission("students.manage"),
   async (req, res, next) => {
