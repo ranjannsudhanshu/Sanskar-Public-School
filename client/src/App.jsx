@@ -270,23 +270,26 @@ return (
         <div className="container highlights-grid">
           <div className="highlight-item">
             <div className="highlight-icon"><GraduationCap /></div>
-            <div>
+            <div className="highlight-copy">
               <strong>Holistic Education</strong>
-              <span>Learning beyond textbooks</span>
+              <span className="highlight-tagline">Learning Beyond Textbooks</span>
+              <p>We nurture creativity, communication, confidence and life skills alongside academics, helping every child grow into a thoughtful and well-rounded individual.</p>
             </div>
           </div>
           <div className="highlight-item">
             <div className="highlight-icon"><Users /></div>
-            <div>
+            <div className="highlight-copy">
               <strong>Individual Attention</strong>
-              <span>Every child matters</span>
+              <span className="highlight-tagline">Every Child Matters</span>
+              <p>Every learner is unique. Personal guidance, caring teachers and encouragement help each student learn at their own pace and reach their potential.</p>
             </div>
           </div>
           <div className="highlight-item">
             <div className="highlight-icon"><BookOpen /></div>
-            <div>
+            <div className="highlight-copy">
               <strong>Strong Foundation</strong>
-              <span>Knowledge for life</span>
+              <span className="highlight-tagline">Knowledge for Life</span>
+              <p>We build clear concepts, language and number skills, good habits and independent thinking to prepare children for tomorrow's opportunities.</p>
             </div>
           </div>
         </div>
