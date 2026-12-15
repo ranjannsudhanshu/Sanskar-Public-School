@@ -51,7 +51,13 @@ export default function AdminManagement() {
     catch (e) { setError(e.response?.data?.message || "Could not update admin status."); }
   };
 
-  const removeAdmin = async (admin) => {\n    if (!window.confirm(`Permanently delete admin account ${admin.full_name}?`)) return;\n    try { await api.delete(`/admins/${admin.id}`); setNotice(`${admin.full_name} account deleted.`); await load(); }\n    catch (e) { setError(e.response?.data?.message || "Could not delete admin account."); }\n  };\n\n  const copy = async (value) => { try { await navigator.clipboard.writeText(value); setNotice("Copied to clipboard."); } catch { setNotice("Please select and copy the credential manually."); } };
+  const removeAdmin = async (admin) => {
+    if (!window.confirm(`Permanently delete admin account ${admin.full_name}?`)) return;
+    try { await api.delete(`/admins/${admin.id}`); setNotice(`${admin.full_name} account deleted.`); await load(); }
+    catch (e) { setError(e.response?.data?.message || "Could not delete admin account."); }
+  };
+
+  const copy = async (value) => { try { await navigator.clipboard.writeText(value); setNotice("Copied to clipboard."); } catch { setNotice("Please select and copy the credential manually."); } };
 
   return <section className="account-panel">
     <div className="account-heading"><div><span className="dash-eyebrow">SUPER ADMIN ONLY</span><h2><ShieldCheck size={23}/> Admin Management</h2><p>Create admin accounts, control permissions, deactivate access or permanently remove an admin account.</p></div><button className="account-primary" onClick={() => { setFormOpen(v => !v); setCredentials(null); }}><UserPlus size={17}/> {formOpen ? "Close Form" : "Add Admin"}</button></div>
