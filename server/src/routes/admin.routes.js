@@ -411,7 +411,7 @@ router.delete("/:id", async (req, res, next) => {
     await client.query(
       `INSERT INTO audit_logs
         (actor_id, action, entity_type, entity_id, details)
-       VALUES ($1, 'admin.deleted', 'user', $2, $3::jsonb)`,
+       VALUES ($1, 'admin.access.removed', 'user', $2, $3::jsonb)`,
       [
         req.user.id,
         req.params.id,
