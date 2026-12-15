@@ -16,7 +16,7 @@ export default function SchoolOperations({section="fees"}){
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState("");
  const load=async()=>{
   setError(""); 
-  if(tab==="fees"){try{const [r,c]=await Promise.all([api.get("/school-management/fees"),api.get("/students/meta/classes")]);setData(v=>({...v,...r.data}));setClasses(c.data.classes||[]);}catch(e){setError(e.response?.data?.message||"Fees data could not be loaded. Check fees.view / fees.manage permission.");}}
+  if(tab==="fees"){try{const r=await api.get("/school-management/fees");setData(v=>({...v,...r.data}));setClasses(r.data.classes||[]);}catch(e){setError(e.response?.data?.message||"Fees data could not be loaded. Check fees.view / fees.manage permission.");}}
   if(tab==="notices"){try{const r=await api.get("/school-management/notices");setData(v=>({...v,notices:r.data.notices||[]}));}catch(e){setError(e.response?.data?.message||"Notices could not be loaded. Check notices.manage permission.");}}
   if(tab==="timing"){try{const r=await api.get("/school-management/timing");setTiming({...blankTiming,...r.data.timing});}catch(e){setError(e.response?.data?.message||"School timing could not be loaded. Check timetable.manage permission.");}}
  };
