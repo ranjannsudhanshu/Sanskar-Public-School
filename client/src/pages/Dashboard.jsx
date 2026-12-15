@@ -25,7 +25,9 @@ import {
   Clock3,
   Phone,
   AtSign,
-  BadgeCheck
+  BadgeCheck,
+  Wallet,
+  Bell
 } from "lucide-react";
 import api from "../lib/api";
 import "./Dashboard.css";
@@ -35,6 +37,7 @@ import WebsitePhotos from "./WebsitePhotos";
 import StaffManagement from "./StaffManagement";
 import AdminManagement from "./AdminManagement";
 import StudentManagement from "./StudentManagement";
+import SchoolOperations from "./SchoolOperations";
 
 function Dashboard({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("overview");
@@ -111,6 +114,9 @@ function Dashboard({ user, onLogout }) {
       { id: "admissions", label: "Admissions", icon: ClipboardList },
       { id: "messages", label: "Messages", icon: Mail },
       { id: "website-photos", label: "Website Photos", icon: Images },
+      { id: "fees", label: "Fee Management", icon: Wallet },
+      { id: "notices", label: "Notices", icon: Bell },
+      { id: "school-timing", label: "School Timing", icon: Clock3 },
       { id: "staff-management", label: "Staff Management", icon: Users }
     );
   }
@@ -120,7 +126,10 @@ function Dashboard({ user, onLogout }) {
       { id: "students", label: "Students", icon: GraduationCap },
       { id: "admissions", label: "Admissions", icon: ClipboardList },
       { id: "messages", label: "Messages", icon: Mail },
-      { id: "website-photos", label: "Website Photos", icon: Images }
+      { id: "website-photos", label: "Website Photos", icon: Images },
+      { id: "fees", label: "Fee Management", icon: Wallet },
+      { id: "notices", label: "Notices", icon: Bell },
+      { id: "school-timing", label: "School Timing", icon: Clock3 }
     );
   }
 
@@ -478,12 +487,15 @@ function Dashboard({ user, onLogout }) {
               )}
 
               {activeTab === "overview" && renderOverview()}
-              {activeTab === "students" && (isAdmin || isSuperAdmin) && <StudentManagement canCreate={isSuperAdmin} />}
+              {activeTab === "students" && (isAdmin || isSuperAdmin) && <StudentManagement canCreate={true} canManage={true} />}
               {activeTab === "admissions" && (isAdmin || isSuperAdmin) && <Admissions />}
               {activeTab === "messages" && (isAdmin || isSuperAdmin) && <Messages />}
               {activeTab === "website-photos" && (isAdmin || isSuperAdmin) && <WebsitePhotos />}
               {activeTab === "staff-management" && (isAdmin || isSuperAdmin) && <StaffManagement />}
               {activeTab === "admins" && isSuperAdmin && <AdminManagement />}
+              {activeTab === "fees" && (isAdmin || isSuperAdmin) && <SchoolOperations section="fees" />}
+              {activeTab === "notices" && (isAdmin || isSuperAdmin) && <SchoolOperations section="notices" />}
+              {activeTab === "school-timing" && (isAdmin || isSuperAdmin) && <SchoolOperations section="timing" />}
               {activeTab === "profile" && isStudent && renderProfile()}
             </>
           )}
