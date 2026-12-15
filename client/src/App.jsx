@@ -156,7 +156,6 @@ return (
     <main>
       <div className="topbar">
         <div className="container topbar-inner">
-          <span className="topbar-location"><strong>Sanskar Public School</strong><MapPin size={14} /><a href="https://www.google.com/maps/search/?api=1&query=Jigna%20Dubey%2C%20Bhore%2C%20Gopalganj%2C%20Bihar%20841426" target="_blank" rel="noopener noreferrer" aria-label="Open school address in Google Maps">Jigna Dubey, Bhore, Gopalganj, Bihar 841426</a></span>
           <span className="topbar-right">
             <Clock size={14} /> Monday – Saturday
             <span className="topbar-divider">|</span>
