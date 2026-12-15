@@ -53,8 +53,8 @@ export default function AdminManagement() {
 
   const removeAdmin = async (admin) => {
     if (!window.confirm(`Remove login access for ${admin.full_name}? Existing school records will be retained.`)) return;
-    try { await api.delete(`/admins/${admin.id}`); setNotice(`${admin.full_name} account deleted.`); await load(); }
-    catch (e) { setError(e.response?.data?.message || "Could not delete admin account."); }
+    try { await api.delete(`/admins/${admin.id}`); setNotice(`${admin.full_name} login access removed. School history retained.`); await load(); }
+    catch (e) { setError(e.response?.data?.message || "Could not remove admin access."); }
   };
 
   const copy = async (value) => { try { await navigator.clipboard.writeText(value); setNotice("Copied to clipboard."); } catch { setNotice("Please select and copy the credential manually."); } };
