@@ -28,8 +28,7 @@ import {
   LogOut,
   ChevronRight,
   CheckCircle2,
-  Heart,
-  MessageCircle
+  Heart
 } from "lucide-react";
 import Login from "./pages/Login";
 import AdmissionEnquiry from "./components/AdmissionEnquiry";
@@ -219,7 +218,7 @@ return (
       )}
 
       <a
-        href="#contact"
+        href="#admission-enquiry"
         className="nav-admission"
         onClick={closeMenu}
       >
@@ -250,7 +249,7 @@ return (
           </p>
 
           <div className="hero-buttons">
-            <a href="#contact" className="btn btn-gold">
+            <a href="#admission-enquiry" className="btn btn-gold">
               Admission Enquiry <ArrowRight size={18} />
             </a>
             <a href="#about" className="btn btn-outline">
@@ -502,7 +501,7 @@ return (
             <h2>Your Child's Journey<br />Starts Here.</h2>
             <p>Looking for a supportive start to your child's education? Speak with our school team about classes from Nursery to VIII, the admission process, learning approach and the information you need before applying.</p>
           </div>
-          <a href="#contact" className="btn btn-gold">
+          <a href="#admission-enquiry" className="btn btn-gold">
             Enquire About Admission <ArrowRight size={18} />
           </a>
         </div>
@@ -555,13 +554,13 @@ return (
             </p>
             <div className="social-links" aria-label="Follow Sanskar Public School">
               <a href="https://www.facebook.com/share/1FuinbWy4h/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
-                <Users size={17} />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21h3.4Z"/></svg>
               </a>
               <a href="https://www.instagram.com/sanskarpublicschool2017?hvrq=amw1MzBudXYyZmJr" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
-                <Image size={17} />
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
               </a>
               <a href="https://whatsapp.com/channel/0029VbCD3Pr60eBZ1o4wq12c" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Channel" title="WhatsApp Channel">
-                <MessageCircle size={17} />
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L4 20l1.1-4A8.2 8.2 0 1 1 20.2 11.7Z"/><path d="M9 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4-.1.6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.3.6-.1.7-.5 1.3-1.1 1.6-.6.3-1.4.3-2.2 0-1.1-.4-2.4-1.2-3.5-2.3-1-1-1.8-2.3-2.1-3.3-.3-.8-.2-1.5.2-2Z"/></svg>
               </a>
             </div>
           </div>
@@ -578,7 +577,7 @@ return (
           <div className="footer-links">
             <h3>School</h3>
             <a href="#academics">Nursery – Class VIII</a>
-            <a href="#contact">Admissions</a>
+            <a href="#admission-enquiry">Admissions</a>
             <a href="#contact">School Enquiry</a>
           </div>
 
