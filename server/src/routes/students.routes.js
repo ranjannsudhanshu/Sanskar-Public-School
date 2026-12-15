@@ -357,6 +357,20 @@ router.get(
   requirePermission("students.view"),
   async (req, res, next) => {
     try {
+      let access = { attendance: req.user.role === "super_admin", fees: req.user.role === "super_admin", results: req.user.role === "super_admin" };
+      if (req.user.role === "admin") {
+        const permissions = await pool.query(
+          `SELECT permission_key, granted FROM admin_permissions
+           WHERE user_id = $1 AND permission_key = ANY($2::text[])`,
+          [req.user.id, ["attendance.view", "fees.view", "results.manage"]]
+        );
+        for (const permission of permissions.rows) {
+          if (permission.permission_key === "attendance.view") access.attendance = permission.granted;
+          if (permission.permission_key === "fees.view") access.fees = permission.granted;
+          if (permission.permission_key === "results.manage") access.results = permission.granted;
+        }
+      }
+
       const profileResult = await pool.query(
         `SELECT
             s.id, s.admission_number, s.roll_number, s.date_of_birth,
@@ -379,7 +393,7 @@ router.get(
       }
 
       const [attendanceResult, feeResult, invoicesResult, resultsResult] = await Promise.all([
-        pool.query(
+        access.attendance ? pool.query(
           `SELECT
               COUNT(*)::int AS total_days,
               COUNT(*) FILTER (WHERE status = 'present')::int AS present_days,
@@ -392,8 +406,8 @@ router.get(
               ), 0) AS attendance_percentage
            FROM attendance WHERE student_id = $1`,
           [req.params.id]
-        ),
-        pool.query(
+        ) : Promise.resolve({ rows: [{ total_days: 0, present_days: 0, absent_days: 0, late_days: 0, leave_days: 0, attendance_percentage: 0 }] }),
+        access.fees ? pool.query(
           `SELECT
               COALESCE(SUM(total_amount), 0) AS total_fees,
               COALESCE(SUM(paid_amount), 0) AS paid_fees,
@@ -401,16 +415,16 @@ router.get(
               COUNT(*) FILTER (WHERE status IN ('pending','partial'))::int AS pending_invoices
            FROM fee_invoices WHERE student_id = $1 AND status <> 'cancelled'`,
           [req.params.id]
-        ),
-        pool.query(
+        ) : Promise.resolve({ rows: [{ total_fees: 0, paid_fees: 0, balance_fees: 0, pending_invoices: 0 }] }),
+        access.fees ? pool.query(
           `SELECT id, invoice_number, total_amount, paid_amount,
                   (total_amount - paid_amount) AS balance_amount,
                   due_date, status, created_at
            FROM fee_invoices WHERE student_id = $1
            ORDER BY created_at DESC LIMIT 10`,
           [req.params.id]
-        ),
-        pool.query(
+        ) : Promise.resolve({ rows: [] }),
+        access.results ? pool.query(
           `SELECT r.subject, r.maximum_marks, r.obtained_marks, r.remarks,
                   e.name AS examination_name, e.academic_year, e.exam_date,
                   ROUND(100.0 * r.obtained_marks / NULLIF(r.maximum_marks, 0), 1) AS percentage
@@ -420,19 +434,20 @@ router.get(
            ORDER BY e.exam_date DESC NULLS LAST, e.created_at DESC
            LIMIT 20`,
           [req.params.id]
-        )
+        ) : Promise.resolve({ rows: [] })
       ]);
 
-      const recentAttendance = await pool.query(
+      const recentAttendance = access.attendance ? await pool.query(
         `SELECT attendance_date, status, remarks
          FROM attendance WHERE student_id = $1
          ORDER BY attendance_date DESC LIMIT 15`,
         [req.params.id]
-      );
+      ) : { rows: [] };
 
       res.json({
         success: true,
         student: profileResult.rows[0],
+        access,
         attendance: { summary: attendanceResult.rows[0], recent: recentAttendance.rows },
         fees: { summary: feeResult.rows[0], invoices: invoicesResult.rows },
         results: resultsResult.rows,
