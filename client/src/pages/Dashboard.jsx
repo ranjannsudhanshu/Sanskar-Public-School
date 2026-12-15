@@ -38,12 +38,14 @@ import StaffManagement from "./StaffManagement";
 import AdminManagement from "./AdminManagement";
 import StudentManagement from "./StudentManagement";
 import SchoolOperations from "./SchoolOperations";
+import StudentRecords from "./StudentRecords";
 
 function Dashboard({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("overview");
   const [students, setStudents] = useState([]);
   const [admins, setAdmins] = useState([]);
   const [studentProfile, setStudentProfile] = useState(null);
+  const [studentRecords, setStudentRecords] = useState({ fees: { summary: {}, invoices: [], payments: [] }, results: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -80,9 +82,10 @@ function Dashboard({ user, onLogout }) {
 
     try {
       if (isStudent) {
-        const response = await api.get("/students/me");
-        const data = response.data;
+        const [profileResponse, recordsResponse] = await Promise.all([api.get("/students/me"), api.get("/students/me/records")]);
+        const data = profileResponse.data;
         setStudentProfile(data.student || data.profile || data.data || data);
+        setStudentRecords(recordsResponse.data.records || { fees: { summary: {}, invoices: [], payments: [] }, results: [] });
       }
 
       if (isAdmin || isSuperAdmin) {
@@ -136,6 +139,7 @@ function Dashboard({ user, onLogout }) {
       { id: "messages", label: "Messages", icon: Mail },
       { id: "website-photos", label: "Website Photos", icon: Images },
       { id: "fees", label: "Fee Management", icon: Wallet },
+      { id: "results", label: "Exam Results", icon: ClipboardCheck },
       { id: "notices", label: "Notices", icon: Bell },
       { id: "school-timing", label: "School Timing", icon: Clock3 },
       { id: "staff-management", label: "Staff Management", icon: Users }
@@ -156,7 +160,9 @@ function Dashboard({ user, onLogout }) {
 
   if (isStudent) {
     navigation.push(
-      { id: "profile", label: "My Profile", icon: UserCircle }
+      { id: "profile", label: "My Profile", icon: UserCircle },
+      { id: "fees", label: "My Fees", icon: Wallet },
+      { id: "results", label: "My Results", icon: ClipboardCheck }
     );
   }
 
@@ -518,6 +524,9 @@ function Dashboard({ user, onLogout }) {
               {activeTab === "staff-management" && (isAdmin || isSuperAdmin) && <StaffManagement />}
               {activeTab === "admins" && isSuperAdmin && <AdminManagement />}
               {activeTab === "fees" && (isAdmin || isSuperAdmin) && <SchoolOperations section="fees" />}
+              {activeTab === "fees" && isStudent && <StudentRecords section="fees" records={studentRecords} />}
+              {activeTab === "results" && (isAdmin || isSuperAdmin) && <SchoolOperations section="results" />}
+              {activeTab === "results" && isStudent && <StudentRecords section="results" records={studentRecords} />}
               {activeTab === "notices" && (isAdmin || isSuperAdmin) && <SchoolOperations section="notices" />}
               {activeTab === "school-timing" && (isAdmin || isSuperAdmin) && <SchoolOperations section="timing" />}
               {activeTab === "profile" && isStudent && renderProfile()}
