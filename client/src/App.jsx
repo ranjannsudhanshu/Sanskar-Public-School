@@ -62,12 +62,20 @@ function App() {
   const [loginOpen, setLoginOpen] = useState(false);
 const [currentUser, setCurrentUser] = useState(null);
 const [websiteMedia, setWebsiteMedia] = useState({});
+const [publicNotices, setPublicNotices] = useState([]);
+const [schoolTiming, setSchoolTiming] = useState(null);
 
 useEffect(() => {
   let active = true;
   api.get("/website-media/public")
     .then((response) => { if (active) setWebsiteMedia(response.data.media || {}); })
     .catch((error) => console.error("Website photos could not be loaded:", error));
+  api.get("/school-management/public/notices")
+    .then((response) => { if (active) setPublicNotices(response.data.notices || []); })
+    .catch((error) => console.error("School notices could not be loaded:", error));
+  api.get("/school-management/public/timing")
+    .then((response) => { if (active) setSchoolTiming(response.data.timing || null); })
+    .catch((error) => console.error("School timing could not be loaded:", error));
   return () => { active = false; };
 }, []);
 
@@ -442,6 +450,23 @@ return (
         </div>
       </section>
 
+      {publicNotices.length > 0 && <section className="public-notices-section section-padding" id="notices">
+        <div className="container">
+          <div className="section-heading">
+            <span className="section-eyebrow">SCHOOL UPDATES</span>
+            <h2>Latest <span>Notices & Announcements</span></h2>
+            <p>Important updates and announcements from Sanskar Public School.</p>
+          </div>
+          <div className="public-notices-grid">
+            {publicNotices.map((notice) => <article className="public-notice-card" key={notice.id}>
+              <span>{notice.category || "General"}{notice.publish_date ? " · " + new Date(notice.publish_date).toLocaleDateString("en-IN") : ""}</span>
+              <h3>{notice.title}</h3>
+              {notice.description && <p>{notice.description}</p>}
+            </article>)}
+          </div>
+        </div>
+      </section>}
+
       <section className="message-section section-padding">
         <div className="container message-grid">
           <div className="message-mark">“</div>
@@ -586,8 +611,8 @@ return (
 
           <div className="footer-links">
             <h3>School Hours</h3>
-            <p>Monday – Saturday</p>
-            <p>Contact the school office for timings.</p>
+            <p>{schoolTiming?.enabled && schoolTiming.working_days?.length ? schoolTiming.working_days.join(" – ") : "School days"}</p>
+            <p>{schoolTiming?.enabled ? `${schoolTiming.start_time} – ${schoolTiming.end_time}` : "Contact the school office for timings."}</p>
           </div>
         </div>
 
