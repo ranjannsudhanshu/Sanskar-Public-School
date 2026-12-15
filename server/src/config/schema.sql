@@ -246,6 +246,16 @@ CREATE TABLE IF NOT EXISTS contact_messages (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- Website images managed from the admin panel
+CREATE TABLE IF NOT EXISTS website_media (
+    slot_key VARCHAR(80) PRIMARY KEY,
+    image_url TEXT NOT NULL,
+    object_key VARCHAR(500) NOT NULL,
+    alt_text VARCHAR(200) NOT NULL,
+    updated_by UUID REFERENCES users(id) ON DELETE SET NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- 10. AUDIT LOGS
 CREATE TABLE IF NOT EXISTS audit_logs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -36,12 +36,12 @@ import AdmissionEnquiry from "./components/AdmissionEnquiry";
 import "./App.css";
 
 const facilities = [
-  { icon: <Monitor />, title: "Smart Classrooms", text: "Technology-enabled learning spaces that make education engaging." },
-  { icon: <Microscope />, title: "Science Learning", text: "Practical learning that encourages curiosity and discovery." },
-  { icon: <BookOpen />, title: "Library", text: "A welcoming space to read, explore and develop knowledge." },
-  { icon: <Palette />, title: "Creative Activities", text: "Art, culture and activities that nurture every child's talent." },
-  { icon: <Trophy />, title: "Sports & Games", text: "Building teamwork, confidence and a healthy lifestyle." },
-  { icon: <ShieldCheck />, title: "Safe Environment", text: "A caring atmosphere where students can learn with confidence." }
+  { icon: <Monitor />, imageKey: "facility_classrooms", title: "Smart Classrooms", text: "Technology-enabled learning spaces that make education engaging." },
+  { icon: <Microscope />, imageKey: "facility_science", title: "Science Learning", text: "Practical learning that encourages curiosity and discovery." },
+  { icon: <BookOpen />, imageKey: "facility_library", title: "Library", text: "A welcoming space to read, explore and develop knowledge." },
+  { icon: <Palette />, imageKey: "facility_creative", title: "Creative Activities", text: "Art, culture and activities that nurture every child's talent." },
+  { icon: <Trophy />, imageKey: "facility_sports", title: "Sports & Games", text: "Building teamwork, confidence and a healthy lifestyle." },
+  { icon: <ShieldCheck />, imageKey: "facility_safety", title: "Safe Environment", text: "A caring atmosphere where students can learn with confidence." }
 ];
 
 const classes = [
@@ -54,6 +54,15 @@ const classes = [
 function App() {
   const [loginOpen, setLoginOpen] = useState(false);
 const [currentUser, setCurrentUser] = useState(null);
+const [websiteMedia, setWebsiteMedia] = useState({});
+
+useEffect(() => {
+  let active = true;
+  api.get("/website-media/public")
+    .then((response) => { if (active) setWebsiteMedia(response.data.media || {}); })
+    .catch((error) => console.error("Website photos could not be loaded:", error));
+  return () => { active = false; };
+}, []);
 
 useEffect(() => {
   const token = localStorage.getItem("sanskar_token");
@@ -142,8 +151,7 @@ return (
 
     <a href="#home" className="brand" onClick={closeMenu}>
       <div className="brand-logo">
-        {/* Replace this icon with your school logo image later */}
-        <GraduationCap size={32} />
+        {websiteMedia.school_logo?.image_url ? <img src={websiteMedia.school_logo.image_url} alt="Sanskar Public School logo" /> : <GraduationCap size={32} />}
       </div>
 
       <div className="brand-text">
@@ -214,7 +222,7 @@ return (
 </header>
 
 
-      <section className="hero-section" id="home">
+      <section className="hero-section" id="home" style={websiteMedia.home_hero?.image_url ? { backgroundImage: `url("${websiteMedia.home_hero.image_url}")` } : undefined}>
         <div className="hero-overlay"></div>
         <div className="container hero-content">
           <div className="hero-label">
@@ -280,7 +288,7 @@ return (
       <section className="about-section section-padding" id="about">
         <div className="container about-grid">
           <div className="about-visual">
-            <div className="about-image"></div>
+            <div className="about-image" style={websiteMedia.about?.image_url ? { backgroundImage: `url("${websiteMedia.about.image_url}")` } : undefined}></div>
             <div className="experience-card">
               <strong>2017</strong>
               <span>Our journey<br />of education began</span>
@@ -350,6 +358,7 @@ return (
           <div className="facility-grid">
             {facilities.map((item) => (
               <article className="facility-card" key={item.title}>
+                {websiteMedia[item.imageKey]?.image_url && <div className="facility-photo" style={{ backgroundImage: `url("${websiteMedia[item.imageKey].image_url}")` }} />}
                 <div className="facility-icon">{item.icon}</div>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
@@ -392,7 +401,7 @@ return (
 
     <div className="management-grid">
       <article className="management-card">
-        <div className="management-icon"><GraduationCap size={34} /></div>
+        <div className={websiteMedia.director?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.director?.image_url ? { backgroundImage: `url("${websiteMedia.director.image_url}")` } : undefined}>{!websiteMedia.director?.image_url && <GraduationCap size={34} />}</div>
         <span className="management-number">01</span>
         <h3>Director</h3>
         <p>School leadership, vision and overall development.</p>
@@ -400,7 +409,7 @@ return (
       </article>
 
       <article className="management-card">
-        <div className="management-icon"><BookOpen size={34} /></div>
+        <div className={websiteMedia.principal?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.principal?.image_url ? { backgroundImage: `url("${websiteMedia.principal.image_url}")` } : undefined}>{!websiteMedia.principal?.image_url && <BookOpen size={34} />}</div>
         <span className="management-number">02</span>
         <h3>Principal</h3>
         <p>Academic leadership and day-to-day school administration.</p>
@@ -408,7 +417,7 @@ return (
       </article>
 
       <article className="management-card">
-        <div className="management-icon"><Star size={34} /></div>
+        <div className={websiteMedia.vice_principal?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.vice_principal?.image_url ? { backgroundImage: `url("${websiteMedia.vice_principal.image_url}")` } : undefined}>{!websiteMedia.vice_principal?.image_url && <Star size={34} />}</div>
         <span className="management-number">03</span>
         <h3>Vice Principal</h3>
         <p>Academic coordination and student development.</p>
@@ -416,7 +425,7 @@ return (
       </article>
 
       <article className="management-card">
-        <div className="management-icon"><Users size={34} /></div>
+        <div className={websiteMedia.management_team?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.management_team?.image_url ? { backgroundImage: `url("${websiteMedia.management_team.image_url}")` } : undefined}>{!websiteMedia.management_team?.image_url && <Users size={34} />}</div>
         <span className="management-number">04</span>
         <h3>Management Team</h3>
         <p>Planning, leadership and institutional management.</p>
@@ -424,7 +433,7 @@ return (
       </article>
 
       <article className="management-card">
-        <div className="management-icon"><BookOpen size={34} /></div>
+        <div className={websiteMedia.teaching_staff?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.teaching_staff?.image_url ? { backgroundImage: `url("${websiteMedia.teaching_staff.image_url}")` } : undefined}>{!websiteMedia.teaching_staff?.image_url && <BookOpen size={34} />}</div>
         <span className="management-number">05</span>
         <h3>Teaching Staff</h3>
         <p>Our educators, subject teachers and class teachers.</p>
@@ -432,7 +441,7 @@ return (
       </article>
 
       <article className="management-card">
-        <div className="management-icon"><Monitor size={34} /></div>
+        <div className={websiteMedia.administrative_staff?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.administrative_staff?.image_url ? { backgroundImage: `url("${websiteMedia.administrative_staff.image_url}")` } : undefined}>{!websiteMedia.administrative_staff?.image_url && <Monitor size={34} />}</div>
         <span className="management-number">06</span>
         <h3>Administrative Staff</h3>
         <p>Office, admissions and school administration team.</p>
@@ -440,7 +449,7 @@ return (
       </article>
 
       <article className="management-card">
-        <div className="management-icon"><ShieldCheck size={34} /></div>
+        <div className={websiteMedia.support_staff?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.support_staff?.image_url ? { backgroundImage: `url("${websiteMedia.support_staff.image_url}")` } : undefined}>{!websiteMedia.support_staff?.image_url && <ShieldCheck size={34} />}</div>
         <span className="management-number">07</span>
         <h3>Support Staff</h3>
         <p>Our dedicated school support and operations team.</p>
@@ -464,12 +473,12 @@ return (
           </div>
 
           <div className="gallery-grid">
-            <div className="gallery-tile gallery-one"><span>Learning Together</span></div>
-            <div className="gallery-tile gallery-two"><span>Creative Minds</span></div>
-            <div className="gallery-tile gallery-three"><span>Celebrating Talent</span></div>
+            <div className="gallery-tile gallery-one" style={websiteMedia.gallery_1?.image_url ? { backgroundImage: `url("${websiteMedia.gallery_1.image_url}")` } : undefined}><span>Learning Together</span></div>
+            <div className="gallery-tile gallery-two" style={websiteMedia.gallery_2?.image_url ? { backgroundImage: `url("${websiteMedia.gallery_2.image_url}")` } : undefined}><span>Creative Minds</span></div>
+            <div className="gallery-tile gallery-three" style={websiteMedia.gallery_3?.image_url ? { backgroundImage: `url("${websiteMedia.gallery_3.image_url}")` } : undefined}><span>Celebrating Talent</span></div>
           </div>
           <p className="gallery-note">
-            School photographs can be added to this gallery through the upcoming Admin Panel.
+            School photographs are updated by the school administration.
           </p>
         </div>
       </section>
@@ -521,7 +530,7 @@ return (
         <div className="container footer-main">
           <div className="footer-brand">
             <a href="#home" className="brand">
-              <div className="brand-logo"><GraduationCap size={30} /></div>
+              <div className="brand-logo">{websiteMedia.school_logo?.image_url ? <img src={websiteMedia.school_logo.image_url} alt="Sanskar Public School logo" /> : <GraduationCap size={30} />}</div>
               <div className="brand-text">
                 <strong>SANSKAR</strong>
                 <span>PUBLIC SCHOOL</span>

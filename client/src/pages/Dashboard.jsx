@@ -15,12 +15,14 @@ import {
   School,
   ClipboardList,
   CalendarDays,
-  Mail
+  Mail,
+  Images
 } from "lucide-react";
 import api from "../lib/api";
 import "./Dashboard.css";
 import Admissions from "./Admissions";
 import Messages from "./Messages";
+import WebsitePhotos from "./WebsitePhotos";
 
 function Dashboard({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("overview");
@@ -95,7 +97,8 @@ function Dashboard({ user, onLogout }) {
       { id: "admins", label: "Admin Management", icon: ShieldCheck },
       { id: "students", label: "Students", icon: GraduationCap },
       { id: "admissions", label: "Admissions", icon: ClipboardList },
-      { id: "messages", label: "Messages", icon: Mail }
+      { id: "messages", label: "Messages", icon: Mail },
+      { id: "website-photos", label: "Website Photos", icon: Images }
     );
   }
 
@@ -103,7 +106,8 @@ function Dashboard({ user, onLogout }) {
     navigation.push(
       { id: "students", label: "Students", icon: GraduationCap },
       { id: "admissions", label: "Admissions", icon: ClipboardList },
-      { id: "messages", label: "Messages", icon: Mail }
+      { id: "messages", label: "Messages", icon: Mail },
+      { id: "website-photos", label: "Website Photos", icon: Images }
     );
   }
 
@@ -460,6 +464,7 @@ function Dashboard({ user, onLogout }) {
               {activeTab === "students" && (isAdmin || isSuperAdmin) && renderStudents()}
               {activeTab === "admissions" && (isAdmin || isSuperAdmin) && <Admissions />}
               {activeTab === "messages" && (isAdmin || isSuperAdmin) && <Messages />}
+              {activeTab === "website-photos" && (isAdmin || isSuperAdmin) && <WebsitePhotos />}
               {activeTab === "admins" && isSuperAdmin && renderAdmins()}
               {activeTab === "profile" && isStudent && renderProfile()}
             </>

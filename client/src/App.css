@@ -2176,3 +2176,11 @@ body {
 .contact-message-submit { justify-self: start; border: 0; cursor: pointer; }
 .contact-message-submit:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 640px) { .contact-message-card { padding: 22px 17px; margin-top: 25px; } .contact-message-form { grid-template-columns: 1fr; } .contact-message-full, .contact-message-feedback { grid-column: auto; } }
+
+
+/* Admin-managed school photography */
+.brand-logo { overflow: hidden; }
+.brand-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+.management-icon.has-photo { width: 100%; height: 190px; border-radius: 8px; background-size: cover; background-position: center; color: transparent; }
+.management-card { overflow: hidden; }
+.facility-photo { height: 145px; margin: -32px -32px 22px; width: calc(100% + 64px); background-size: cover; background-position: center; }
