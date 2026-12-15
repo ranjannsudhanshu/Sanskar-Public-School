@@ -2561,3 +2561,57 @@ body {
 .public-notice-card p{margin:0;color:#65748a;line-height:1.7;font-size:13px;white-space:pre-line}
 @media(max-width:900px){.public-notices-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.public-notices-grid{grid-template-columns:1fr}.public-notice-card{padding:18px}}
+
+
+/* Homepage hero: keep the school photograph prominent and anchor copy at the bottom */
+.hero-section{
+  min-height:760px;
+  height:min(860px, calc(100vh - 90px));
+  align-items:flex-end;
+  background-position:center 42%;
+}
+.hero-overlay{
+  background:linear-gradient(180deg,rgba(9,25,43,.02) 0%,rgba(9,25,43,.08) 43%,rgba(9,25,43,.82) 100%);
+}
+.hero-content{
+  padding-top:0;
+  padding-bottom:30px;
+  margin-top:auto;
+}
+.hero-content>p{
+  max-width:650px;
+  margin-top:0;
+  margin-bottom:0;
+  line-height:1.7;
+  text-shadow:0 1px 5px rgba(0,0,0,.35);
+}
+.hero-buttons{
+  margin-top:18px;
+}
+.hero-bottom{
+  margin-top:20px;
+}
+.hero-side-text{
+  display:none;
+}
+@media(max-width:950px){
+  .hero-section{
+    min-height:700px;
+    height:auto;
+    background-position:center center;
+  }
+  .hero-content{padding-bottom:28px}
+}
+@media(max-width:700px){
+  .hero-section{
+    min-height:690px;
+    background-position:58% center;
+  }
+  .hero-overlay{
+    background:linear-gradient(180deg,rgba(9,25,43,.02) 0%,rgba(9,25,43,.12) 38%,rgba(9,25,43,.88) 100%);
+  }
+  .hero-content{padding-bottom:24px}
+  .hero-content>p{font-size:13px;line-height:1.55}
+  .hero-buttons{margin-top:15px;gap:10px}
+  .hero-bottom{margin-top:16px;gap:9px;font-size:8px;letter-spacing:1.2px}
+}
