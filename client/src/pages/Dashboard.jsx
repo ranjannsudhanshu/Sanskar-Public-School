@@ -260,6 +260,9 @@ function Dashboard({ user, onLogout }) {
             <button onClick={() => setActiveTab("admissions")}><ClipboardList/><span>Admission Enquiries</span></button>
             <button onClick={() => setActiveTab("messages")}><Mail/><span>Parent & Public Messages</span></button>
             <button onClick={() => setActiveTab("website-photos")}><Images/><span>Website Photos</span></button>
+            <button onClick={() => setActiveTab("fees")}><Wallet/><span>Fee Management</span></button>
+            <button onClick={() => setActiveTab("notices")}><Bell/><span>School Notices</span></button>
+            <button onClick={() => setActiveTab("school-timing")}><Clock3/><span>School Timing</span></button>
             {isSuperAdmin && <button onClick={() => setActiveTab("staff-management")}><Users/><span>Staff Directory</span></button>}
           </div>
         </div>
