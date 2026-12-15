@@ -349,6 +349,33 @@ router.post(
   }
 );
 
+// ADMIN / SUPER ADMIN: CLASS AND SECTION OPTIONS FOR STUDENT ADMISSION
+router.get(
+  "/meta/classes",
+  requireRole("super_admin", "admin"),
+  requirePasswordChanged,
+  requirePermission("students.view"),
+  async (req, res, next) => {
+    try {
+      const result = await pool.query(
+        `SELECT c.id, c.name,
+                COALESCE(
+                  json_agg(json_build_object('id', sec.id, 'name', sec.name))
+                  FILTER (WHERE sec.id IS NOT NULL),
+                  '[]'::json
+                ) AS sections
+         FROM classes c
+         LEFT JOIN sections sec ON sec.class_id = c.id
+         GROUP BY c.id, c.name, c.display_order
+         ORDER BY c.display_order, c.name`
+      );
+      res.json({ success: true, classes: result.rows });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
 // ADMIN / SUPER ADMIN: COMPLETE STUDENT PROFILE WITH ACADEMIC, ATTENDANCE AND FEE SUMMARY
 router.get(
   "/:id/profile",
