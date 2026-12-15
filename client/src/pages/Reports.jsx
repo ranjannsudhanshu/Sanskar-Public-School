@@ -42,7 +42,7 @@ export default function Reports() {
       ["Results", "Subject entries", data.results.subject_entries], ["Results", "Average percentage", data.results.average_percentage]
     ];
     const csv = rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = "sanskar-school-report-" + from + "-to-" + to + ".csv"; anchor.click(); URL.revokeObjectURL(url);
   };
 
