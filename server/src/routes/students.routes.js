@@ -349,6 +349,100 @@ router.post(
   }
 );
 
+// ADMIN / SUPER ADMIN: COMPLETE STUDENT PROFILE WITH ACADEMIC, ATTENDANCE AND FEE SUMMARY
+router.get(
+  "/:id/profile",
+  requireRole("super_admin", "admin"),
+  requirePasswordChanged,
+  requirePermission("students.view"),
+  async (req, res, next) => {
+    try {
+      const profileResult = await pool.query(
+        `SELECT
+            s.id, s.admission_number, s.roll_number, s.date_of_birth,
+            s.gender, s.address, s.admission_date, s.guardian_name,
+            s.guardian_phone, s.status, s.created_at,
+            u.user_id AS login_id, u.full_name, u.email, u.phone,
+            u.status AS account_status,
+            c.name AS class_name, sec.name AS section_name
+         FROM students s
+         JOIN users u ON u.id = s.user_id
+         LEFT JOIN classes c ON c.id = s.class_id
+         LEFT JOIN sections sec ON sec.id = s.section_id
+         WHERE s.id = $1
+         LIMIT 1`,
+        [req.params.id]
+      );
+
+      if (!profileResult.rows.length) {
+        return res.status(404).json({ success: false, message: "Student not found." });
+      }
+
+      const [attendanceResult, feeResult, invoicesResult, resultsResult] = await Promise.all([
+        pool.query(
+          `SELECT
+              COUNT(*)::int AS total_days,
+              COUNT(*) FILTER (WHERE status = 'present')::int AS present_days,
+              COUNT(*) FILTER (WHERE status = 'absent')::int AS absent_days,
+              COUNT(*) FILTER (WHERE status = 'late')::int AS late_days,
+              COUNT(*) FILTER (WHERE status = 'leave')::int AS leave_days,
+              COALESCE(ROUND(
+                100.0 * COUNT(*) FILTER (WHERE status IN ('present','late'))
+                / NULLIF(COUNT(*), 0), 1
+              ), 0) AS attendance_percentage
+           FROM attendance WHERE student_id = $1`,
+          [req.params.id]
+        ),
+        pool.query(
+          `SELECT
+              COALESCE(SUM(total_amount), 0) AS total_fees,
+              COALESCE(SUM(paid_amount), 0) AS paid_fees,
+              COALESCE(SUM(total_amount - paid_amount), 0) AS balance_fees,
+              COUNT(*) FILTER (WHERE status IN ('pending','partial'))::int AS pending_invoices
+           FROM fee_invoices WHERE student_id = $1 AND status <> 'cancelled'`,
+          [req.params.id]
+        ),
+        pool.query(
+          `SELECT id, invoice_number, total_amount, paid_amount,
+                  (total_amount - paid_amount) AS balance_amount,
+                  due_date, status, created_at
+           FROM fee_invoices WHERE student_id = $1
+           ORDER BY created_at DESC LIMIT 10`,
+          [req.params.id]
+        ),
+        pool.query(
+          `SELECT r.subject, r.maximum_marks, r.obtained_marks, r.remarks,
+                  e.name AS examination_name, e.academic_year, e.exam_date,
+                  ROUND(100.0 * r.obtained_marks / NULLIF(r.maximum_marks, 0), 1) AS percentage
+           FROM results r
+           JOIN examinations e ON e.id = r.examination_id
+           WHERE r.student_id = $1
+           ORDER BY e.exam_date DESC NULLS LAST, e.created_at DESC
+           LIMIT 20`,
+          [req.params.id]
+        )
+      ]);
+
+      const recentAttendance = await pool.query(
+        `SELECT attendance_date, status, remarks
+         FROM attendance WHERE student_id = $1
+         ORDER BY attendance_date DESC LIMIT 15`,
+        [req.params.id]
+      );
+
+      res.json({
+        success: true,
+        student: profileResult.rows[0],
+        attendance: { summary: attendanceResult.rows[0], recent: recentAttendance.rows },
+        fees: { summary: feeResult.rows[0], invoices: invoicesResult.rows },
+        results: resultsResult.rows,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
 // ADMIN / SUPER ADMIN: CHANGE STUDENT STATUS
 router.patch(
   "/:id/status",
