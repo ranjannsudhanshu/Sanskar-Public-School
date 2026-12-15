@@ -54,7 +54,7 @@ router.get("/attendance", requireAnyPermission("attendance.view","attendance.man
     const classId=typeof req.query.class_id==="string"&&req.query.class_id?req.query.class_id:null;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(attendanceDate))return res.status(400).json({success:false,message:"Select a valid attendance date"});
     if(classId&&!/^[0-9a-f-]{36}$/i.test(classId))return res.status(400).json({success:false,message:"Select a valid class"});
-    const [classes,students]=await Promise.all([
+    const [classes,students,permission]=await Promise.all([
       pool.query("SELECT id,name FROM classes ORDER BY display_order,name"),
       pool.query(`SELECT s.id,s.admission_number,s.roll_number,u.full_name,c.name AS class_name,sec.name AS section_name,
         a.status AS attendance_status,a.remarks
@@ -63,10 +63,11 @@ router.get("/attendance", requireAnyPermission("attendance.view","attendance.man
         LEFT JOIN sections sec ON sec.id=s.section_id
         LEFT JOIN attendance a ON a.student_id=s.id AND a.attendance_date=$2::date
         WHERE s.status='active' AND ($1::uuid IS NULL OR s.class_id=$1::uuid)
-        ORDER BY c.display_order,c.name,sec.name,u.full_name`,[classId,attendanceDate])
+        ORDER BY c.display_order,c.name,sec.name,u.full_name`,[classId,attendanceDate]),
+      req.user.role==="super_admin" ? Promise.resolve({rows:[{granted:true}]}) : pool.query("SELECT granted FROM admin_permissions WHERE user_id=$1 AND permission_key='attendance.manage' LIMIT 1",[req.user.id])
     ]);
     res.set("Cache-Control","no-store");
-    res.json({success:true,classes:classes.rows,students:students.rows,attendance_date:attendanceDate});
+    res.json({success:true,classes:classes.rows,students:students.rows,attendance_date:attendanceDate,can_manage:permission.rows[0]?.granted===true});
   } catch(e){next(e);}
 });
 
