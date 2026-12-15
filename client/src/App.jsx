@@ -152,7 +152,6 @@ if (currentUser) {
 }
 
 return (
-
     <main>
       <div className="topbar">
         <div className="container topbar-inner">
@@ -164,10 +163,9 @@ return (
         </div>
       </div>
 
-<header className="navbar">
-  <div className="container nav-inner">
-
-    <a href="#home" className="brand" onClick={closeMenu}>
+      <header className="navbar">
+        <div className="container nav-inner">
+          <a href="#home" className="brand" onClick={closeMenu}>
       <div className="brand-logo">
         {websiteMedia.school_logo?.image_url ? <img src={websiteMedia.school_logo.image_url} alt="Sanskar Public School logo" /> : <GraduationCap size={32} />}
       </div>
