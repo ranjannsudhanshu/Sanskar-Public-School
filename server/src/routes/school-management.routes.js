@@ -105,7 +105,7 @@ router.post("/attendance/bulk", requirePermission("attendance.manage"), async(re
 router.delete("/attendance/:studentId", requirePermission("attendance.manage"), async(req,res,next)=>{
   try {
     const attendanceDate=typeof req.query.attendance_date==="string"?req.query.attendance_date:"";
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(attendanceDate))return res.status(400).json({success:false,message:"Select a valid attendance date"});
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(attendanceDate))return res.status(400).json({success:false,message:"Select a valid attendance date"});
     const removed=await pool.query("DELETE FROM attendance WHERE student_id=$1 AND attendance_date=$2::date RETURNING id",[req.params.studentId,attendanceDate]);
     if(!removed.rows.length)return res.status(404).json({success:false,message:"No attendance mark found for this student and date"});
     await pool.query("INSERT INTO audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'attendance.removed','attendance',$2,$3::jsonb)",[req.user.id,removed.rows[0].id,JSON.stringify({student_id:req.params.studentId,attendance_date:attendanceDate})]);
