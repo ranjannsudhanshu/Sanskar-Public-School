@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -48,11 +48,10 @@ function Dashboard({ user, onLogout }) {
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Every dashboard tab starts at its own top, never at the previous tab's scroll position.
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  // Keep the dashboard shell fixed and reset its single content scroller on every tab change.
+  useLayoutEffect(() => {
     const content = document.querySelector(".dash-content");
-    if (content) content.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    if (content) content.scrollTop = 0;
   }, [activeTab]);
 
   const role = user?.role || "student";
