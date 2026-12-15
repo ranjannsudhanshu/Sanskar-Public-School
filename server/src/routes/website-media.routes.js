@@ -125,6 +125,16 @@ router.get("/", async (req, res, next) => {
   }
 });
 
+router.delete("/:slot", async(req,res,next)=>{
+  const slot=req.params.slot;
+  if(!Object.hasOwn(SLOTS,slot))return res.status(404).json({success:false,message:"Unknown website photo section."});
+  try{
+    const result=await pool.query("DELETE FROM website_media WHERE slot_key=$1 RETURNING slot_key",[slot]);
+    await pool.query("INSERT INTO audit_logs(actor_id,action,entity_type,details) VALUES($1,'website.photo.removed','website_media',$2::jsonb)",[req.user.id,JSON.stringify({slot})]);
+    res.json({success:true,message:result.rows.length?"Photo removed. The website will show its default design for this section.":"No uploaded photo was set for this section."});
+  }catch(error){next(error);}
+});
+
 router.post(
   "/upload/:slot",
   express.raw({ type: [...IMAGE_TYPES], limit: MAX_BYTES }),
