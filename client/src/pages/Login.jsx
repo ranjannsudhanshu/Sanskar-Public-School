@@ -216,7 +216,11 @@ function Login({ onBack, onLogin }) {
       <section className="login-card">
         <div className="login-brand">
           <div className="login-brand-icon">
-            <GraduationCap size={34} />
+            {schoolLogo ? (
+              <img src={schoolLogo} alt="Sanskar Public School logo" />
+            ) : (
+              <GraduationCap size={34} />
+            )}
           </div>
           <div>
             <h1>SANSKAR</h1>
