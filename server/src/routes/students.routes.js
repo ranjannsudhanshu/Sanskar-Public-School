@@ -138,10 +138,10 @@ router.get(
   }
 );
 
-// SUPER ADMIN ONLY: CREATE STUDENT LOGIN AND ADMISSION RECORD
+// ADMIN / SUPER ADMIN: CREATE STUDENT LOGIN AND ADMISSION RECORD
 router.post(
   "/",
-  requireRole("super_admin"),
+  requireRole("super_admin", "admin"),
   requirePasswordChanged,
   requirePermission("students.manage"),
   async (req, res, next) => {
@@ -348,6 +348,25 @@ router.post(
     }
   }
 );
+
+// ADMIN / SUPER ADMIN: UPDATE STUDENT DETAILS
+router.put("/:id", requireRole("super_admin","admin"), requirePasswordChanged, requirePermission("students.manage"), async(req,res,next)=>{
+  const validation=studentSchema.safeParse(req.body);
+  if(!validation.success)return res.status(400).json({success:false,message:"Invalid student details"});
+  const d=validation.data, client=await pool.connect();
+  try{
+    await client.query("BEGIN");
+    const current=await client.query("SELECT user_id FROM students WHERE id=$1 FOR UPDATE",[req.params.id]);
+    if(!current.rows.length){await client.query("ROLLBACK");return res.status(404).json({success:false,message:"Student not found"});}
+    const userId=current.rows[0].user_id;
+    const duplicate=await client.query("SELECT id FROM users WHERE LOWER(email)=LOWER($1) AND id<>$2",[d.email,userId]);
+    if(duplicate.rows.length){await client.query("ROLLBACK");return res.status(409).json({success:false,message:"Email already belongs to another account"});}
+    await client.query("UPDATE users SET full_name=$1,email=$2,phone=$3,updated_at=NOW() WHERE id=$4",[d.full_name,d.email.toLowerCase(),d.phone||null,userId]);
+    await client.query(`UPDATE students SET admission_number=$1,roll_number=$2,class_id=$3,section_id=$4,date_of_birth=$5,gender=$6,address=$7,admission_date=$8,guardian_name=$9,guardian_phone=$10 WHERE id=$11`,[d.admission_number,d.roll_number||null,d.class_id||null,d.section_id||null,d.date_of_birth||null,d.gender||null,d.address||null,d.admission_date||null,d.guardian_name||null,d.guardian_phone||null,req.params.id]);
+    await client.query("INSERT INTO audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'STUDENT_UPDATED','student',$2,$3::jsonb)",[req.user.id,req.params.id,JSON.stringify({admission_number:d.admission_number})]);
+    await client.query("COMMIT");res.json({success:true,message:"Student details updated"});
+  }catch(e){await client.query("ROLLBACK").catch(()=>{});next(e);}finally{client.release();}
+});
 
 // ADMIN / SUPER ADMIN: CLASS AND SECTION OPTIONS FOR STUDENT ADMISSION
 router.get(
