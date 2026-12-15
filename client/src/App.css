@@ -2663,3 +2663,31 @@ body {
     background-position: 58% center;
   }
 }
+
+/* ABOUT section photo alignment — beside "WELCOME TO SANSKAR" */
+.about-visual {
+  position: relative;
+  min-height: 500px;
+  width: 100%;
+}
+
+.about-visual .about-image {
+  position: absolute;
+  inset: 0 35px 35px 0;
+  width: auto;
+  height: auto;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  overflow: hidden;
+}
+
+@media (max-width: 700px) {
+  .about-visual {
+    min-height: 360px;
+  }
+  .about-visual .about-image {
+    inset: 0 26px 26px 0;
+    background-position: center center !important;
+  }
+}
