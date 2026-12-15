@@ -4,6 +4,10 @@ import pool from "../config/db.js";
 import { requireAuth, requireRole, requirePermission, requirePasswordChanged } from "../middleware/auth.middleware.js";
 
 const router = Router();
+
+router.get("/public/notices", async(req,res,next)=>{try{const r=await pool.query("SELECT id,title,description,category,publish_date FROM notices WHERE published=TRUE AND (publish_date IS NULL OR publish_date<=NOW()) ORDER BY publish_date DESC NULLS LAST,created_at DESC LIMIT 12");res.set("Cache-Control","public, max-age=60");res.json({success:true,notices:r.rows});}catch(e){next(e);}});
+router.get("/public/timing", async(req,res,next)=>{try{const r=await pool.query("SELECT setting_value FROM school_settings WHERE setting_key='school_timing' LIMIT 1");res.set("Cache-Control","public, max-age=60");res.json({success:true,timing:r.rows[0]?.setting_value||null});}catch(e){next(e);}});
+
 router.use(requireAuth, requireRole("super_admin", "admin"), requirePasswordChanged);
 
 const noticeSchema = z.object({
