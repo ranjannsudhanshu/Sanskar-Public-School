@@ -17,7 +17,15 @@ import {
   CalendarDays,
   Mail,
   Images,
-  MapPin
+  MapPin,
+  CalendarCheck,
+  UserCheck,
+  UserX,
+  ClipboardCheck,
+  Clock3,
+  Phone,
+  AtSign,
+  BadgeCheck
 } from "lucide-react";
 import api from "../lib/api";
 import "./Dashboard.css";
@@ -153,24 +161,15 @@ function Dashboard({ user, onLogout }) {
           </div>
 
           <div className="dash-stats">
-            <StatCard
-              title="My Account"
-              value={studentProfile?.student_status || "Active"}
-              icon={UserCircle}
-              description="Your student account status"
-            />
-            <StatCard
-              title="My Class"
-              value={studentProfile?.class_name || "—"}
-              icon={BookOpen}
-              description="Your current class"
-            />
-            <StatCard
-              title="Section"
-              value={studentProfile?.section_name || "—"}
-              icon={School}
-              description="Your assigned section"
-            />
+            <StatCard title="Admission Number" value={studentProfile?.admission_number || "—"} icon={BadgeCheck} description="Your school admission ID" />
+            <StatCard title="Class & Section" value={[studentProfile?.class_name, studentProfile?.section_name].filter(Boolean).join(" / ") || "Not assigned"} icon={BookOpen} description="Your current academic placement" />
+            <StatCard title="Account Status" value={studentProfile?.student_status || "Active"} icon={UserCheck} description="Your student account status" />
+          </div>
+          <div className="dash-panel student-academic-strip">
+            <div><span>Roll Number</span><strong>{studentProfile?.roll_number || "Not assigned"}</strong></div>
+            <div><span>Admission Date</span><strong>{studentProfile?.admission_date ? new Date(studentProfile.admission_date).toLocaleDateString("en-IN") : "Not available"}</strong></div>
+            <div><span>Guardian</span><strong>{studentProfile?.guardian_name || "Not provided"}</strong></div>
+            <div><span>Guardian Contact</span><strong>{studentProfile?.guardian_phone || "Not provided"}</strong></div>
           </div>
 
           <div className="dash-panel">
@@ -232,53 +231,27 @@ function Dashboard({ user, onLogout }) {
         </div>
 
         <div className="dash-stats">
-          <StatCard
-            title="Total Students"
-            value={students.length}
-            icon={GraduationCap}
-            description="Student records available"
-          />
-
-          {isSuperAdmin && (
-            <StatCard
-              title="Total Admins"
-              value={admins.length}
-              icon={ShieldCheck}
-              description="School administrator accounts"
-            />
-          )}
-
-          <StatCard
-            title="Your Role"
-            value={isSuperAdmin ? "Super Admin" : "Admin"}
-            icon={UserCircle}
-            description="Your account access level"
-          />
+          <StatCard title="Total Students" value={students.length} icon={GraduationCap} description="Registered student records" />
+          <StatCard title="Active Students" value={students.filter(x => (x.status || "active") === "active").length} icon={UserCheck} description="Accounts currently marked active" />
+          <StatCard title="Inactive / Transferred" value={students.filter(x => ["inactive", "transferred", "suspended"].includes(x.status)).length} icon={UserX} description="Accounts needing review" />
+          {isSuperAdmin && <StatCard title="Total Admins" value={admins.length} icon={ShieldCheck} description="Administrator accounts" />}
+          <StatCard title="Class Not Assigned" value={students.filter(x => !x.class_name).length} icon={School} description="Students without a class allocation" />
+          <StatCard title="Your Access" value={isSuperAdmin ? "Super Admin" : "Admin"} icon={UserCircle} description="Your account access level" />
+        </div>
+        <div className="dash-panel">
+          <div className="dash-panel-heading"><div><h3><Clock3 size={20}/> Recent Student Admissions</h3><p>Latest student records available in the school system.</p></div><button className="dash-refresh" onClick={() => setActiveTab("students")}><GraduationCap size={16}/> View All Students</button></div>
+          {students.length ? <div className="dash-table-wrap"><table className="dash-table"><thead><tr><th>Student</th><th>Admission No.</th><th>Class / Section</th><th>Admission Date</th><th>Status</th></tr></thead><tbody>{[...students].sort((a,b)=>new Date(b.admission_date||0)-new Date(a.admission_date||0)).slice(0,6).map(st=><tr key={st.id}><td>{st.full_name||"—"}</td><td>{st.admission_number||"—"}</td><td>{[st.class_name,st.section_name].filter(Boolean).join(" / ")||"Not assigned"}</td><td>{st.admission_date?new Date(st.admission_date).toLocaleDateString("en-IN"):"—"}</td><td><span className={`dash-status ${st.status||"active"}`}>{st.status||"active"}</span></td></tr>)}</tbody></table></div> : <p className="dash-muted">No student records are available yet.</p>}
         </div>
 
         <div className="dash-panel">
-          <h3><LayoutDashboard size={20} /> Quick Access</h3>
+          <h3><LayoutDashboard size={20} /> School Management Quick Access</h3>
           <div className="dash-quick-grid">
-            {isSuperAdmin && (
-              <button onClick={() => setActiveTab("admins")}>
-                <ShieldCheck />
-                <span>Admin Management</span>
-              </button>
-            )}
-            <button onClick={() => setActiveTab("students")}>
-              <GraduationCap />
-              <span>Student Records</span>
-            </button>
-            <div className="dash-coming-soon">
-              <CalendarDays />
-              <span>Attendance</span>
-              <small>Coming soon</small>
-            </div>
-            <div className="dash-coming-soon">
-              <BookOpen />
-              <span>Examinations</span>
-              <small>Coming soon</small>
-            </div>
+            {isSuperAdmin && <button onClick={() => setActiveTab("admins")}><ShieldCheck/><span>Admin Accounts & Permissions</span></button>}
+            <button onClick={() => setActiveTab("students")}><GraduationCap/><span>Student Records & Profiles</span></button>
+            <button onClick={() => setActiveTab("admissions")}><ClipboardList/><span>Admission Enquiries</span></button>
+            <button onClick={() => setActiveTab("messages")}><Mail/><span>Parent & Public Messages</span></button>
+            <button onClick={() => setActiveTab("website-photos")}><Images/><span>Website Photos</span></button>
+            {isSuperAdmin && <button onClick={() => setActiveTab("staff-management")}><Users/><span>Staff Directory</span></button>}
           </div>
         </div>
       </>
@@ -389,22 +362,28 @@ function Dashboard({ user, onLogout }) {
     <div className="dash-panel">
       <h3><UserCircle size={21} /> My Student Profile</h3>
       {studentProfile ? (
-        <div className="dash-profile-grid">
-          <ProfileField label="Full Name" value={studentProfile.full_name || studentProfile.name} />
-          <ProfileField label="Admission Number" value={studentProfile.admission_number} />
-          <ProfileField label="Roll Number" value={studentProfile.roll_number} />
-          <ProfileField label="Class" value={studentProfile.class_name} />
-          <ProfileField label="Section" value={studentProfile.section_name} />
-          <ProfileField label="Admission Date" value={studentProfile.admission_date} />
-          <ProfileField label="Date of Birth" value={studentProfile.date_of_birth} />
-          <ProfileField label="Gender" value={studentProfile.gender} />
-          <ProfileField label="Student Email" value={studentProfile.email} />
-          <ProfileField label="Student Phone" value={studentProfile.phone} />
-          <ProfileField label="Guardian Name" value={studentProfile.guardian_name} />
-          <ProfileField label="Guardian Phone" value={studentProfile.guardian_phone} />
-          <ProfileField label="Student Status" value={studentProfile.student_status} />
-          <ProfileField label="Address" value={studentProfile.address} />
-        </div>
+        <>
+          <div className="dash-profile-banner"><div className="dash-profile-avatar"><GraduationCap size={30}/></div><div><span>STUDENT IDENTITY</span><h2>{studentProfile.full_name || studentProfile.name}</h2><p>{studentProfile.admission_number || "Admission number pending"} · {studentProfile.student_status || "Active"}</p></div></div>
+          <h4 className="dash-profile-section-title"><GraduationCap size={18}/> Academic & Admission Information</h4>
+          <div className="dash-profile-grid">
+            <ProfileField label="Admission Number" value={studentProfile.admission_number} />
+            <ProfileField label="Roll Number" value={studentProfile.roll_number} />
+            <ProfileField label="Class" value={studentProfile.class_name} />
+            <ProfileField label="Section" value={studentProfile.section_name} />
+            <ProfileField label="Admission Date" value={studentProfile.admission_date ? new Date(studentProfile.admission_date).toLocaleDateString("en-IN") : null} />
+            <ProfileField label="Student Status" value={studentProfile.student_status} />
+          </div>
+          <h4 className="dash-profile-section-title"><UserCircle size={18}/> Personal & Contact Information</h4>
+          <div className="dash-profile-grid">
+            <ProfileField label="Date of Birth" value={studentProfile.date_of_birth ? new Date(studentProfile.date_of_birth).toLocaleDateString("en-IN") : null} />
+            <ProfileField label="Gender" value={studentProfile.gender} />
+            <ProfileField label="Student Email" value={studentProfile.email} />
+            <ProfileField label="Student Phone" value={studentProfile.phone} />
+            <ProfileField label="Guardian Name" value={studentProfile.guardian_name} />
+            <ProfileField label="Guardian Phone" value={studentProfile.guardian_phone} />
+            <ProfileField label="Home Address" value={studentProfile.address} />
+          </div>
+        </>
       ) : (
         <p className="dash-muted">Profile information is not available.</p>
       )}
