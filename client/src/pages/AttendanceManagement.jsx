@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarCheck, RefreshCw, Save, Users, CheckCircle2, AlertCircle } from "lucide-react";
+import { CalendarCheck, RefreshCw, Save, Users, CheckCircle2, AlertCircle, Trash2 } from "lucide-react";
 import api from "../lib/api";
 import "./AttendanceManagement.css";
 
@@ -54,6 +54,19 @@ export default function AttendanceManagement() {
   const updateStudent=(id,patch)=>setStudents(rows=>rows.map(s=>s.id===id?{...s,...patch}:s));
   const markAllPresent=()=>setStudents(rows=>rows.map(s=>({...s,attendance_status:"present"})));
 
+
+  const removeAttendance = async(student) => {
+    if(!student.attendance_status) return;
+    if(!window.confirm("Remove attendance for "+student.full_name+" on "+attendanceDate+"?")) return;
+    try {
+      await api.delete("/school-management/attendance/"+student.id,{params:{attendance_date:attendanceDate}});
+      setMessage("Attendance mark removed for "+student.full_name+".");
+      await load();
+    } catch(e) {
+      setError(e.response?.data?.message||"Attendance mark could not be removed. Check attendance.manage permission.");
+    }
+  };
+
   const save = async()=>{
     const records=students.filter(s=>s.attendance_status).map(s=>({
       student_id:s.id,status:s.attendance_status,remarks:s.remarks||null
@@ -86,8 +99,8 @@ export default function AttendanceManagement() {
     </div>
     <div className="attendance-roster">
       <div className="attendance-roster-heading"><div><h3><Users size={18}/> Student Attendance ({students.length})</h3>{!canManage&&<p className="account-help">Read-only access. Attendance editing permission is not enabled for this admin.</p>}</div>{canManage&&<button className="account-primary" onClick={save} disabled={saving||loading||!students.some(s=>s.attendance_status)}><Save size={16}/>{saving?"Saving...":"Save Attendance"}</button>}</div>
-      {loading?<p className="account-muted">Loading student list...</p>:students.length?<div className="account-table-wrap"><table className="account-table"><thead><tr><th>Admission No.</th><th>Student</th><th>Class / Section</th><th>Status</th><th>Remarks</th></tr></thead><tbody>
-        {students.map(s=><tr key={s.id}><td>{s.admission_number}</td><td>{s.full_name}</td><td>{[s.class_name,s.section_name].filter(Boolean).join(" / ")||"Not assigned"}</td><td><select className="attendance-status-select" aria-label={"Attendance status for "+s.full_name} value={s.attendance_status} onChange={e=>updateStudent(s.id,{attendance_status:e.target.value})}><option value="">Not marked</option>{statuses.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></td><td><input className="attendance-remarks-input" value={s.remarks} maxLength={1000} onChange={e=>updateStudent(s.id,{remarks:e.target.value})} placeholder="Optional remark"/></td></tr>)}
+      {loading?<p className="account-muted">Loading student list...</p>:students.length?<div className="account-table-wrap"><table className="account-table"><thead><tr><th>Admission No.</th><th>Student</th><th>Class / Section</th><th>Status</th><th>Remarks</th><th>Action</th></tr></thead><tbody>
+        {students.map(s=><tr key={s.id}><td>{s.admission_number}</td><td>{s.full_name}</td><td>{[s.class_name,s.section_name].filter(Boolean).join(" / ")||"Not assigned"}</td><td><select className="attendance-status-select" aria-label={"Attendance status for "+s.full_name} value={s.attendance_status} onChange={e=>updateStudent(s.id,{attendance_status:e.target.value})}><option value="">Not marked</option>{statuses.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></td><td><input className="attendance-remarks-input" value={s.remarks} maxLength={1000} onChange={e=>updateStudent(s.id,{remarks:e.target.value})} placeholder="Optional remark"/></td><td>{canManage&&s.attendance_status?<button type="button" className="account-secondary attendance-remove-button" onClick={()=>removeAttendance(s)} disabled={saving}><Trash2 size={14}/> Remove</button>:<span className="account-muted">—</span>}</td></tr>)}
       </tbody></table></div>:<div className="account-empty">No active students found for this selection.</div>}
     </div>
   </section>;
