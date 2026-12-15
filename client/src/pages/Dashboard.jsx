@@ -17,10 +17,8 @@ import {
   CalendarDays,
   Mail,
   Images,
-  Phone,
   MapPin,
-  CalendarCheck,
-  ShieldCheck
+  MapPin
 } from "lucide-react";
 import api from "../lib/api";
 import "./Dashboard.css";
