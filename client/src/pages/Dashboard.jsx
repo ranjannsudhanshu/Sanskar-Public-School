@@ -40,6 +40,7 @@ import StudentManagement from "./StudentManagement";
 import SchoolOperations from "./SchoolOperations";
 import StudentRecords from "./StudentRecords";
 import ExamResultsManagement from "./ExamResultsManagement";
+import AttendanceManagement from "./AttendanceManagement";
 
 function Dashboard({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("overview");
@@ -156,6 +157,8 @@ function Dashboard({ user, onLogout }) {
       { id: "fees", label: "Fee Management", icon: Wallet },
       { id: "results", label: "Exam Results", icon: ClipboardCheck },
       { id: "notices", label: "Notices", icon: Bell },
+      { id: "attendance", label: "Attendance", icon: CalendarCheck },
+      { id: "attendance", label: "Attendance", icon: CalendarCheck },
       { id: "school-timing", label: "School Timing", icon: Clock3 },
       { id: "timetable", label: "Class Timetable", icon: CalendarDays },
       { id: "staff-management", label: "Staff Management", icon: Users }
@@ -548,6 +551,7 @@ function Dashboard({ user, onLogout }) {
               {activeTab === "fees" && (isAdmin || isSuperAdmin) && <SchoolOperations section="fees" />}
               {activeTab === "fees" && isStudent && <StudentRecords section="fees" records={studentRecords} />}
               {activeTab === "attendance" && isStudent && <StudentRecords section="attendance" attendance={studentAttendance} />}
+              {activeTab === "attendance" && (isAdmin || isSuperAdmin) && <AttendanceManagement />}
               {activeTab === "results" && (isAdmin || isSuperAdmin) && <ExamResultsManagement />}
               {activeTab === "results" && isStudent && <StudentRecords section="results" records={studentRecords} />}
               {activeTab === "notices" && isStudent && <StudentRecords section="notices" notices={studentNotices} />}
