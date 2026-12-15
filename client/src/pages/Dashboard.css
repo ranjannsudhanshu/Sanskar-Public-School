@@ -596,3 +596,21 @@
   .dash-panel-heading { align-items: flex-start; flex-direction: column; }
   .dash-welcome-icon { display: none; }
 }
+
+
+.dash-profile-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 15px;
+  padding: 16px;
+  border: 1px solid #e8edf5;
+  border-radius: 11px;
+  background: #f7f9fc;
+  color: #31527d;
+}
+.dash-profile-address svg { flex: 0 0 auto; margin-top: 2px; }
+.dash-profile-address span,
+.dash-profile-address strong { display: block; }
+.dash-profile-address span { margin-bottom: 6px; color: #8995a7; font-size: 11px; }
+.dash-profile-address strong { color: #304763; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
