@@ -384,7 +384,7 @@ router.patch("/:id/status", async (req, res, next) => {
   }
 });
 
-// DELETE ADMIN
+// REMOVE ADMIN ACCESS SAFELY WHILE RETAINING AUDIT AND SCHOOL RECORD HISTORY
 router.delete("/:id", async (req, res, next) => {
   const client = await pool.connect();
 
@@ -424,8 +424,13 @@ router.delete("/:id", async (req, res, next) => {
     );
 
     await client.query(
-      `DELETE FROM users
+      `UPDATE users SET status = 'inactive', updated_at = NOW()
        WHERE id = $1 AND role = 'admin'`,
+      [req.params.id]
+    );
+    await client.query(
+      `UPDATE user_sessions SET revoked_at = NOW()
+       WHERE user_id = $1 AND revoked_at IS NULL`,
       [req.params.id]
     );
 
@@ -433,7 +438,7 @@ router.delete("/:id", async (req, res, next) => {
 
     res.json({
       success: true,
-      message: "Admin deleted successfully",
+      message: "Admin access removed. Account history and records have been retained.",
     });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
