@@ -10,7 +10,12 @@ router.get("/public/timing", async(req,res,next)=>{try{const r=await pool.query(
 
 router.use(requireAuth, requireRole("super_admin", "admin"), requirePasswordChanged);
 
-const requireAnyPermission = (...keys) => async(req,res,next)=>{\n  if(req.user?.role==="super_admin") return next();\n  try { const r=await pool.query("SELECT granted FROM admin_permissions WHERE user_id=$1 AND permission_key=ANY($2::text[])",[req.user.id,keys]); if(r.rows.some(x=>x.granted)) return next(); return res.status(403).json({success:false,message:"Permission not granted"}); } catch(e){next(e);}\n};\n\nconst noticeSchema = z.object({
+const requireAnyPermission = (...keys) => async(req,res,next)=>{
+  if(req.user?.role==="super_admin") return next();
+  try { const r=await pool.query("SELECT granted FROM admin_permissions WHERE user_id=$1 AND permission_key=ANY($2::text[])",[req.user.id,keys]); if(r.rows.some(x=>x.granted)) return next(); return res.status(403).json({success:false,message:"Permission not granted"}); } catch(e){next(e);}
+};
+
+const noticeSchema = z.object({
   title:z.string().trim().min(3).max(180),
   description:z.string().trim().max(5000).optional().nullable(),
   category:z.string().trim().max(60).optional().nullable(),
@@ -47,7 +52,8 @@ router.get("/fees", requireAnyPermission("fees.view","fees.manage"), async(req,r
     const [structures,students,invoices,classes]=await Promise.all([
       pool.query("SELECT f.*,c.name AS class_name FROM fee_structures f LEFT JOIN classes c ON c.id=f.class_id ORDER BY f.created_at DESC"),
       pool.query("SELECT s.id,s.admission_number,u.full_name,c.name AS class_name FROM students s JOIN users u ON u.id=s.user_id LEFT JOIN classes c ON c.id=s.class_id WHERE s.status='active' ORDER BY u.full_name"),
-      pool.query("SELECT i.*,u.full_name,s.admission_number FROM fee_invoices i JOIN students s ON s.id=i.student_id JOIN users u ON u.id=s.user_id ORDER BY i.created_at DESC LIMIT 100"),\n      pool.query("SELECT id,name FROM classes ORDER BY display_order,name")
+      pool.query("SELECT i.*,u.full_name,s.admission_number FROM fee_invoices i JOIN students s ON s.id=i.student_id JOIN users u ON u.id=s.user_id ORDER BY i.created_at DESC LIMIT 100"),
+      pool.query("SELECT id,name FROM classes ORDER BY display_order,name")
     ]);
     res.json({success:true,structures:structures.rows,students:students.rows,invoices:invoices.rows,classes:classes.rows});
   } catch(e){next(e);}
