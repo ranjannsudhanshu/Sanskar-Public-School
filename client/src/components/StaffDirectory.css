@@ -19,3 +19,9 @@
 .staff-detail-area .staff-profile-card img,.staff-detail-area .staff-avatar-fallback{width:88px;height:88px}
 @media(max-width:800px){.staff-explorer{grid-template-columns:1fr}.staff-category-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.staff-category-list,.staff-detail-area .staff-profile-grid{grid-template-columns:1fr}.staff-detail-area{padding:18px}.staff-detail-area .staff-group-heading{align-items:flex-start;flex-direction:column}}
+
+.staff-welcome-state{min-height:360px;height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(12px,2vw,28px);max-width:620px;margin:0 auto}
+.staff-welcome-icon{width:68px;height:68px;display:grid;place-items:center;border-radius:20px;background:#edf3f8;color:#315f81;margin-bottom:22px}
+.staff-welcome-state h3{font-size:clamp(24px,3vw,32px);line-height:1.2;color:#19344b;margin:12px 0}
+.staff-welcome-state>p{font-size:15px;line-height:1.8;color:#64758a;margin:0;max-width:560px}
+.staff-welcome-hint{display:flex;align-items:center;gap:8px;margin-top:25px;padding:11px 15px;border-radius:999px;background:#fff5df;color:#8b692d;font-size:13px;font-weight:700}
