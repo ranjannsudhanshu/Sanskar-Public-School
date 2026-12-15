@@ -1,0 +1,85 @@
+import { Router } from "express";
+import { z } from "zod";
+import pool from "../config/db.js";
+import { requireAuth, requireRole, requirePermission, requirePasswordChanged } from "../middleware/auth.middleware.js";
+
+const router = Router();
+router.use(requireAuth, requireRole("super_admin", "admin"), requirePasswordChanged);
+
+const noticeSchema = z.object({
+  title:z.string().trim().min(3).max(180),
+  description:z.string().trim().max(5000).optional().nullable(),
+  category:z.string().trim().max(60).optional().nullable(),
+  published:z.boolean().default(true),
+  publish_date:z.string().optional().nullable()
+});
+
+router.get("/notices", requirePermission("notices.manage"), async (req,res,next)=>{
+  try { const r=await pool.query("SELECT * FROM notices ORDER BY created_at DESC"); res.json({success:true,notices:r.rows}); } catch(e){next(e);}
+});
+router.post("/notices", requirePermission("notices.manage"), async(req,res,next)=>{
+  const p=noticeSchema.safeParse(req.body); if(!p.success)return res.status(400).json({success:false,message:"Invalid notice details"});
+  try { const d=p.data; const r=await pool.query("INSERT INTO notices(title,description,category,published,publish_date,created_by) VALUES($1,$2,$3,$4,COALESCE($5::timestamptz,NOW()),$6) RETURNING *",[d.title,d.description||null,d.category||"General",d.published,d.publish_date||null,req.user.id]); res.status(201).json({success:true,notice:r.rows[0]}); } catch(e){next(e);}
+});
+router.patch("/notices/:id", requirePermission("notices.manage"), async(req,res,next)=>{
+  const p=noticeSchema.partial().safeParse(req.body); if(!p.success)return res.status(400).json({success:false,message:"Invalid notice details"});
+  try { const d=p.data; const r=await pool.query("UPDATE notices SET title=COALESCE($1,title),description=COALESCE($2,description),category=COALESCE($3,category),published=COALESCE($4,published),publish_date=COALESCE($5::timestamptz,publish_date) WHERE id=$6 RETURNING *",[d.title??null,d.description??null,d.category??null,d.published??null,d.publish_date??null,req.params.id]); if(!r.rows.length)return res.status(404).json({success:false,message:"Notice not found"}); res.json({success:true,notice:r.rows[0]}); } catch(e){next(e);}
+});
+router.delete("/notices/:id", requirePermission("notices.manage"), async(req,res,next)=>{
+  try { const r=await pool.query("DELETE FROM notices WHERE id=$1 RETURNING id",[req.params.id]); if(!r.rows.length)return res.status(404).json({success:false,message:"Notice not found"}); res.json({success:true,message:"Notice deleted"}); } catch(e){next(e);}
+});
+
+router.get("/timing", requirePermission("timetable.manage"), async(req,res,next)=>{
+  try { const r=await pool.query("SELECT setting_value FROM school_settings WHERE setting_key='school_timing' LIMIT 1"); res.json({success:true,timing:r.rows[0]?.setting_value||{start_time:"08:00",end_time:"14:00",working_days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],enabled:true}}); } catch(e){next(e);}
+});
+router.put("/timing", requirePermission("timetable.manage"), async(req,res,next)=>{
+  const p=z.object({start_time:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),end_time:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),working_days:z.array(z.string()).max(7),enabled:z.boolean()}).safeParse(req.body);
+  if(!p.success)return res.status(400).json({success:false,message:"Enter valid school timings"});
+  try { await pool.query("INSERT INTO school_settings(setting_key,setting_value,updated_by) VALUES('school_timing',$1::jsonb,$2) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_by=EXCLUDED.updated_by,updated_at=NOW()",[JSON.stringify(p.data),req.user.id]); res.json({success:true,message:"School timings saved",timing:p.data}); } catch(e){next(e);}
+});
+
+router.get("/fees", requirePermission("fees.view"), async(req,res,next)=>{
+  try {
+    const [structures,students,invoices]=await Promise.all([
+      pool.query("SELECT f.*,c.name AS class_name FROM fee_structures f LEFT JOIN classes c ON c.id=f.class_id ORDER BY f.created_at DESC"),
+      pool.query("SELECT s.id,s.admission_number,u.full_name,c.name AS class_name FROM students s JOIN users u ON u.id=s.user_id LEFT JOIN classes c ON c.id=s.class_id WHERE s.status='active' ORDER BY u.full_name"),
+      pool.query("SELECT i.*,u.full_name,s.admission_number FROM fee_invoices i JOIN students s ON s.id=i.student_id JOIN users u ON u.id=s.user_id ORDER BY i.created_at DESC LIMIT 100")
+    ]);
+    res.json({success:true,structures:structures.rows,students:students.rows,invoices:invoices.rows});
+  } catch(e){next(e);}
+});
+router.post("/fees/structures", requirePermission("fees.manage"), async(req,res,next)=>{
+  const p=z.object({fee_name:z.string().trim().min(2).max(120),amount:z.coerce.number().positive().max(10000000),class_id:z.string().uuid().optional().nullable(),academic_year:z.string().trim().min(4).max(20),due_date:z.string().optional().nullable()}).safeParse(req.body);
+  if(!p.success)return res.status(400).json({success:false,message:"Enter valid fee details"});
+  try { const d=p.data; const r=await pool.query("INSERT INTO fee_structures(fee_name,amount,class_id,academic_year,due_date) VALUES($1,$2,$3,$4,$5) RETURNING *",[d.fee_name,d.amount,d.class_id||null,d.academic_year,d.due_date||null]); res.status(201).json({success:true,structure:r.rows[0]}); } catch(e){next(e);}
+});
+router.delete("/fees/structures/:id", requirePermission("fees.manage"), async(req,res,next)=>{
+  try { const r=await pool.query("DELETE FROM fee_structures WHERE id=$1 RETURNING id",[req.params.id]); if(!r.rows.length)return res.status(404).json({success:false,message:"Fee structure not found"}); res.json({success:true,message:"Fee structure removed"}); } catch(e){next(e);}
+});
+router.post("/fees/invoices", requirePermission("fees.manage"), async(req,res,next)=>{
+  const p=z.object({student_id:z.string().uuid(),total_amount:z.coerce.number().positive(),due_date:z.string().optional().nullable()}).safeParse(req.body);
+  if(!p.success)return res.status(400).json({success:false,message:"Select a student and valid amount"});
+  try {
+    const invoiceNumber="SPS-"+Date.now().toString(36).toUpperCase();
+    const r=await pool.query("INSERT INTO fee_invoices(student_id,invoice_number,total_amount,paid_amount,due_date,status) VALUES($1,$2,$3,0,$4,'pending') RETURNING *",[p.data.student_id,invoiceNumber,p.data.total_amount,p.data.due_date||null]);
+    res.status(201).json({success:true,invoice:r.rows[0]});
+  } catch(e){next(e);}
+});
+router.post("/fees/payments", requirePermission("fees.manage"), async(req,res,next)=>{
+  const p=z.object({invoice_id:z.string().uuid(),amount:z.coerce.number().positive(),payment_method:z.string().trim().min(2).max(40),transaction_reference:z.string().max(120).optional().nullable(),notes:z.string().max(1000).optional().nullable()}).safeParse(req.body);
+  if(!p.success)return res.status(400).json({success:false,message:"Enter valid payment details"});
+  const client=await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const inv=await client.query("SELECT * FROM fee_invoices WHERE id=$1 FOR UPDATE",[p.data.invoice_id]);
+    if(!inv.rows.length){await client.query("ROLLBACK");return res.status(404).json({success:false,message:"Invoice not found"});}
+    const balance=Number(inv.rows[0].total_amount)-Number(inv.rows[0].paid_amount);
+    if(p.data.amount>balance){await client.query("ROLLBACK");return res.status(400).json({success:false,message:"Payment cannot exceed invoice balance"});}
+    await client.query("INSERT INTO fee_payments(invoice_id,student_id,amount,payment_method,transaction_reference,receipt_number,recorded_by,notes) VALUES($1,$2,$3,$4,$5,$6,$7,$8)",[p.data.invoice_id,inv.rows[0].student_id,p.data.amount,p.data.payment_method,p.data.transaction_reference||null,"RCP-"+Date.now().toString(36).toUpperCase(),req.user.id,p.data.notes||null]);
+    const paid=Number(inv.rows[0].paid_amount)+p.data.amount, status=paid>=Number(inv.rows[0].total_amount)?"paid":"partial";
+    await client.query("UPDATE fee_invoices SET paid_amount=$1,status=$2 WHERE id=$3",[paid,status,p.data.invoice_id]);
+    await client.query("COMMIT"); res.json({success:true,message:"Payment recorded"});
+  } catch(e){await client.query("ROLLBACK").catch(()=>{});next(e);} finally{client.release();}
+});
+
+export default router;
