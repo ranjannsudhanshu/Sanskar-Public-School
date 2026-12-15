@@ -102,7 +102,8 @@ function Dashboard({ user, onLogout }) {
   if (isAdmin) {
     navigation.push(
       { id: "students", label: "Students", icon: GraduationCap },
-      { id: "admissions", label: "Admissions", icon: ClipboardList }
+      { id: "admissions", label: "Admissions", icon: ClipboardList },
+      { id: "messages", label: "Messages", icon: Mail }
     );
   }
 

@@ -33,7 +33,7 @@ router.post("/", messageLimiter, async (req, res, next) => {
     const result = await pool.query(
       `INSERT INTO contact_messages (name, email, phone, message, status)
        VALUES ($1, $2, $3, $4, 'unread')
-       RETURNING id, name, submitted_at`,
+       RETURNING id, name, created_at`,
       [name, email, phone, message]
     );
     return res.status(201).json({
