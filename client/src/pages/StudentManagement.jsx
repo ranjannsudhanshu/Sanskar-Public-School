@@ -26,7 +26,8 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
   const [notice,setNotice]=useState("");
   const [search,setSearch]=useState("");
   const [selected,setSelected]=useState(null);
-  const [profileLoading,setProfileLoading]=useState(false);\n  const [editingId,setEditingId]=useState(null);
+  const [profileLoading,setProfileLoading]=useState(false);
+  const [editingId,setEditingId]=useState(null);
 
   const load=async()=>{
     setLoading(true);setError("");
@@ -48,10 +49,11 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
   const create=async(e)=>{
     e.preventDefault();setSaving(true);setError("");setNotice("");setCredentials(null);
     try{
-      const payload={...form,class_id:form.class_id||null,section_id:form.section_id||null};\n      const r=editingId?await api.put(`/students/${editingId}`,payload):await api.post("/students",payload);
+      const payload={...form,class_id:form.class_id||null,section_id:form.section_id||null};
+      const r=editingId?await api.put(`/students/${editingId}`,payload):await api.post("/students",payload);
       setCredentials(r.data.credentials||null);
-      setNotice("Student account created. Save the credentials securely; the temporary password is shown only once.");
-      setForm(emptyForm);setOpen(false);await load();
+      setNotice(editingId?"Student details updated successfully.":"Student account created. Save the credentials securely; the temporary password is shown only once.");
+      setForm(emptyForm);setEditingId(null);setOpen(false);await load();
     }catch(e){setError(e.response?.data?.message||"Could not create student account.");}
     finally{setSaving(false);}
   };
@@ -69,7 +71,7 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
 
   return <section className="account-panel student-management">
     <div className="account-heading">
-      <div><span className="dash-eyebrow">{canCreate?"SUPER ADMIN CONTROL":"STUDENT RECORDS"}</span>
+      <div><span className="dash-eyebrow">{canManage?"ADMIN & SUPER ADMIN CONTROL":"STUDENT RECORDS"}</span>
         <h2><GraduationCap size={23}/> Student Management</h2>
         <p>Manage student admission details and view academic, attendance and fee records.</p>
       </div>
@@ -88,8 +90,8 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
       <div><span>Temporary Password</span><strong>{credentials.temporary_password}</strong><button onClick={()=>copy(credentials.temporary_password)}><Copy size={15}/> Copy</button></div>
     </div>}
 
-    {open&&canCreate&&<form className="account-form" onSubmit={create}>
-      <h3>Create Student Account</h3>
+    {open&&canManage&&<form className="account-form" onSubmit={create}>
+      <h3>{editingId?"Update Student Details":"Create Student Account"}</h3>
       <h4>Personal & Admission Details</h4>
       <div className="account-fields">
         <label>Student Full Name<input required minLength="2" maxLength="150" value={form.full_name} onChange={e=>setForm({...form,full_name:e.target.value})}/></label>
