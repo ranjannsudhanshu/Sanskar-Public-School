@@ -52,7 +52,7 @@ export default function AdminManagement() {
   };
 
   const removeAdmin = async (admin) => {
-    if (!window.confirm(`Permanently delete admin account ${admin.full_name}?`)) return;
+    if (!window.confirm(`Remove login access for ${admin.full_name}? Existing school records will be retained.`)) return;
     try { await api.delete(`/admins/${admin.id}`); setNotice(`${admin.full_name} account deleted.`); await load(); }
     catch (e) { setError(e.response?.data?.message || "Could not delete admin account."); }
   };
@@ -70,6 +70,6 @@ export default function AdminManagement() {
       <label>Phone Number<input value={form.phone} maxLength="25" onChange={e => setForm({...form,phone:e.target.value})}/></label>
     </div><h4>Assign Permissions</h4><div className="permission-grid">{permissionGroups.map(([key,label])=><label key={key}><input type="checkbox" checked={form.permissions.includes(key)} onChange={()=>togglePermission(key)}/>{label}</label>)}</div><button className="account-primary" disabled={saving}>{saving ? "Creating..." : "Create Admin & Generate Login"}</button></form>}
     <div className="account-table-head"><h3>Existing Admin Accounts</h3><button className="account-secondary" onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
-    {loading ? <p className="account-muted">Loading admins...</p> : admins.length === 0 ? <p className="account-empty">No additional admin accounts have been created.</p> : <div className="account-table-wrap"><table className="account-table"><thead><tr><th>Name</th><th>Login ID</th><th>Email</th><th>Status</th><th>Account Action</th><th>Remove</th></tr></thead><tbody>{admins.map(a=><tr key={a.id}><td>{a.full_name}</td><td>{a.user_id}</td><td>{a.email}</td><td><span className={`account-status ${a.status}`}>{a.status}</span></td><td><select value={a.status} onChange={e=>changeStatus(a,e.target.value)}><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option></select></td><td><button className="account-secondary account-danger" onClick={()=>removeAdmin(a)}><Trash2 size={15}/> Delete</button></td></tr>)}</tbody></table></div>}
+    {loading ? <p className="account-muted">Loading admins...</p> : admins.length === 0 ? <p className="account-empty">No additional admin accounts have been created.</p> : <div className="account-table-wrap"><table className="account-table"><thead><tr><th>Name</th><th>Login ID</th><th>Email</th><th>Status</th><th>Account Action</th><th>Remove</th></tr></thead><tbody>{admins.map(a=><tr key={a.id}><td>{a.full_name}</td><td>{a.user_id}</td><td>{a.email}</td><td><span className={`account-status ${a.status}`}>{a.status}</span></td><td><select value={a.status} onChange={e=>changeStatus(a,e.target.value)}><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option></select></td><td><button className="account-secondary account-danger" onClick={()=>removeAdmin(a)}><Trash2 size={15}/> Remove Access</button></td></tr>)}</tbody></table></div>}
   </section>;
 }
