@@ -2,7 +2,7 @@ import { Router } from "express";
 import express from "express";
 import crypto from "node:crypto";
 import pool from "../config/db.js";
-import { requireAuth, requireRole, requirePasswordChanged } from "../middleware/auth.middleware.js";
+import { requireAuth, requireRole, requirePasswordChanged, requirePermission } from "../middleware/auth.middleware.js";
 
 const router = Router();
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
@@ -113,7 +113,7 @@ router.get("/public", async (req, res, next) => {
   }
 });
 
-router.use(requireAuth, requireRole("admin", "super_admin"), requirePasswordChanged);
+router.use(requireAuth, requireRole("admin", "super_admin"), requirePasswordChanged, requirePermission("website.manage"));
 
 router.get("/", async (req, res, next) => {
   try {
