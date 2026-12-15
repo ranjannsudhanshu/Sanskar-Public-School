@@ -27,7 +27,17 @@ const SLOTS = {
   facility_library: "Library",
   facility_creative: "Creative Activities",
   facility_sports: "Sports and Games",
-  facility_safety: "Safe Environment"
+  facility_safety: "Safe Environment",
+  facility_computers: "Computer Education",
+  facility_reading: "Reading & Language Development",
+  facility_activity: "Activity-Based Learning",
+  facility_culture: "Art, Culture & Values",
+  facility_cctv: "CCTV & Campus Security",
+  facility_firstaid: "First Aid & Health Support",
+  facility_hygiene: "Clean Drinking Water & Washrooms",
+  facility_playground: "Playground & Outdoor Sports",
+  facility_reading_corner: "Library & Reading Corner",
+  facility_events: "Cultural Events & Activities"
 };
 
 function matchesImageSignature(buffer, mime) {
