@@ -17,7 +17,6 @@ import {
   CalendarDays,
   Mail,
   Images,
-  MapPin,
   MapPin
 } from "lucide-react";
 import api from "../lib/api";
