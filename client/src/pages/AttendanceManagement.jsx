@@ -62,8 +62,8 @@ export default function AttendanceManagement() {
     setSaving(true);setError("");setMessage("");
     try {
       const response=await api.post("/school-management/attendance/bulk",{attendance_date:attendanceDate,records});
-      setMessage(response.data.message||"Attendance saved.");
       await load();
+      setMessage(response.data.message||"Attendance saved.");
     } catch(e) {setError(e.response?.data?.message||"Attendance could not be saved. Check attendance.manage permission.");}
     finally {setSaving(false);}
   };
