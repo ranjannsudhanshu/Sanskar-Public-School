@@ -2136,3 +2136,25 @@ body {
     border-bottom-color: rgba(255,255,255,.15);
   }
 }
+
+ 
+.footer-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+ 
+.footer-credit svg {
+  color: #e36b75;
+}
+ 
+.footer-credit a {
+  color: #e1c080;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+ 
+.footer-credit a:hover {
+  color: #fff;
+}

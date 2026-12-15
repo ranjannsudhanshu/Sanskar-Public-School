@@ -25,7 +25,11 @@ import {
   PhoneCall,
   LogIn,
   LogOut,
-  ChevronRight
+  ChevronRight,
+  Heart,
+  Facebook,
+  Instagram,
+  MessageCircle
 } from "lucide-react";
 import Login from "./pages/Login";
 import AdmissionEnquiry from "./components/AdmissionEnquiry";
@@ -526,10 +530,16 @@ return (
               Inspiring young minds through knowledge, values and opportunities
               for a brighter tomorrow.
             </p>
-            <div className="social-links">
-              <a href="#contact" aria-label="Facebook">f</a>
-              <a href="#contact" aria-label="Instagram">◎</a>
-              <a href="#contact" aria-label="YouTube">▶</a>
+            <div className="social-links" aria-label="Follow Sanskar Public School">
+              <a href="https://www.facebook.com/share/1FuinbWy4h/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+                <Facebook size={17} />
+              </a>
+              <a href="https://www.instagram.com/sanskarpublicschool2017?hvrq=amw1MzBudXYyZmJr" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+                <Instagram size={17} />
+              </a>
+              <a href="https://whatsapp.com/channel/0029VbCD3Pr60eBZ1o4wq12c" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Channel" title="WhatsApp Channel">
+                <MessageCircle size={17} />
+              </a>
             </div>
           </div>
 
@@ -559,7 +569,7 @@ return (
         <div className="footer-bottom">
           <div className="container footer-bottom-inner">
             <span>© {new Date().getFullYear()} Sanskar Public School. All rights reserved.</span>
-            <span>Designed with care for young minds.</span>
+            <span className="footer-credit">Made with <Heart size={13} fill="currentColor" aria-label="love" /> by <a href="https://github.com/srcyberlabs" target="_blank" rel="noopener noreferrer">SR CyberLab</a></span>
           </div>
         </div>
       </footer>
