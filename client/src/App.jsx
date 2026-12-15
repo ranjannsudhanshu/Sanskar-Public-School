@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import Login from "./pages/Login";
 import AdmissionEnquiry from "./components/AdmissionEnquiry";
+import StaffDirectory from "./components/StaffDirectory";
 import "./App.css";
 
 const facilities = [
@@ -399,63 +400,7 @@ return (
       </p>
     </div>
 
-    <div className="management-grid">
-      <article className="management-card">
-        <div className={websiteMedia.director?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.director?.image_url ? { backgroundImage: `url("${websiteMedia.director.image_url}")` } : undefined}>{!websiteMedia.director?.image_url && <GraduationCap size={34} />}</div>
-        <span className="management-number">01</span>
-        <h3>Director</h3>
-        <p>School leadership, vision and overall development.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-
-      <article className="management-card">
-        <div className={websiteMedia.principal?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.principal?.image_url ? { backgroundImage: `url("${websiteMedia.principal.image_url}")` } : undefined}>{!websiteMedia.principal?.image_url && <BookOpen size={34} />}</div>
-        <span className="management-number">02</span>
-        <h3>Principal</h3>
-        <p>Academic leadership and day-to-day school administration.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-
-      <article className="management-card">
-        <div className={websiteMedia.vice_principal?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.vice_principal?.image_url ? { backgroundImage: `url("${websiteMedia.vice_principal.image_url}")` } : undefined}>{!websiteMedia.vice_principal?.image_url && <Star size={34} />}</div>
-        <span className="management-number">03</span>
-        <h3>Vice Principal</h3>
-        <p>Academic coordination and student development.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-
-      <article className="management-card">
-        <div className={websiteMedia.management_team?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.management_team?.image_url ? { backgroundImage: `url("${websiteMedia.management_team.image_url}")` } : undefined}>{!websiteMedia.management_team?.image_url && <Users size={34} />}</div>
-        <span className="management-number">04</span>
-        <h3>Management Team</h3>
-        <p>Planning, leadership and institutional management.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-
-      <article className="management-card">
-        <div className={websiteMedia.teaching_staff?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.teaching_staff?.image_url ? { backgroundImage: `url("${websiteMedia.teaching_staff.image_url}")` } : undefined}>{!websiteMedia.teaching_staff?.image_url && <BookOpen size={34} />}</div>
-        <span className="management-number">05</span>
-        <h3>Teaching Staff</h3>
-        <p>Our educators, subject teachers and class teachers.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-
-      <article className="management-card">
-        <div className={websiteMedia.administrative_staff?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.administrative_staff?.image_url ? { backgroundImage: `url("${websiteMedia.administrative_staff.image_url}")` } : undefined}>{!websiteMedia.administrative_staff?.image_url && <Monitor size={34} />}</div>
-        <span className="management-number">06</span>
-        <h3>Administrative Staff</h3>
-        <p>Office, admissions and school administration team.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-
-      <article className="management-card">
-        <div className={websiteMedia.support_staff?.image_url ? "management-icon has-photo" : "management-icon"} style={websiteMedia.support_staff?.image_url ? { backgroundImage: `url("${websiteMedia.support_staff.image_url}")` } : undefined}>{!websiteMedia.support_staff?.image_url && <ShieldCheck size={34} />}</div>
-        <span className="management-number">07</span>
-        <h3>Support Staff</h3>
-        <p>Our dedicated school support and operations team.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-    </div>
+    <StaffDirectory />
 
     <div className="management-footer">
       <p>Dedicated people. Shared vision. Brighter futures.</p>
