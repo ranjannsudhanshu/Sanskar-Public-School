@@ -2643,3 +2643,17 @@ body {
   margin-left: auto;
   justify-content: flex-end;
 }
+
+/* FINAL HERO PHOTO ALIGNMENT — consistent crop on desktop and mobile */
+.hero-section {
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+
+@media (max-width: 700px) {
+  .hero-section {
+    background-position: center center !important;
+    background-size: cover !important;
+  }
+}
