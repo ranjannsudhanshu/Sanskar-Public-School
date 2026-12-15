@@ -734,3 +734,55 @@
   .dash-topbar{flex-basis:70px}
   .dash-content{width:100%;min-height:calc(100vh - 70px)}
 }
+
+
+/* Corrected dashboard viewport flow: content must start below the topbar, never vertically auto-center */
+.school-dashboard{
+  min-height:100vh;
+  height:auto !important;
+  align-items:flex-start !important;
+  overflow:visible !important;
+}
+.dash-sidebar{
+  align-self:stretch;
+}
+.dash-main{
+  min-height:100vh;
+  height:auto !important;
+  align-self:flex-start;
+  display:block !important;
+  overflow:visible !important;
+}
+.dash-topbar{
+  position:relative !important;
+  top:auto !important;
+  z-index:5;
+  flex:none !important;
+}
+.dash-content{
+  display:block;
+  width:100%;
+  max-width:1500px;
+  height:auto !important;
+  min-height:calc(100vh - 82px);
+  max-height:none !important;
+  margin:0 auto !important;
+  padding:28px 36px 40px;
+  overflow:visible !important;
+  box-sizing:border-box;
+  scroll-margin-top:0;
+}
+@media(max-width:1050px){
+  .dash-content{padding:24px 22px 36px}
+}
+@media(max-width:760px){
+  .school-dashboard{display:block;min-height:100vh}
+  .dash-main{width:100%;min-height:100vh}
+  .dash-topbar{height:70px}
+  .dash-content{
+    width:100%;
+    min-height:calc(100vh - 70px);
+    padding:20px 15px 32px;
+    margin:0 !important;
+  }
+}
