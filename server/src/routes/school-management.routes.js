@@ -10,7 +10,7 @@ router.get("/public/timing", async(req,res,next)=>{try{const r=await pool.query(
 
 router.use(requireAuth, requireRole("super_admin", "admin"), requirePasswordChanged);
 
-const noticeSchema = z.object({
+const requireAnyPermission = (...keys) => async(req,res,next)=>{\n  if(req.user?.role==="super_admin") return next();\n  try { const r=await pool.query("SELECT granted FROM admin_permissions WHERE user_id=$1 AND permission_key=ANY($2::text[])",[req.user.id,keys]); if(r.rows.some(x=>x.granted)) return next(); return res.status(403).json({success:false,message:"Permission not granted"}); } catch(e){next(e);}\n};\n\nconst noticeSchema = z.object({
   title:z.string().trim().min(3).max(180),
   description:z.string().trim().max(5000).optional().nullable(),
   category:z.string().trim().max(60).optional().nullable(),
@@ -42,14 +42,14 @@ router.put("/timing", requirePermission("timetable.manage"), async(req,res,next)
   try { await pool.query("INSERT INTO school_settings(setting_key,setting_value,updated_by) VALUES('school_timing',$1::jsonb,$2) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_by=EXCLUDED.updated_by,updated_at=NOW()",[JSON.stringify(p.data),req.user.id]); res.json({success:true,message:"School timings saved",timing:p.data}); } catch(e){next(e);}
 });
 
-router.get("/fees", requirePermission("fees.view"), async(req,res,next)=>{
+router.get("/fees", requireAnyPermission("fees.view","fees.manage"), async(req,res,next)=>{
   try {
-    const [structures,students,invoices]=await Promise.all([
+    const [structures,students,invoices,classes]=await Promise.all([
       pool.query("SELECT f.*,c.name AS class_name FROM fee_structures f LEFT JOIN classes c ON c.id=f.class_id ORDER BY f.created_at DESC"),
       pool.query("SELECT s.id,s.admission_number,u.full_name,c.name AS class_name FROM students s JOIN users u ON u.id=s.user_id LEFT JOIN classes c ON c.id=s.class_id WHERE s.status='active' ORDER BY u.full_name"),
-      pool.query("SELECT i.*,u.full_name,s.admission_number FROM fee_invoices i JOIN students s ON s.id=i.student_id JOIN users u ON u.id=s.user_id ORDER BY i.created_at DESC LIMIT 100")
+      pool.query("SELECT i.*,u.full_name,s.admission_number FROM fee_invoices i JOIN students s ON s.id=i.student_id JOIN users u ON u.id=s.user_id ORDER BY i.created_at DESC LIMIT 100"),\n      pool.query("SELECT id,name FROM classes ORDER BY display_order,name")
     ]);
-    res.json({success:true,structures:structures.rows,students:students.rows,invoices:invoices.rows});
+    res.json({success:true,structures:structures.rows,students:students.rows,invoices:invoices.rows,classes:classes.rows});
   } catch(e){next(e);}
 });
 router.post("/fees/structures", requirePermission("fees.manage"), async(req,res,next)=>{
