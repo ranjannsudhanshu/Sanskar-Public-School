@@ -2615,3 +2615,14 @@ body {
   .hero-buttons{margin-top:15px;gap:10px}
   .hero-bottom{margin-top:16px;gap:9px;font-size:8px;letter-spacing:1.2px}
 }
+
+
+/* Final hero content alignment: lower, centered and evenly spaced */
+.hero-section{display:flex;align-items:flex-end;min-height:820px;height:min(920px,calc(100vh - 78px))}
+.hero-content{width:min(1120px,calc(100% - 64px));margin:0 auto;padding:0 0 34px;text-align:center}
+.hero-content>p{max-width:780px;margin:0 auto;text-align:center}
+.hero-buttons{justify-content:center;align-items:center;margin:22px auto 0}
+.hero-bottom{justify-content:center;align-items:center;margin:24px auto 0;width:100%}
+.hero-bottom-line{flex:0 0 55px}
+@media(max-width:950px){.hero-section{min-height:760px;height:auto}.hero-content{width:calc(100% - 48px);padding-bottom:30px}}
+@media(max-width:700px){.hero-section{min-height:740px;height:auto}.hero-content{width:calc(100% - 36px);padding-bottom:24px}.hero-content>p{max-width:540px;text-align:center}.hero-buttons{justify-content:center;gap:10px}.hero-bottom{justify-content:center;gap:8px;flex-wrap:wrap;font-size:8px}.hero-bottom-line{flex-basis:28px}}
