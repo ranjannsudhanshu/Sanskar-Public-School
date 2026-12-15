@@ -415,9 +415,9 @@ return (
                 <div className="facility-detail-placeholder">
                   <div className="facility-placeholder-icon"><Building2 size={34}/></div>
                   <span className="section-eyebrow">DISCOVER SANSKAR</span>
-                  <h3>Explore the ways we support every child's growth.</h3>
-                  <p>Select any facility from the list to view its complete description, learning focus and key benefits here.</p>
-                  <div className="facility-placeholder-hint"><ArrowRight size={16}/> Choose an item from the list</div>
+                  <h3>Everything You Need for a Brighter Learning Journey.</h3>
+                  <p>From engaging classrooms and digital learning to sports, creativity and student wellbeing, discover how our school environment supports children at every step. Choose a facility from the list to explore its features and benefits.</p>
+                  <div className="facility-placeholder-hint"><ArrowRight size={16}/> Select a facility to discover more</div>
                 </div>
               ) : (() => {
                 const item = facilities[activeFacility];
