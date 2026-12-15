@@ -158,7 +158,6 @@ function Dashboard({ user, onLogout }) {
       { id: "results", label: "Exam Results", icon: ClipboardCheck },
       { id: "notices", label: "Notices", icon: Bell },
       { id: "attendance", label: "Attendance", icon: CalendarCheck },
-      { id: "attendance", label: "Attendance", icon: CalendarCheck },
       { id: "school-timing", label: "School Timing", icon: Clock3 },
       { id: "timetable", label: "Class Timetable", icon: CalendarDays },
       { id: "staff-management", label: "Staff Management", icon: Users }
@@ -174,6 +173,7 @@ function Dashboard({ user, onLogout }) {
       { id: "fees", label: "Fee Management", icon: Wallet },
       { id: "results", label: "Exam Results", icon: ClipboardCheck },
       { id: "notices", label: "Notices", icon: Bell },
+      { id: "attendance", label: "Attendance", icon: CalendarCheck },
       { id: "school-timing", label: "School Timing", icon: Clock3 },
       { id: "timetable", label: "Class Timetable", icon: CalendarDays }
     );
