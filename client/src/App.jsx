@@ -351,27 +351,37 @@ return (
             <p>Our school welcomes children from Nursery to Class VIII. Each stage is planned around age-appropriate learning goals—from early language and number readiness to stronger subject knowledge, study habits and independent thinking. Select a programme to explore its learning focus.</p>
           </div>
 
-          <div className="class-grid">
-            {classes.map((item) => (
-              <article className={`class-card ${activeAcademic === item.number ? "is-selected" : ""}`} key={item.number}>
-                <span className="class-number">{item.number}</span>
-                <div className="class-icon"><BookOpen /></div>
-                <span className="class-level">{item.level}</span>
-                <h3>{item.name}</h3>
-                <button type="button" className="inline-detail-button" aria-expanded={activeAcademic === item.number} onClick={() => setActiveAcademic(activeAcademic === item.number ? null : item.number)}>
-                  {activeAcademic === item.number ? "Hide Details" : "Explore Programme"} <ArrowRight size={16} />
+          <div className="academic-explorer">
+            <div className="academic-list" role="tablist" aria-label="Academic programmes">
+              {classes.map(item => (
+                <button type="button" role="tab" aria-selected={activeAcademic === item.number}
+                  aria-controls="academic-detail-content"
+                  className={`academic-list-item ${activeAcademic === item.number ? "is-active" : ""}`}
+                  key={item.number} onClick={() => setActiveAcademic(item.number)}>
+                  <span className="academic-list-number">{item.number}</span>
+                  <span className="academic-list-copy"><strong>{item.name}</strong><small>{item.level}</small></span>
+                  <ChevronRight size={19}/>
                 </button>
-              </article>
-            ))}
+              ))}
+            </div>
+            <div className="academic-detail-area" id="academic-detail-content" role="tabpanel">
+              {activeAcademic ? (() => {
+                const item = classes.find(programme => programme.number === activeAcademic);
+                return <article className="academic-detail-content">
+                  <span className="section-eyebrow">{item.level} · LEARNING FOCUS</span>
+                  <h3>{item.name}</h3>
+                  <p>{item.detail}</p>
+                  <h4>Learning areas</h4>
+                  <div className="detail-topic-grid">{item.subjects.map(topic => <span key={topic}><CheckCircle2 size={16}/>{topic}</span>)}</div>
+                </article>;
+              })() : <div className="academic-detail-placeholder">
+                <div className="facility-placeholder-icon"><BookOpen size={32}/></div>
+                <span className="section-eyebrow">OUR LEARNING JOURNEY</span>
+                <h3>Choose a programme to explore.</h3>
+                <p>Select Nursery, Kindergarten, Primary or Middle School from the list to see its learning focus and subjects.</p>
+              </div>}
+            </div>
           </div>
-          {activeAcademic && (() => {
-            const item = classes.find(programme => programme.number === activeAcademic);
-            return <article className="expanded-info-panel academic-detail-panel">
-              <div><span className="section-eyebrow">{item.level} · LEARNING FOCUS</span><h3>{item.name}</h3><p>{item.detail}</p></div>
-              <div className="detail-topic-grid">{item.subjects.map(topic => <span key={topic}><CheckCircle2 size={16}/>{topic}</span>)}</div>
-              <button type="button" className="detail-close" onClick={() => setActiveAcademic(null)}>Close Details <X size={15}/></button>
-            </article>;
-          })()}
         </div>
       </section>
 
