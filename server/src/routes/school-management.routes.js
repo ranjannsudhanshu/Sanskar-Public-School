@@ -63,6 +63,11 @@ router.post("/fees/structures", requirePermission("fees.manage"), async(req,res,
   if(!p.success)return res.status(400).json({success:false,message:"Enter valid fee details"});
   try { const d=p.data; const r=await pool.query("INSERT INTO fee_structures(fee_name,amount,class_id,academic_year,due_date) VALUES($1,$2,$3,$4,$5) RETURNING *",[d.fee_name,d.amount,d.class_id||null,d.academic_year,d.due_date||null]); res.status(201).json({success:true,structure:r.rows[0]}); } catch(e){next(e);}
 });
+router.patch("/fees/structures/:id", requirePermission("fees.manage"), async(req,res,next)=>{
+  const p=z.object({fee_name:z.string().trim().min(2).max(120),amount:z.coerce.number().positive().max(10000000),class_id:z.string().uuid().optional().nullable(),academic_year:z.string().trim().min(4).max(20),due_date:z.string().optional().nullable()}).safeParse(req.body);
+  if(!p.success)return res.status(400).json({success:false,message:"Enter valid fee details"});
+  try {const d=p.data;const r=await pool.query("UPDATE fee_structures SET fee_name=$1,amount=$2,class_id=$3,academic_year=$4,due_date=$5 WHERE id=$6 RETURNING *",[d.fee_name,d.amount,d.class_id||null,d.academic_year,d.due_date||null,req.params.id]);if(!r.rows.length)return res.status(404).json({success:false,message:"Fee structure not found"});res.json({success:true,structure:r.rows[0]});}catch(e){next(e);}
+});
 router.delete("/fees/structures/:id", requirePermission("fees.manage"), async(req,res,next)=>{
   try { const r=await pool.query("DELETE FROM fee_structures WHERE id=$1 RETURNING id",[req.params.id]); if(!r.rows.length)return res.status(404).json({success:false,message:"Fee structure not found"}); res.json({success:true,message:"Fee structure removed"}); } catch(e){next(e);}
 });
@@ -90,6 +95,52 @@ router.post("/fees/payments", requirePermission("fees.manage"), async(req,res,ne
     await client.query("UPDATE fee_invoices SET paid_amount=$1,status=$2 WHERE id=$3",[paid,status,p.data.invoice_id]);
     await client.query("COMMIT"); res.json({success:true,message:"Payment recorded"});
   } catch(e){await client.query("ROLLBACK").catch(()=>{});next(e);} finally{client.release();}
+});
+
+
+const resultSchema=z.object({
+ student_id:z.string().uuid(),examination_name:z.string().trim().min(2).max(120),
+ academic_year:z.string().trim().min(4).max(20),exam_date:z.string().optional().nullable(),
+ subject:z.string().trim().min(2).max(100),maximum_marks:z.coerce.number().positive().max(10000),
+ obtained_marks:z.coerce.number().min(0).max(10000),remarks:z.string().max(1000).optional().nullable()
+}).refine(d=>d.obtained_marks<=d.maximum_marks,{message:"Obtained marks cannot exceed maximum marks"});
+
+router.get("/results",requirePermission("results.manage"),async(req,res,next)=>{
+ try {
+  const [marks,students]=await Promise.all([
+   pool.query("SELECT r.id,r.student_id,r.examination_id,r.subject,r.maximum_marks,r.obtained_marks,r.remarks,e.name AS examination_name,e.academic_year,e.exam_date,u.full_name,s.admission_number,ROUND(100.0*r.obtained_marks/NULLIF(r.maximum_marks,0),1) AS percentage FROM results r JOIN examinations e ON e.id=r.examination_id JOIN students s ON s.id=r.student_id JOIN users u ON u.id=s.user_id ORDER BY e.exam_date DESC NULLS LAST,e.created_at DESC,u.full_name,r.subject LIMIT 500"),
+   pool.query("SELECT s.id,s.admission_number,u.full_name,c.name AS class_name FROM students s JOIN users u ON u.id=s.user_id LEFT JOIN classes c ON c.id=s.class_id WHERE s.status='active' ORDER BY u.full_name")
+  ]);
+  res.json({success:true,results:marks.rows,students:students.rows});
+ }catch(e){next(e);}
+});
+router.post("/results",requirePermission("results.manage"),async(req,res,next)=>{
+ const p=resultSchema.safeParse(req.body);
+ if(!p.success)return res.status(400).json({success:false,message:p.error.issues[0]?.message||"Enter valid result details"});
+ const client=await pool.connect();
+ try {
+  await client.query("BEGIN");
+  const d=p.data,st=await client.query("SELECT class_id FROM students WHERE id=$1",[d.student_id]);
+  if(!st.rows.length){await client.query("ROLLBACK");return res.status(404).json({success:false,message:"Student not found"});}
+  let ex=await client.query("SELECT id FROM examinations WHERE name=$1 AND academic_year=$2 AND class_id IS NOT DISTINCT FROM $3 ORDER BY created_at DESC LIMIT 1",[d.examination_name,d.academic_year,st.rows[0].class_id]);
+  if(!ex.rows.length)ex=await client.query("INSERT INTO examinations(name,class_id,academic_year,exam_date) VALUES($1,$2,$3,$4) RETURNING id",[d.examination_name,st.rows[0].class_id,d.academic_year,d.exam_date||null]);
+  else if(d.exam_date)await client.query("UPDATE examinations SET exam_date=$1 WHERE id=$2",[d.exam_date,ex.rows[0].id]);
+  const saved=await client.query("INSERT INTO results(examination_id,student_id,subject,maximum_marks,obtained_marks,remarks) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(examination_id,student_id,subject) DO UPDATE SET maximum_marks=EXCLUDED.maximum_marks,obtained_marks=EXCLUDED.obtained_marks,remarks=EXCLUDED.remarks RETURNING *",[ex.rows[0].id,d.student_id,d.subject,d.maximum_marks,d.obtained_marks,d.remarks||null]);
+  await client.query("COMMIT");res.status(201).json({success:true,result:saved.rows[0],message:"Result saved"});
+ }catch(e){await client.query("ROLLBACK").catch(()=>{});next(e);}finally{client.release();}
+});
+router.put("/results/:id",requirePermission("results.manage"),async(req,res,next)=>{
+ const p=z.object({subject:z.string().trim().min(2).max(100),maximum_marks:z.coerce.number().positive().max(10000),obtained_marks:z.coerce.number().min(0).max(10000),remarks:z.string().max(1000).optional().nullable(),examination_name:z.string().trim().min(2).max(120),academic_year:z.string().trim().min(4).max(20),exam_date:z.string().optional().nullable()}).refine(d=>d.obtained_marks<=d.maximum_marks).safeParse(req.body);
+ if(!p.success)return res.status(400).json({success:false,message:"Enter valid result details"});
+ try {
+  const d=p.data,r=await pool.query("UPDATE results SET subject=$1,maximum_marks=$2,obtained_marks=$3,remarks=$4 WHERE id=$5 RETURNING examination_id",[d.subject,d.maximum_marks,d.obtained_marks,d.remarks||null,req.params.id]);
+  if(!r.rows.length)return res.status(404).json({success:false,message:"Result not found"});
+  await pool.query("UPDATE examinations SET name=$1,academic_year=$2,exam_date=$3 WHERE id=$4",[d.examination_name,d.academic_year,d.exam_date||null,r.rows[0].examination_id]);
+  res.json({success:true,message:"Result updated"});
+ }catch(e){next(e);}
+});
+router.delete("/results/:id",requirePermission("results.manage"),async(req,res,next)=>{
+ try{const r=await pool.query("DELETE FROM results WHERE id=$1 RETURNING id",[req.params.id]);if(!r.rows.length)return res.status(404).json({success:false,message:"Result not found"});res.json({success:true,message:"Result deleted"});}catch(e){next(e);}
 });
 
 export default router;
