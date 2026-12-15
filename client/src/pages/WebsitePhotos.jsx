@@ -29,7 +29,20 @@ const photoGroups = [
     { key: "facility_library", label: "Library", hint: "School library photo." },
     { key: "facility_creative", label: "Creative Activities", hint: "Art and creative activities photo." },
     { key: "facility_sports", label: "Sports & Games", hint: "Sports and playground photo." },
-    { key: "facility_safety", label: "Safe Environment", hint: "School campus and safety photo." }
+    { key: "facility_safety", label: "Safe Environment", hint: "School campus and safety photo." },
+    { key: "facility_classrooms", label: "Classroom Learning", hint: "Optional photo for classroom learning." },
+    { key: "facility_computers", label: "Computer Education", hint: "Optional photo for computer education." },
+    { key: "facility_reading", label: "Reading & Language Development", hint: "Optional photo for reading & language development." },
+    { key: "facility_activity", label: "Activity-Based Learning", hint: "Optional photo for activity-based learning." },
+    { key: "facility_sports", label: "Sports & Physical Development", hint: "Optional photo for sports & physical development." },
+    { key: "facility_culture", label: "Art, Culture & Values", hint: "Optional photo for art, culture & values." },
+    { key: "facility_transport", label: "Bus & Transportation", hint: "Optional photo for bus & transportation." },
+    { key: "facility_cctv", label: "CCTV & Campus Security", hint: "Optional photo for cctv & campus security." },
+    { key: "facility_firstaid", label: "First Aid & Health Support", hint: "Optional photo for first aid & health support." },
+    { key: "facility_hygiene", label: "Clean Drinking Water & Washrooms", hint: "Optional photo for clean drinking water & washrooms." },
+    { key: "facility_playground", label: "Playground & Outdoor Sports", hint: "Optional photo for playground & outdoor sports." },
+    { key: "facility_reading_corner", label: "Library & Reading Corner", hint: "Optional photo for library & reading corner." },
+    { key: "facility_events", label: "Cultural Events & Activities", hint: "Optional photo for cultural events & activities." }
   ]}
 ];
 
