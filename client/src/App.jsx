@@ -141,7 +141,7 @@ return (
           <span className="topbar-right">
             <Clock size={14} /> Monday – Saturday
             <span className="topbar-divider">|</span>
-            <Mail size={14} /> Welcome to our school
+            <Mail size={14} /> <a href="mailto:sanskarpublicschool2017@gmail.com">sanskarpublicschool2017@gmail.com</a>
           </span>
         </div>
       </div>
@@ -508,7 +508,8 @@ return (
             <div className="contact-card">
               <div className="contact-icon"><MapPin /></div>
               <h3>Visit Our School</h3>
-              <p>Sanskar Public School</p>
+              <p>Sanskar Public School, Jigna Dube, F3JJ+63X, Unnamed Road, Jigna Dube, Bihar 841426</p>
+              <a className="contact-detail-link" href="https://www.google.com/maps/search/?api=1&query=Sanskar%20Public%20School%2C%20Jigna%20Dube%2C%20F3JJ%2B63X%2C%20Unnamed%20Road%2C%20Jigna%20Dube%2C%20Bihar%20841426" target="_blank" rel="noopener noreferrer">Get Directions <ArrowRight size={14} /></a>
             </div>
             <div className="contact-card">
               <div className="contact-icon"><Phone /></div>
@@ -518,7 +519,7 @@ return (
             <div className="contact-card">
               <div className="contact-icon"><Mail /></div>
               <h3>Email Us</h3>
-              <p>Get in touch with our school office.</p>
+              <p><a className="contact-detail-link" href="mailto:sanskarpublicschool2017@gmail.com">sanskarpublicschool2017@gmail.com</a></p>
             </div>
           </div>
           <AdmissionEnquiry />
