@@ -27,7 +27,8 @@ import {
   AtSign,
   BadgeCheck,
   Wallet,
-  Bell
+  Bell,
+  BarChart3
 } from "lucide-react";
 import api from "../lib/api";
 import "./Dashboard.css";
@@ -41,6 +42,7 @@ import SchoolOperations from "./SchoolOperations";
 import StudentRecords from "./StudentRecords";
 import ExamResultsManagement from "./ExamResultsManagement";
 import AttendanceManagement from "./AttendanceManagement";
+import Reports from "./Reports";
 
 function Dashboard({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("overview");
@@ -87,7 +89,9 @@ function Dashboard({ user, onLogout }) {
     setError("");
 
     try {
-      if (isStudent) {
+      if (isAdmin || isSuperAdmin) navigation.push({ id: "reports", label: "Reports & Audit", icon: BarChart3 });
+
+  if (isStudent) {
         const [profileResponse, recordsResponse] = await Promise.all([api.get("/students/me"), api.get("/students/me/records")]);
         const data = profileResponse.data;
         setStudentProfile(data.student || data.profile || data.data || data);
@@ -559,6 +563,7 @@ function Dashboard({ user, onLogout }) {
               {activeTab === "timetable" && (isAdmin || isSuperAdmin) && <SchoolOperations section="timetable" />}
               {activeTab === "notices" && (isAdmin || isSuperAdmin) && <SchoolOperations section="notices" />}
               {activeTab === "school-timing" && (isAdmin || isSuperAdmin) && <SchoolOperations section="timing" />}
+              {activeTab === "reports" && (isAdmin || isSuperAdmin) && <Reports />}
               {activeTab === "profile" && isStudent && renderProfile()}
             </>
           )}
