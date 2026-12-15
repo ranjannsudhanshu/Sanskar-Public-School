@@ -14,3 +14,5 @@
 .attendance-remarks-input{min-width:150px;width:100%}
 @media(max-width:850px){.attendance-counts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.attendance-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.attendance-roster{padding:14px}.attendance-roster-heading{align-items:flex-start;flex-direction:column}.attendance-roster-heading .account-primary{width:100%;justify-content:center}}
+
+.attendance-remove-button{display:inline-flex;align-items:center;gap:6px;color:#b42318!important;border-color:#f0c7c3!important;white-space:nowrap}.attendance-remove-button:hover{background:#fff3f1!important}
