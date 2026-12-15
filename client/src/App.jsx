@@ -26,6 +26,7 @@ import {
   LogIn,
   LogOut,
   ChevronRight,
+  CheckCircle2,
   Heart,
   MessageCircle
 } from "lucide-react";
@@ -35,19 +36,19 @@ import StaffDirectory from "./components/StaffDirectory";
 import "./App.css";
 
 const facilities = [
-  { icon: <Monitor />, imageKey: "facility_classrooms", title: "Smart Classrooms", text: "Technology-enabled learning spaces that make education engaging." },
-  { icon: <Microscope />, imageKey: "facility_science", title: "Science Learning", text: "Practical learning that encourages curiosity and discovery." },
-  { icon: <BookOpen />, imageKey: "facility_library", title: "Library", text: "A welcoming space to read, explore and develop knowledge." },
-  { icon: <Palette />, imageKey: "facility_creative", title: "Creative Activities", text: "Art, culture and activities that nurture every child's talent." },
-  { icon: <Trophy />, imageKey: "facility_sports", title: "Sports & Games", text: "Building teamwork, confidence and a healthy lifestyle." },
-  { icon: <ShieldCheck />, imageKey: "facility_safety", title: "Safe Environment", text: "A caring atmosphere where students can learn with confidence." }
+  { icon: <Monitor />, imageKey: "facility_classrooms", title: "Classroom Learning", text: "A structured and supportive classroom environment for everyday learning.", detail: "Students build strong foundations through guided lessons, classroom interaction, practice and regular encouragement. The focus is on understanding concepts, asking questions and learning with confidence.", points: ["Teacher-guided classroom learning", "Practice, revision and concept building", "Positive classroom habits and participation"] },
+  { icon: <Monitor />, imageKey: "facility_science", title: "Computer Education", text: "Age-appropriate computer awareness and digital learning.", detail: "Students can develop familiarity with computers and responsible use of technology through guided, age-appropriate learning. Practical access and activities depend on the school's available timetable and resources.", points: ["Basic computer awareness", "Digital skills and responsible technology use", "Step-by-step practical learning"] },
+  { icon: <BookOpen />, imageKey: "facility_library", title: "Reading & Language Development", text: "Encouraging children to read, communicate and express ideas.", detail: "Reading, vocabulary, listening and speaking activities help students become confident communicators. A reading habit also supports imagination, comprehension and learning across subjects.", points: ["Reading practice and vocabulary building", "Speaking, listening and comprehension", "Storytelling and expression activities"] },
+  { icon: <Microscope />, imageKey: "facility_creative", title: "Activity-Based Learning", text: "Learning through observation, questions and hands-on activities.", detail: "Age-appropriate activities connect classroom concepts with everyday life. Students are encouraged to observe, explore, discuss and explain what they learn.", points: ["Learning by doing and observing", "Simple projects and classroom demonstrations", "Curiosity, reasoning and problem-solving"] },
+  { icon: <Trophy />, imageKey: "facility_sports", title: "Sports & Physical Development", text: "Promoting fitness, teamwork and a positive sporting spirit.", detail: "Games and physical activities can help children develop coordination, confidence, discipline and respect for others. Activities should be organised according to available space and school schedule.", points: ["Physical activity and healthy habits", "Teamwork, cooperation and fair play", "Confidence and participation"] },
+  { icon: <Palette />, imageKey: "facility_safety", title: "Art, Culture & Values", text: "Making space for creativity, respect and good character.", detail: "Creative expression and school activities help children discover interests, appreciate culture and practise values such as kindness, honesty, responsibility and respect.", points: ["Drawing, craft and creative expression", "Cultural celebrations and participation", "Discipline, kindness and responsibility"] }
 ];
 
 const classes = [
-  { name: "Nursery", level: "Early Years", number: "01" },
-  { name: "LKG & UKG", level: "Kindergarten", number: "02" },
-  { name: "Classes I – V", level: "Primary School", number: "03" },
-  { name: "Classes VI – VIII", level: "Middle School", number: "04" }
+  { name: "Nursery", level: "Early Years", number: "01", detail: "A warm first step into school life, with emphasis on familiar routines, social interaction, listening, speaking, early vocabulary, number awareness, movement and creative play.", subjects: ["Language readiness", "Early number concepts", "Rhymes, stories and expression", "Motor skills and social habits"] },
+  { name: "LKG & UKG", level: "Kindergarten", number: "02", detail: "A strong school-readiness stage that supports early literacy and numeracy, communication, observation and confidence through guided activities and regular practice.", subjects: ["Letters, sounds and early reading", "Numbers and basic mathematical ideas", "Environmental awareness", "Art, music, movement and good habits"] },
+  { name: "Classes I – V", level: "Primary School", number: "03", detail: "The primary years focus on building clear foundations in core subjects while helping children become curious, independent and confident learners.", subjects: ["Language and communication", "Mathematics and logical thinking", "Environmental studies and general awareness", "Computer awareness and creative activities"] },
+  { name: "Classes VI – VIII", level: "Middle School", number: "04", detail: "Students strengthen subject understanding, develop study skills and learn to apply ideas through discussion, practice, projects and age-appropriate problem-solving.", subjects: ["Mathematics and science concepts", "Social studies and languages", "Computer awareness and digital responsibility", "Projects, revision and independent study skills"] }
 ];
 
 function App() {
@@ -100,6 +101,8 @@ const handleLogout = async () => {
   }
 };
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeAcademic, setActiveAcademic] = useState(null);
+  const [activeFacility, setActiveFacility] = useState(null);
 
   const navLinks = [
   { label: "Home", href: "#home", icon: Home },
@@ -235,9 +238,7 @@ return (
           </h1>
 
           <p>
-            Welcome to Sanskar Public School, where every child is encouraged
-            to discover their potential, develop confidence and build a
-            brighter future.
+            Welcome to Sanskar Public School, Jigna Dubey, where learning is a journey of discovery. From Nursery to Class VIII, we focus on strong foundations, good values, curiosity and the confidence children need to take their next steps.
           </p>
 
           <div className="hero-buttons">
@@ -299,14 +300,10 @@ return (
             <span className="section-eyebrow">WELCOME TO SANSKAR</span>
             <h2>Education That<br /><span>Inspires Excellence.</span></h2>
             <p>
-              At Sanskar Public School, we believe education is more than
-              academic achievement. It is about nurturing character,
-              creativity, discipline and confidence in every student.
+              At Sanskar Public School, education is about helping every child grow in knowledge, character and confidence. We want students to develop strong academic foundations while learning to communicate clearly, think independently, respect others and take responsibility for their actions.
             </p>
             <p>
-              Since 2017, our aim has been to provide a supportive learning
-              environment where children are encouraged to ask questions,
-              explore new ideas and grow into responsible individuals.
+              Established in 2017, Sanskar Public School serves learners from Nursery to Class VIII. Our approach brings together classroom learning, regular practice, creative expression, physical activity and values-based guidance. We believe that children learn best when they feel encouraged to participate, ask questions and keep improving. We work to build a positive partnership with parents so that each child's learning journey receives attention at school and support at home.
             </p>
 
             <div className="about-points">
@@ -327,22 +324,30 @@ return (
           <div className="section-heading">
             <span className="section-eyebrow">LEARNING JOURNEY</span>
             <h2>Our Academic <span>Programmes</span></h2>
-            <p>A learning journey designed to support students at every stage of their development.</p>
+            <p>Our school welcomes children from Nursery to Class VIII. Each stage is planned around age-appropriate learning goals—from early language and number readiness to stronger subject knowledge, study habits and independent thinking. Select a programme to explore its learning focus.</p>
           </div>
 
           <div className="class-grid">
             {classes.map((item) => (
-              <div className="class-card" key={item.number}>
+              <article className={`class-card ${activeAcademic === item.number ? "is-selected" : ""}`} key={item.number}>
                 <span className="class-number">{item.number}</span>
                 <div className="class-icon"><BookOpen /></div>
                 <span className="class-level">{item.level}</span>
                 <h3>{item.name}</h3>
-                <a href="#contact">
-                  Learn More <ArrowRight size={16} />
-                </a>
-              </div>
+                <button type="button" className="inline-detail-button" aria-expanded={activeAcademic === item.number} onClick={() => setActiveAcademic(activeAcademic === item.number ? null : item.number)}>
+                  {activeAcademic === item.number ? "Hide Details" : "Explore Programme"} <ArrowRight size={16} />
+                </button>
+              </article>
             ))}
           </div>
+          {activeAcademic && (() => {
+            const item = classes.find(programme => programme.number === activeAcademic);
+            return <article className="expanded-info-panel academic-detail-panel">
+              <div><span className="section-eyebrow">{item.level} · LEARNING FOCUS</span><h3>{item.name}</h3><p>{item.detail}</p></div>
+              <div className="detail-topic-grid">{item.subjects.map(topic => <span key={topic}><CheckCircle2 size={16}/>{topic}</span>)}</div>
+              <button type="button" className="detail-close" onClick={() => setActiveAcademic(null)}>Close Details <X size={15}/></button>
+            </article>;
+          })()}
         </div>
       </section>
 
@@ -351,22 +356,32 @@ return (
           <div className="section-heading">
             <span className="section-eyebrow">A PLACE TO THRIVE</span>
             <h2>Explore Our <span>Facilities</span></h2>
-            <p>Creating opportunities for learning, creativity and personal growth.</p>
+            <p>Facilities and learning opportunities are meaningful when they help children learn, stay active and discover their interests. Explore the areas we focus on at Sanskar Public School.</p>
           </div>
 
           <div className="facility-grid">
-            {facilities.map((item) => (
-              <article className="facility-card" key={item.title}>
+            {facilities.map((item, index) => (
+              <article className={`facility-card ${activeFacility === index ? "is-selected" : ""}`} key={item.title}>
                 {websiteMedia[item.imageKey]?.image_url && <div className="facility-photo" style={{ backgroundImage: `url("${websiteMedia[item.imageKey].image_url}")` }} />}
                 <div className="facility-icon">{item.icon}</div>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
-                <a href="#contact" aria-label={`Enquire about ${item.title}`}>
-                  <ChevronRight size={20} />
-                </a>
+                <button type="button" className="facility-detail-button" aria-expanded={activeFacility === index} onClick={() => setActiveFacility(activeFacility === index ? null : index)}>
+                  {activeFacility === index ? "Close Details" : "Explore Details"} <ChevronRight size={18} />
+                </button>
               </article>
             ))}
           </div>
+          {activeFacility !== null && (() => {
+            const item = facilities[activeFacility];
+            return <article className="expanded-info-panel facility-detail-panel">
+              <div className="facility-detail-heading"><div className="facility-icon">{item.icon}</div><div><span className="section-eyebrow">LEARNING & STUDENT DEVELOPMENT</span><h3>{item.title}</h3></div></div>
+              <p>{item.detail}</p>
+              <div className="detail-topic-grid">{item.points.map(point => <span key={point}><CheckCircle2 size={16}/>{point}</span>)}</div>
+              <p className="detail-note">For the latest information about specific equipment, facilities and activity schedules, please contact the school office.</p>
+              <button type="button" className="detail-close" onClick={() => setActiveFacility(null)}>Close Details <X size={15}/></button>
+            </article>;
+          })()}
         </div>
       </section>
 
@@ -379,8 +394,7 @@ return (
             <p>
               Our commitment is to create an environment where students feel
               valued, teachers feel inspired and families feel connected.
-              Together, we can help every child take confident steps towards
-              a meaningful future.
+              Together, we aim to give every child the encouragement to learn, the discipline to keep trying and the confidence to use their abilities in a positive way. We value the trust of parents and the dedication of our teachers in shaping a supportive school community.
             </p>
             <span className="message-signature">The Sanskar Public School Team</span>
           </div>
@@ -412,7 +426,7 @@ return (
           <div className="section-heading">
             <span className="section-eyebrow">LIFE AT SANSKAR</span>
             <h2>Moments That <span>Matter</span></h2>
-            <p>Every day brings new opportunities to learn, participate and make memories.</p>
+            <p>School life is made up of everyday achievements—new ideas understood, friendships formed, creative work shared and confidence gained. Our gallery is a window into the learning experiences and activities of the Sanskar community.</p>
           </div>
 
           <div className="gallery-grid">
@@ -421,7 +435,7 @@ return (
             <div className="gallery-tile gallery-three" style={websiteMedia.gallery_3?.image_url ? { backgroundImage: `url("${websiteMedia.gallery_3.image_url}")` } : undefined}><span>Celebrating Talent</span></div>
           </div>
           <p className="gallery-note">
-            School photographs are updated by the school administration.
+            Explore moments from classroom learning, creative activities and school celebrations. The school team updates this gallery with photographs as they are made available.
           </p>
         </div>
       </section>
@@ -431,7 +445,7 @@ return (
           <div>
             <span className="section-eyebrow">TAKE THE FIRST STEP</span>
             <h2>Your Child's Journey<br />Starts Here.</h2>
-            <p>Connect with us to learn more about admissions at Sanskar Public School.</p>
+            <p>Looking for a supportive start to your child's education? Speak with our school team about classes from Nursery to VIII, the admission process, learning approach and the information you need before applying.</p>
           </div>
           <a href="#contact" className="btn btn-gold">
             Enquire About Admission <ArrowRight size={18} />
@@ -444,7 +458,7 @@ return (
           <div className="section-heading">
             <span className="section-eyebrow">GET IN TOUCH</span>
             <h2>We'd Love to <span>Hear From You</span></h2>
-            <p>Have a question about our school or admissions? Reach out to us.</p>
+            <p>We welcome parents and families who would like to know more about Sanskar Public School. Contact us for admission enquiries, class information, school facilities, visiting arrangements and general questions. Our team will be happy to guide you.</p>
           </div>
 
           <div className="contact-grid">
