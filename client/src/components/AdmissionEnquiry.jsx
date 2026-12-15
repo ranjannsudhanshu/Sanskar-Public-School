@@ -47,7 +47,7 @@ function AdmissionEnquiry() {
   };
 
   return (
-    <div className="admission-enquiry">
+    <div className="admission-enquiry" id="admission-enquiry">
       <div className="admission-enquiry-heading">
         <span className="section-eyebrow">ADMISSIONS 2026–27</span>
         <h3>Start Your Child's <span>Journey With Us</span></h3>
