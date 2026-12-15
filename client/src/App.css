@@ -2463,3 +2463,89 @@ body {
 .highlight-item .highlight-copy p{margin:0;color:#647387;font-size:12px;line-height:1.75}
 @media(max-width:900px){.highlights-grid{grid-template-columns:1fr;gap:12px}.highlight-item,.highlight-item:first-child{padding:20px}.highlight-item:last-child{border:1px solid #eee8dc}}
 @media(min-width:901px) and (max-width:1100px){.highlight-item{padding:18px 14px;gap:12px}.highlight-item:first-child{padding-left:14px}.highlight-item .highlight-copy strong{font-size:14px}.highlight-item .highlight-copy p{font-size:11px}}
+
+
+/* ===== Clearer school identity and richer value highlights ===== */
+.navbar .brand { gap: 15px; }
+.navbar .brand-logo { width: 66px; height: 66px; min-width: 66px; border-radius: 17px; }
+.navbar .brand-logo svg { width: 39px; height: 39px; }
+.navbar .brand-text { gap: 5px; }
+.navbar .brand-text strong {
+  font-size: clamp(27px, 2.15vw, 33px);
+  line-height: 1;
+  letter-spacing: 2.2px;
+  font-weight: 950;
+  text-shadow: 0 1px 0 rgba(255,255,255,.08);
+}
+.navbar .brand-text span {
+  font-size: 14px;
+  line-height: 1.1;
+  letter-spacing: 4.2px;
+  font-weight: 900;
+}
+.highlights-grid { gap: 20px; }
+.highlight-item {
+  position: relative;
+  overflow: hidden;
+  min-height: 220px;
+  padding: 27px 23px;
+  border: 1px solid #e5dcc8;
+  border-radius: 19px;
+  background: linear-gradient(145deg,#fff 0%,#fbf8f0 100%);
+  box-shadow: 0 10px 28px rgba(16,43,78,.08);
+}
+.highlight-item::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg,#c9a45c,#f0d99e);
+}
+.highlight-icon {
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  background: #102b4e;
+  color: #f0d99e;
+  box-shadow: 0 8px 18px rgba(16,43,78,.18);
+}
+.highlight-icon svg { width: 27px; height: 27px; }
+.highlight-copy { display: flex; flex-direction: column; }
+.highlight-item .highlight-copy strong {
+  color: #102b4e;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.25;
+  margin: 1px 0 8px;
+}
+.highlight-item .highlight-copy .highlight-tagline {
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f5ecd8;
+  color: #8b682d;
+  font-size: 11px;
+  letter-spacing: 1.1px;
+}
+.highlight-item .highlight-copy p {
+  color: #52657c;
+  font-size: 14px;
+  line-height: 1.8;
+}
+@media (max-width: 700px) {
+  .navbar .brand { gap: 10px; }
+  .navbar .brand-logo { width: 51px; height: 51px; min-width: 51px; border-radius: 13px; }
+  .navbar .brand-logo svg { width: 29px; height: 29px; }
+  .navbar .brand-text strong { font-size: 22px; letter-spacing: 1.4px; }
+  .navbar .brand-text span { font-size: 10px; letter-spacing: 2.7px; }
+  .highlight-item { min-height: 0; padding: 22px 19px; }
+  .highlight-item .highlight-copy strong { font-size: 19px; }
+  .highlight-item .highlight-copy p { font-size: 13px; }
+}
+@media (max-width: 380px) {
+  .navbar .brand-logo { width: 45px; height: 45px; min-width: 45px; }
+  .navbar .brand-text strong { font-size: 19px; }
+  .navbar .brand-text span { font-size: 9px; letter-spacing: 2px; }
+}
