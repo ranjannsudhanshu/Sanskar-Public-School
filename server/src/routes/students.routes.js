@@ -115,6 +115,30 @@ router.get("/me/records", requireRole("student"), requirePasswordChanged, async 
   } catch(error){next(error);}
 });
 
+// STUDENT: VIEW ONLY THEIR OWN ATTENDANCE HISTORY
+router.get("/me/attendance", requireRole("student"), requirePasswordChanged, async (req,res,next)=>{
+  try {
+    const own = await pool.query("SELECT id FROM students WHERE user_id=$1 LIMIT 1",[req.user.id]);
+    if (!own.rows.length) return res.status(404).json({success:false,message:"Student profile not found"});
+    const studentId = own.rows[0].id;
+    const [summary, records] = await Promise.all([
+      pool.query(`SELECT
+        COUNT(*)::int AS total_days,
+        COUNT(*) FILTER (WHERE status='present')::int AS present_days,
+        COUNT(*) FILTER (WHERE status='absent')::int AS absent_days,
+        COUNT(*) FILTER (WHERE status='late')::int AS late_days,
+        COUNT(*) FILTER (WHERE status='leave')::int AS leave_days,
+        COALESCE(ROUND(100.0 * COUNT(*) FILTER (WHERE status IN ('present','late')) / NULLIF(COUNT(*),0),1),0) AS attendance_percentage
+        FROM attendance WHERE student_id=$1`,[studentId]),
+      pool.query(`SELECT attendance_date,status,remarks
+        FROM attendance WHERE student_id=$1
+        ORDER BY attendance_date DESC LIMIT 120`,[studentId])
+    ]);
+    res.set("Cache-Control","no-store");
+    res.json({success:true,attendance:{summary:summary.rows[0],records:records.rows}});
+  } catch(error) { next(error); }
+});
+
 // ADMIN / SUPER ADMIN: VIEW STUDENTS
 router.get(
   "/",
