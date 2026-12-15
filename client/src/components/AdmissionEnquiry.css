@@ -1,4 +1,5 @@
 .admission-enquiry {
+  scroll-margin-top: 112px;
   margin-top: 48px;
   padding: clamp(24px, 4vw, 42px);
   border: 1px solid #e8e2d7;
