@@ -2635,3 +2635,13 @@ body {
 .topbar-location a{color:inherit;text-decoration:none;opacity:.92}
 .topbar-location a:hover{text-decoration:underline}
 @media(max-width:700px){.academic-programme-photo{height:170px}.topbar-location{gap:5px}.topbar-location strong{width:100%}}
+
+
+/* Keep the remaining top utility details aligned to the right after removing the school/address strip. */
+.topbar-inner {
+  justify-content: flex-end !important;
+}
+.topbar-right {
+  margin-left: auto;
+  justify-content: flex-end;
+}
