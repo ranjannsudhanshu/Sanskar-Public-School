@@ -23,6 +23,7 @@ import "./Dashboard.css";
 import Admissions from "./Admissions";
 import Messages from "./Messages";
 import WebsitePhotos from "./WebsitePhotos";
+import StaffManagement from "./StaffManagement";
 
 function Dashboard({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("overview");
@@ -98,7 +99,8 @@ function Dashboard({ user, onLogout }) {
       { id: "students", label: "Students", icon: GraduationCap },
       { id: "admissions", label: "Admissions", icon: ClipboardList },
       { id: "messages", label: "Messages", icon: Mail },
-      { id: "website-photos", label: "Website Photos", icon: Images }
+      { id: "website-photos", label: "Website Photos", icon: Images },
+      { id: "staff-management", label: "Staff Management", icon: Users }
     );
   }
 
@@ -465,6 +467,7 @@ function Dashboard({ user, onLogout }) {
               {activeTab === "admissions" && (isAdmin || isSuperAdmin) && <Admissions />}
               {activeTab === "messages" && (isAdmin || isSuperAdmin) && <Messages />}
               {activeTab === "website-photos" && (isAdmin || isSuperAdmin) && <WebsitePhotos />}
+              {activeTab === "staff-management" && (isAdmin || isSuperAdmin) && <StaffManagement />}
               {activeTab === "admins" && isSuperAdmin && renderAdmins()}
               {activeTab === "profile" && isStudent && renderProfile()}
             </>
