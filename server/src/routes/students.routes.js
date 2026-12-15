@@ -59,6 +59,8 @@ router.get(
             s.gender,
             s.address,
             s.admission_date,
+            s.class_id,
+            s.section_id,
             s.guardian_name,
             s.guardian_phone,
             s.status AS student_status,
