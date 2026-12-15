@@ -52,7 +52,7 @@ router.get("/attendance", requireAnyPermission("attendance.view","attendance.man
   try {
     const attendanceDate=typeof req.query.attendance_date==="string"?req.query.attendance_date:new Date().toISOString().slice(0,10);
     const classId=typeof req.query.class_id==="string"&&req.query.class_id?req.query.class_id:null;
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(attendanceDate))return res.status(400).json({success:false,message:"Select a valid attendance date"});
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(attendanceDate))return res.status(400).json({success:false,message:"Select a valid attendance date"});
     if(classId&&!/^[0-9a-f-]{36}$/i.test(classId))return res.status(400).json({success:false,message:"Select a valid class"});
     const [classes,students]=await Promise.all([
       pool.query("SELECT id,name FROM classes ORDER BY display_order,name"),
@@ -72,7 +72,7 @@ router.get("/attendance", requireAnyPermission("attendance.view","attendance.man
 
 router.post("/attendance/bulk", requirePermission("attendance.manage"), async(req,res,next)=>{
   const schema=z.object({
-    attendance_date:z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
+    attendance_date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     records:z.array(z.object({
       student_id:z.string().uuid(),
       status:z.enum(["present","absent","late","leave"]),
@@ -106,8 +106,8 @@ const timetableSchema = z.object({
   day_of_week: z.enum(["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]),
   period_number: z.coerce.number().int().min(1).max(12),
   subject: z.string().trim().min(2).max(100),
-  start_time: z.string().regex(/^([01]\\d|2[0-3]):[0-5]\\d$/),
-  end_time: z.string().regex(/^([01]\\d|2[0-3]):[0-5]\\d$/),
+  start_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  end_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   teacher_name: z.string().trim().max(150).optional().nullable(),
   room: z.string().trim().max(80).optional().nullable()
 }).refine(d => d.start_time < d.end_time, { message: "End time must be later than start time" });
