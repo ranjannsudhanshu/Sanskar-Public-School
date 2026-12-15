@@ -154,6 +154,7 @@ function Dashboard({ user, onLogout }) {
       { id: "messages", label: "Messages", icon: Mail },
       { id: "website-photos", label: "Website Photos", icon: Images },
       { id: "fees", label: "Fee Management", icon: Wallet },
+      { id: "results", label: "Exam Results", icon: ClipboardCheck },
       { id: "notices", label: "Notices", icon: Bell },
       { id: "school-timing", label: "School Timing", icon: Clock3 }
     );
