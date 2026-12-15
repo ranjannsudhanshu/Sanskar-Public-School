@@ -47,6 +47,8 @@ function Dashboard({ user, onLogout }) {
   const [admins, setAdmins] = useState([]);
   const [studentProfile, setStudentProfile] = useState(null);
   const [studentRecords, setStudentRecords] = useState({ fees: { summary: {}, invoices: [], payments: [] }, results: [] });
+  const [studentAttendance, setStudentAttendance] = useState({ summary: {}, records: [] });
+  const [studentNotices, setStudentNotices] = useState([]);
   const [schoolLogo, setSchoolLogo] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -88,6 +90,9 @@ function Dashboard({ user, onLogout }) {
         const data = profileResponse.data;
         setStudentProfile(data.student || data.profile || data.data || data);
         setStudentRecords(recordsResponse.data.records || { fees: { summary: {}, invoices: [], payments: [] }, results: [] });
+        const extras = await Promise.allSettled([api.get("/students/me/attendance"), api.get("/school-management/public/notices")]);
+        setStudentAttendance(extras[0].status === "fulfilled" ? extras[0].value.data.attendance || { summary: {}, records: [] } : { summary: {}, records: [] });
+        setStudentNotices(extras[1].status === "fulfilled" ? extras[1].value.data.notices || [] : []);
       }
 
       if (isAdmin || isSuperAdmin) {
@@ -170,8 +175,10 @@ function Dashboard({ user, onLogout }) {
   if (isStudent) {
     navigation.push(
       { id: "profile", label: "My Profile", icon: UserCircle },
+      { id: "attendance", label: "My Attendance", icon: CalendarDays },
       { id: "fees", label: "My Fees", icon: Wallet },
-      { id: "results", label: "My Results", icon: ClipboardCheck }
+      { id: "results", label: "My Results", icon: ClipboardCheck },
+      { id: "notices", label: "School Notices", icon: Bell }
     );
   }
 
@@ -535,8 +542,10 @@ function Dashboard({ user, onLogout }) {
               {activeTab === "admins" && isSuperAdmin && <AdminManagement />}
               {activeTab === "fees" && (isAdmin || isSuperAdmin) && <SchoolOperations section="fees" />}
               {activeTab === "fees" && isStudent && <StudentRecords section="fees" records={studentRecords} />}
+              {activeTab === "attendance" && isStudent && <StudentRecords section="attendance" attendance={studentAttendance} />}
               {activeTab === "results" && (isAdmin || isSuperAdmin) && <ExamResultsManagement />}
               {activeTab === "results" && isStudent && <StudentRecords section="results" records={studentRecords} />}
+              {activeTab === "notices" && isStudent && <StudentRecords section="notices" notices={studentNotices} />}
               {activeTab === "notices" && (isAdmin || isSuperAdmin) && <SchoolOperations section="notices" />}
               {activeTab === "school-timing" && (isAdmin || isSuperAdmin) && <SchoolOperations section="timing" />}
               {activeTab === "profile" && isStudent && renderProfile()}
