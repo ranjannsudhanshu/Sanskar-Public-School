@@ -13,7 +13,7 @@ const groups = [
 
 export default function StaffDirectory() {
   const [staff,setStaff]=useState([]);
-  const [selected,setSelected]=useState("leadership");
+  const [selected,setSelected]=useState(null);
   const [profile,setProfile]=useState(null);
   useEffect(()=>{ api.get("/staff/public").then(r=>setStaff(r.data.staff||[])).catch(e=>console.error("Staff directory unavailable",e)); },[]);
   const grouped=useMemo(()=>Object.fromEntries(groups.map(g=>[g.key,staff.filter(s=>s.category===g.key)])),[staff]);
@@ -31,19 +31,31 @@ export default function StaffDirectory() {
         ))}
       </div>
       <section className="staff-detail-area" id="staff-detail-content" role="tabpanel">
-        <div className="staff-group-heading"><div><span className="section-eyebrow">MEET OUR TEAM</span><h3>{activeGroup?.title}</h3><p>{activeGroup?.description}</p></div><span>{grouped[selected].length} profiles</span></div>
-        {grouped[selected].length ? (
-          <div className="staff-profile-grid">
-            {grouped[selected].map(person=>(
-              <button className="staff-profile-card" key={person.id} onClick={()=>setProfile(person)}>
-                {person.photo_url ? <img src={person.photo_url} alt={person.full_name}/> : <span className="staff-avatar-fallback"><Users size={32}/></span>}
-                <strong>{person.full_name}</strong><small>{person.designation}</small>
-                {person.subject && <em>{person.subject}</em>}
-                <span className="staff-view-profile">View Profile →</span>
-              </button>
-            ))}
+        {selected === null ? (
+          <div className="staff-welcome-state">
+            <div className="staff-welcome-icon"><Users size={34}/></div>
+            <span className="section-eyebrow">THE PEOPLE BEHIND OUR SUCCESS</span>
+            <h3>Meet the People Who Make a Difference.</h3>
+            <p>Our school is strengthened by committed leaders, caring teachers and a dedicated support team. Together, they guide, encourage and inspire every child to learn with confidence and grow with strong values.</p>
+            <div className="staff-welcome-hint"><ChevronRight size={16}/> Select a team from the list to meet our staff</div>
           </div>
-        ) : <div className="staff-empty-state">Staff profiles for this category are being updated. Please check back soon.</div>}
+        ) : (
+          <>
+            <div className="staff-group-heading"><div><span className="section-eyebrow">MEET OUR TEAM</span><h3>{activeGroup?.title}</h3><p>{activeGroup?.description}</p></div><span>{grouped[selected].length} profiles</span></div>
+            {grouped[selected].length ? (
+              <div className="staff-profile-grid">
+                {grouped[selected].map(person=>(
+                  <button className="staff-profile-card" key={person.id} onClick={()=>setProfile(person)}>
+                    {person.photo_url ? <img src={person.photo_url} alt={person.full_name}/> : <span className="staff-avatar-fallback"><Users size={32}/></span>}
+                    <strong>{person.full_name}</strong><small>{person.designation}</small>
+                    {person.subject && <em>{person.subject}</em>}
+                    <span className="staff-view-profile">View Profile →</span>
+                  </button>
+                ))}
+              </div>
+            ) : <div className="staff-empty-state">Staff profiles for this category are being updated. Please check back soon.</div>}
+          </>
+        )}
       </section>
       {profile && <div className="staff-profile-overlay" role="presentation" onClick={()=>setProfile(null)}>
         <article className="staff-profile-modal" role="dialog" aria-modal="true" aria-label={profile.full_name} onClick={e=>e.stopPropagation()}>
