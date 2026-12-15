@@ -16,7 +16,11 @@ import {
   ClipboardList,
   CalendarDays,
   Mail,
-  Images
+  Images,
+  Phone,
+  MapPin,
+  CalendarCheck,
+  ShieldCheck
 } from "lucide-react";
 import api from "../lib/api";
 import "./Dashboard.css";
@@ -154,7 +158,7 @@ function Dashboard({ user, onLogout }) {
           <div className="dash-stats">
             <StatCard
               title="My Account"
-              value="Active"
+              value={studentProfile?.student_status || "Active"}
               icon={UserCircle}
               description="Your student account status"
             />
@@ -173,18 +177,46 @@ function Dashboard({ user, onLogout }) {
           </div>
 
           <div className="dash-panel">
-            <h3><ClipboardList size={20} /> Student Information</h3>
+            <div className="dash-panel-heading">
+              <div>
+                <h3><ClipboardList size={20} /> Student Information</h3>
+                <p>Your admission and academic identity details.</p>
+              </div>
+              <button className="dash-refresh" onClick={() => setActiveTab("profile")}>
+                <UserCircle size={16} /> View Full Profile
+              </button>
+            </div>
             {studentProfile ? (
               <div className="dash-profile-grid">
                 <ProfileField label="Student Name" value={studentProfile.full_name || studentProfile.name} />
                 <ProfileField label="Admission Number" value={studentProfile.admission_number} />
                 <ProfileField label="Roll Number" value={studentProfile.roll_number} />
                 <ProfileField label="Class" value={studentProfile.class_name} />
+                <ProfileField label="Section" value={studentProfile.section_name} />
+                <ProfileField label="Admission Date" value={studentProfile.admission_date} />
               </div>
             ) : (
               <p className="dash-muted">Your student profile is not available yet.</p>
             )}
           </div>
+
+          {studentProfile && (
+            <div className="dash-panel">
+              <h3><UserCircle size={20} /> Contact & Guardian Details</h3>
+              <div className="dash-profile-grid">
+                <ProfileField label="Student Email" value={studentProfile.email} />
+                <ProfileField label="Student Phone" value={studentProfile.phone} />
+                <ProfileField label="Parent / Guardian" value={studentProfile.guardian_name} />
+                <ProfileField label="Guardian Phone" value={studentProfile.guardian_phone} />
+                <ProfileField label="Date of Birth" value={studentProfile.date_of_birth} />
+                <ProfileField label="Gender" value={studentProfile.gender} />
+              </div>
+              <div className="dash-profile-address">
+                <MapPin size={18} />
+                <div><span>Home Address</span><strong>{studentProfile.address || "Not provided"}</strong></div>
+              </div>
+            </div>
+          )}
         </>
       );
     }
@@ -366,9 +398,14 @@ function Dashboard({ user, onLogout }) {
           <ProfileField label="Roll Number" value={studentProfile.roll_number} />
           <ProfileField label="Class" value={studentProfile.class_name} />
           <ProfileField label="Section" value={studentProfile.section_name} />
+          <ProfileField label="Admission Date" value={studentProfile.admission_date} />
           <ProfileField label="Date of Birth" value={studentProfile.date_of_birth} />
+          <ProfileField label="Gender" value={studentProfile.gender} />
+          <ProfileField label="Student Email" value={studentProfile.email} />
+          <ProfileField label="Student Phone" value={studentProfile.phone} />
           <ProfileField label="Guardian Name" value={studentProfile.guardian_name} />
           <ProfileField label="Guardian Phone" value={studentProfile.guardian_phone} />
+          <ProfileField label="Student Status" value={studentProfile.student_status} />
           <ProfileField label="Address" value={studentProfile.address} />
         </div>
       ) : (
