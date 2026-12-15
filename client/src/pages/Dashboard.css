@@ -852,3 +852,9 @@
     padding: 20px 15px 32px;
   }
 }
+
+.dash-brand-icon.has-school-logo{overflow:hidden;background:#fff;padding:3px;border:1px solid rgba(233,189,101,.7)}
+.dash-brand-icon.has-school-logo img{width:100%;height:100%;object-fit:contain;border-radius:9px}
+.dash-topbar-school{display:flex!important;align-items:center;gap:9px;color:#8390a5!important;font-size:11px!important}
+.dash-topbar-logo{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;overflow:hidden;border:1px solid #e7ebf2;border-radius:8px;background:#fff;color:#244a7d}
+.dash-topbar-logo img{width:100%;height:100%;object-fit:contain}
