@@ -114,6 +114,37 @@ router.get("/results",requirePermission("results.manage"),async(req,res,next)=>{
   res.json({success:true,results:marks.rows,students:students.rows});
  }catch(e){next(e);}
 });
+router.post("/results/bulk",requirePermission("results.manage"),async(req,res,next)=>{
+ const bodySchema=z.object({
+  student_id:z.string().uuid(),examination_name:z.string().trim().min(2).max(120),
+  academic_year:z.string().trim().min(4).max(20),exam_date:z.string().optional().nullable(),
+  subjects:z.array(z.object({
+   subject:z.string().trim().min(2).max(100),maximum_marks:z.coerce.number().positive().max(10000),
+   obtained_marks:z.coerce.number().min(0).max(10000),remarks:z.string().max(1000).optional().nullable()
+  }).refine(d=>d.obtained_marks<=d.maximum_marks,{message:"Obtained marks cannot exceed maximum marks"})).min(1).max(30)
+ });
+ const parsed=bodySchema.safeParse(req.body);
+ if(!parsed.success)return res.status(400).json({success:false,message:parsed.error.issues[0]?.message||"Enter valid marks for every subject"});
+ const d=parsed.data;
+ const seen=new Set();
+ for(const item of d.subjects){const key=item.subject.toLowerCase();if(seen.has(key))return res.status(400).json({success:false,message:"A subject is entered more than once."});seen.add(key);}
+ const client=await pool.connect();
+ try{
+  await client.query("BEGIN");
+  const st=await client.query("SELECT class_id FROM students WHERE id=$1",[d.student_id]);
+  if(!st.rows.length){await client.query("ROLLBACK");return res.status(404).json({success:false,message:"Student not found"});}
+  let ex=await client.query("SELECT id FROM examinations WHERE name=$1 AND academic_year=$2 AND class_id IS NOT DISTINCT FROM $3 ORDER BY created_at DESC LIMIT 1",[d.examination_name,d.academic_year,st.rows[0].class_id]);
+  if(!ex.rows.length)ex=await client.query("INSERT INTO examinations(name,class_id,academic_year,exam_date) VALUES($1,$2,$3,$4) RETURNING id",[d.examination_name,st.rows[0].class_id,d.academic_year,d.exam_date||null]);
+  else if(d.exam_date)await client.query("UPDATE examinations SET exam_date=$1 WHERE id=$2",[d.exam_date,ex.rows[0].id]);
+  const saved=[];
+  for(const item of d.subjects){
+   const result=await client.query("INSERT INTO results(examination_id,student_id,subject,maximum_marks,obtained_marks,remarks) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(examination_id,student_id,subject) DO UPDATE SET maximum_marks=EXCLUDED.maximum_marks,obtained_marks=EXCLUDED.obtained_marks,remarks=EXCLUDED.remarks RETURNING *",[ex.rows[0].id,d.student_id,item.subject,item.maximum_marks,item.obtained_marks,item.remarks||null]);
+   saved.push(result.rows[0]);
+  }
+  await client.query("COMMIT");res.status(201).json({success:true,count:saved.length,results:saved,message:"All subject results saved."});
+ }catch(e){await client.query("ROLLBACK").catch(()=>{});next(e);}finally{client.release();}
+});
+
 router.post("/results",requirePermission("results.manage"),async(req,res,next)=>{
  const p=resultSchema.safeParse(req.body);
  if(!p.success)return res.status(400).json({success:false,message:p.error.issues[0]?.message||"Enter valid result details"});
