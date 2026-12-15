@@ -48,6 +48,13 @@ function Dashboard({ user, onLogout }) {
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // Every dashboard tab starts at its own top, never at the previous tab's scroll position.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    const content = document.querySelector(".dash-content");
+    if (content) content.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [activeTab]);
+
   const role = user?.role || "student";
   const isSuperAdmin = role === "super_admin";
   const isAdmin = role === "admin";
