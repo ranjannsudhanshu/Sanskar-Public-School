@@ -509,7 +509,7 @@ return (
               <div className="contact-icon"><MapPin /></div>
               <h3>Visit Our School</h3>
               <p>Sanskar Public School, Jigna Dubey, Bhore, Gopalganj, Bihar 841426</p>
-              <a className="contact-detail-link" href="https://www.google.com/maps/search/?api=1&query=Sanskar%20Public%20School%2C%20Jigna%20Dubey%2C%20Bhore%2C%20Gopalganj%2C%20Bihar%20841426" target="_blank" rel="noopener noreferrer">Get Directions <ArrowRight size={14} /></a>
+              <a className="contact-detail-link" href="https://www.google.com/maps/place/Sanskar+public+school+jigna+Dube/@26.4809451,84.0798037,19.28z/data=!4m6!3m5!1s0x3993b117d2af69df:0x297e122538239bbe!8m2!3d26.4806187!4d84.0802289!16s%2Fg%2F11h5653pr7?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">Get Directions <ArrowRight size={14} /></a>
             </div>
             <div className="contact-card">
               <div className="contact-icon"><Phone /></div>
