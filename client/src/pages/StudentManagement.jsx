@@ -14,7 +14,7 @@ const emptyForm = {
 const date = value => value ? new Date(value).toLocaleDateString("en-IN") : "Not provided";
 const money = value => new Intl.NumberFormat("en-IN", { style:"currency", currency:"INR", maximumFractionDigits:0 }).format(Number(value || 0));
 
-export default function StudentManagement({ canCreate = false }) {
+export default function StudentManagement({ canCreate = false, canManage = canCreate }) {
   const [students,setStudents]=useState([]);
   const [classes,setClasses]=useState([]);
   const [form,setForm]=useState(emptyForm);
@@ -26,7 +26,7 @@ export default function StudentManagement({ canCreate = false }) {
   const [notice,setNotice]=useState("");
   const [search,setSearch]=useState("");
   const [selected,setSelected]=useState(null);
-  const [profileLoading,setProfileLoading]=useState(false);
+  const [profileLoading,setProfileLoading]=useState(false);\n  const [editingId,setEditingId]=useState(null);
 
   const load=async()=>{
     setLoading(true);setError("");
@@ -48,8 +48,8 @@ export default function StudentManagement({ canCreate = false }) {
   const create=async(e)=>{
     e.preventDefault();setSaving(true);setError("");setNotice("");setCredentials(null);
     try{
-      const r=await api.post("/students",{...form,class_id:form.class_id||null,section_id:form.section_id||null});
-      setCredentials(r.data.credentials);
+      const payload={...form,class_id:form.class_id||null,section_id:form.section_id||null};\n      const r=editingId?await api.put(`/students/${editingId}`,payload):await api.post("/students",payload);
+      setCredentials(r.data.credentials||null);
       setNotice("Student account created. Save the credentials securely; the temporary password is shown only once.");
       setForm(emptyForm);setOpen(false);await load();
     }catch(e){setError(e.response?.data?.message||"Could not create student account.");}
@@ -73,7 +73,7 @@ export default function StudentManagement({ canCreate = false }) {
         <h2><GraduationCap size={23}/> Student Management</h2>
         <p>Manage student admission details and view academic, attendance and fee records.</p>
       </div>
-      {canCreate&&<button className="account-primary" onClick={()=>{setOpen(v=>!v);setCredentials(null);}}>
+      {canManage&&<button className="account-primary" onClick={()=>{setOpen(v=>!v);setEditingId(null);setForm(emptyForm);setCredentials(null);}}>
         <UserPlus size={17}/>{open?"Close Form":"Add Student"}
       </button>}
     </div>
@@ -110,7 +110,7 @@ export default function StudentManagement({ canCreate = false }) {
         <label className="account-wide">Full Address<textarea rows="3" value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
       </div>
       <p className="account-help">Select the class and section during admission. Login ID and temporary password are generated automatically. Login ID and temporary password are generated automatically.</p>
-      <button className="account-primary" disabled={saving}>{saving?"Creating...":"Create Student & Generate Login"}</button>
+      <button className="account-primary" disabled={saving}>{saving?(editingId?"Updating...":"Creating..."):(editingId?"Save Student Changes":"Create Student & Generate Login")}</button>
     </form>}
 
     <div className="account-table-head">
@@ -126,7 +126,7 @@ export default function StudentManagement({ canCreate = false }) {
         <td>{[s.class_name,s.section_name].filter(Boolean).join(" / ")||"Not assigned"}</td>
         <td>{s.guardian_phone||"—"}</td><td>{date(s.admission_date)}</td>
         <td><span className={`account-status ${s.status}`}>{s.status}</span></td>
-        <td><button className="account-secondary student-view-button" onClick={()=>viewProfile(s)}><Eye size={15}/> View</button></td>
+        <td><div className="student-row-actions">{canManage&&<><button className="account-secondary student-view-button" onClick={()=>{setForm({full_name:s.full_name||"",email:s.email||"",phone:s.phone||"",admission_number:s.admission_number||"",roll_number:s.roll_number||"",date_of_birth:s.date_of_birth?.slice(0,10)||"",gender:s.gender||"",address:s.address||"",guardian_name:s.guardian_name||"",guardian_phone:s.guardian_phone||"",class_id:s.class_id||"",section_id:s.section_id||"",admission_date:s.admission_date?.slice(0,10)||""});setEditingId(s.id);setOpen(true);setCredentials(null);window.scrollTo({top:0,behavior:"smooth"});}}><UserRound size={15}/> Edit</button><button className="account-secondary student-view-button" onClick={async()=>{if(window.confirm("Deactivate this student account? The record and fee history will be retained.")){try{await api.patch(`/students/${s.id}/status`,{status:"inactive"});setNotice("Student account deactivated.");await load();}catch(e){setError(e.response?.data?.message||"Could not deactivate student.");}}}}><X size={15}/> Deactivate</button></>}<button className="account-secondary student-view-button" onClick={()=>viewProfile(s)}><Eye size={15}/> View</button></div></td>
       </tr>)}</tbody></table></div>
     }
 
