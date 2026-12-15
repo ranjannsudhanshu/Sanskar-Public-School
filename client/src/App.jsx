@@ -375,29 +375,50 @@ return (
             <p>Facilities and learning opportunities are meaningful when they help children learn, stay active and discover their interests. Explore the areas we focus on at Sanskar Public School.</p>
           </div>
 
-          <div className="facility-grid">
-            {facilities.map((item, index) => (
-              <article className={`facility-card ${activeFacility === index ? "is-selected" : ""}`} key={item.title}>
-                {websiteMedia[item.imageKey]?.image_url && <div className="facility-photo" style={{ backgroundImage: `url("${websiteMedia[item.imageKey].image_url}")` }} />}
-                <div className="facility-icon">{item.icon}</div>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-                <button type="button" className="facility-detail-button" aria-expanded={activeFacility === index} onClick={() => setActiveFacility(activeFacility === index ? null : index)}>
-                  {activeFacility === index ? "Close Details" : "Explore Details"} <ChevronRight size={18} />
+          <div className="facility-explorer">
+            <div className="facility-list" role="tablist" aria-label="School facilities">
+              {facilities.map((item, index) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeFacility === index}
+                  aria-controls="facility-detail-content"
+                  className={`facility-list-item ${activeFacility === index ? "is-active" : ""}`}
+                  key={item.title}
+                  onClick={() => setActiveFacility(index)}
+                >
+                  <span className="facility-list-icon">{item.icon}</span>
+                  <span className="facility-list-copy"><strong>{item.title}</strong><small>{item.text}</small></span>
+                  <ChevronRight className="facility-list-arrow" size={19} />
                 </button>
-              </article>
-            ))}
+              ))}
+            </div>
+            <div className="facility-detail-area" id="facility-detail-content" role="tabpanel">
+              {activeFacility === null ? (
+                <div className="facility-detail-placeholder">
+                  <div className="facility-placeholder-icon"><Building2 size={34}/></div>
+                  <span className="section-eyebrow">DISCOVER SANSKAR</span>
+                  <h3>Explore the ways we support every child's growth.</h3>
+                  <p>Select any facility from the list to view its complete description, learning focus and key benefits here.</p>
+                  <div className="facility-placeholder-hint"><ArrowRight size={16}/> Choose an item from the list</div>
+                </div>
+              ) : (() => {
+                const item = facilities[activeFacility];
+                const photo = websiteMedia[item.imageKey]?.image_url;
+                return <article className="facility-detail-content">
+                  {photo && <div className="facility-detail-photo" style={{ backgroundImage: `url("${photo}")` }} />}
+                  <div className="facility-detail-heading">
+                    <div className="facility-icon">{item.icon}</div>
+                    <div><span className="section-eyebrow">LEARNING & STUDENT DEVELOPMENT</span><h3>{item.title}</h3></div>
+                  </div>
+                  <p className="facility-detail-description">{item.detail}</p>
+                  <h4>What students can gain</h4>
+                  <div className="detail-topic-grid">{item.points.map(point => <span key={point}><CheckCircle2 size={16}/>{point}</span>)}</div>
+                  <p className="detail-note">Specific equipment, available resources and activity schedules may vary. Please contact the school office for the latest details.</p>
+                </article>;
+              })()}
+            </div>
           </div>
-          {activeFacility !== null && (() => {
-            const item = facilities[activeFacility];
-            return <article className="expanded-info-panel facility-detail-panel">
-              <div className="facility-detail-heading"><div className="facility-icon">{item.icon}</div><div><span className="section-eyebrow">LEARNING & STUDENT DEVELOPMENT</span><h3>{item.title}</h3></div></div>
-              <p>{item.detail}</p>
-              <div className="detail-topic-grid">{item.points.map(point => <span key={point}><CheckCircle2 size={16}/>{point}</span>)}</div>
-              <p className="detail-note">For the latest information about specific equipment, facilities and activity schedules, please contact the school office.</p>
-              <button type="button" className="detail-close" onClick={() => setActiveFacility(null)}>Close Details <X size={15}/></button>
-            </article>;
-          })()}
         </div>
       </section>
 
