@@ -1,10 +1,10 @@
-import { Wallet, Receipt, CreditCard, Award, BookOpen, CalendarCheck, Bell, Clock3 } from "lucide-react";
+import { Wallet, Receipt, CreditCard, Award, BookOpen, CalendarCheck, Bell, Clock3, CalendarDays } from "lucide-react";
 import "./StudentRecords.css";
 
 const money = (v) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(v || 0));
 const date = (v) => v ? new Date(v).toLocaleDateString("en-IN") : "—";
 
-export default function StudentRecords({ section = "fees", records = {}, attendance = {}, notices = [] }) {
+export default function StudentRecords({ section = "fees", records = {}, attendance = {}, notices = [], timetable = [] }) {
   const fees = records.fees || {};
   const summary = fees.summary || {};
   const invoices = fees.invoices || [];
@@ -32,6 +32,23 @@ export default function StudentRecords({ section = "fees", records = {}, attenda
           </tbody></table></div> : <p className="dash-muted">No attendance records have been entered for you yet.</p>}
           <p className="student-record-note">Attendance is updated by authorised school staff. Contact the school office if you notice an incorrect entry.</p>
         </div>
+      </section>
+    );
+  }
+
+  if (section === "timetable") {
+    const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+    return (
+      <section className="student-records">
+        <header className="student-records-heading"><div><span className="dash-eyebrow">YOUR CLASS SCHEDULE</span><h2><CalendarDays size={23} /> My Timetable</h2><p>Your class and section-wise weekly timetable.</p></div></header>
+        {timetable.length ? <div className="student-timetable-days">{days.filter(day => timetable.some(item => item.day_of_week === day)).map(day => (
+          <article className="student-timetable-day" key={day}>
+            <h3>{day}</h3>
+            <div className="dash-table-wrap"><table className="dash-table"><thead><tr><th>Period</th><th>Time</th><th>Subject</th><th>Teacher</th><th>Room</th></tr></thead><tbody>
+              {timetable.filter(item => item.day_of_week === day).map(item => <tr key={item.id}><td>{item.period_number}</td><td>{String(item.start_time).slice(0,5)}–{String(item.end_time).slice(0,5)}</td><td>{item.subject}</td><td>{item.teacher_name || "—"}</td><td>{item.room || "—"}</td></tr>)}
+            </tbody></table></div>
+          </article>
+        ))}</div> : <div className="dash-panel student-record-panel"><p className="dash-muted">Your class timetable has not been published yet. Please contact the school office.</p></div>}
       </section>
     );
   }
