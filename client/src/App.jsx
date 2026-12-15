@@ -273,7 +273,7 @@ return (
             <div className="highlight-copy">
               <strong>Holistic Education</strong>
               <span className="highlight-tagline">Learning Beyond Textbooks</span>
-              <p>We nurture creativity, communication, confidence and life skills alongside academics, helping every child grow into a thoughtful and well-rounded individual.</p>
+              <p>At Sanskar Public School, learning goes beyond lessons and textbooks. We encourage creativity, communication, curiosity, teamwork and practical life skills so every child can grow with confidence, kindness and a well-rounded outlook.</p>
             </div>
           </div>
           <div className="highlight-item">
@@ -281,7 +281,7 @@ return (
             <div className="highlight-copy">
               <strong>Individual Attention</strong>
               <span className="highlight-tagline">Every Child Matters</span>
-              <p>Every learner is unique. Personal guidance, caring teachers and encouragement help each student learn at their own pace and reach their potential.</p>
+              <p>Every child has their own strengths, interests and pace of learning. With patient guidance, caring teachers and regular encouragement, we help each learner feel valued, ask questions freely and make steady progress.</p>
             </div>
           </div>
           <div className="highlight-item">
@@ -289,7 +289,7 @@ return (
             <div className="highlight-copy">
               <strong>Strong Foundation</strong>
               <span className="highlight-tagline">Knowledge for Life</span>
-              <p>We build clear concepts, language and number skills, good habits and independent thinking to prepare children for tomorrow's opportunities.</p>
+              <p>Strong basics in languages, mathematics and core subjects help children learn with confidence. We also nurture discipline, curiosity, problem-solving and independent thinking to prepare them for future classes and life's opportunities.</p>
             </div>
           </div>
         </div>
