@@ -2158,3 +2158,21 @@ body {
 .footer-credit a:hover {
   color: #fff;
 }
+
+
+.contact-message-card { max-width: 820px; margin: 38px auto 0; padding: 30px; border: 1px solid #e8e1d4; border-radius: 18px; background: #fff; box-shadow: 0 16px 45px rgba(20,43,69,.07); }
+.contact-message-heading { margin-bottom: 22px; }
+.contact-message-heading h3 { margin: 8px 0; color: var(--navy); font-family: 'Playfair Display', serif; font-size: 27px; }
+.contact-message-heading p { color: var(--text); font-size: 13px; line-height: 1.6; }
+.contact-message-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 17px; }
+.contact-message-form label { display: grid; gap: 8px; color: var(--navy); font-size: 12px; font-weight: 700; }
+.contact-message-form input, .contact-message-form textarea { width: 100%; padding: 13px 14px; border: 1px solid #dfe5ec; border-radius: 9px; outline: none; background: #fcfdff; color: #203b55; font: inherit; font-size: 13px; }
+.contact-message-form input:focus, .contact-message-form textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(199,157,82,.12); }
+.contact-message-form textarea { resize: vertical; min-height: 125px; }
+.contact-message-full, .contact-message-feedback { grid-column: 1 / -1; }
+.contact-message-feedback { font-size: 12px; line-height: 1.5; }
+.contact-message-feedback.success { color: #237a4a; }
+.contact-message-feedback.error { color: #b33d3d; }
+.contact-message-submit { justify-self: start; border: 0; cursor: pointer; }
+.contact-message-submit:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 640px) { .contact-message-card { padding: 22px 17px; margin-top: 25px; } .contact-message-form { grid-template-columns: 1fr; } .contact-message-full, .contact-message-feedback { grid-column: auto; } }

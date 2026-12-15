@@ -14,11 +14,13 @@ import {
   AlertCircle,
   School,
   ClipboardList,
-  CalendarDays
+  CalendarDays,
+  Mail
 } from "lucide-react";
 import api from "../lib/api";
 import "./Dashboard.css";
 import Admissions from "./Admissions";
+import Messages from "./Messages";
 
 function Dashboard({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("overview");
@@ -92,7 +94,8 @@ function Dashboard({ user, onLogout }) {
     navigation.push(
       { id: "admins", label: "Admin Management", icon: ShieldCheck },
       { id: "students", label: "Students", icon: GraduationCap },
-      { id: "admissions", label: "Admissions", icon: ClipboardList }
+      { id: "admissions", label: "Admissions", icon: ClipboardList },
+      { id: "messages", label: "Messages", icon: Mail }
     );
   }
 
@@ -455,6 +458,7 @@ function Dashboard({ user, onLogout }) {
               {activeTab === "overview" && renderOverview()}
               {activeTab === "students" && (isAdmin || isSuperAdmin) && renderStudents()}
               {activeTab === "admissions" && (isAdmin || isSuperAdmin) && <Admissions />}
+              {activeTab === "messages" && (isAdmin || isSuperAdmin) && <Messages />}
               {activeTab === "admins" && isSuperAdmin && renderAdmins()}
               {activeTab === "profile" && isStudent && renderProfile()}
             </>

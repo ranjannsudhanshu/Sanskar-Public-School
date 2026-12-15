@@ -513,6 +513,7 @@ return (
             </div>
           </div>
           <AdmissionEnquiry />
+          <ContactMessageForm />
         </div>
       </section>
 
@@ -574,6 +575,62 @@ return (
         </div>
       </footer>
     </main>
+  );
+}
+
+
+function ContactMessageForm() {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
+  const [sending, setSending] = useState(false);
+  const [feedback, setFeedback] = useState({ type: "", text: "" });
+
+  const update = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setSending(true);
+    setFeedback({ type: "", text: "" });
+    try {
+      const response = await api.post("/contact-messages", form);
+      setFeedback({ type: "success", text: response.data.message || "Your message has been sent successfully." });
+      setForm({ name: "", email: "", phone: "", message: "" });
+    } catch (error) {
+      setFeedback({ type: "error", text: error.response?.data?.message || "Unable to send your message. Please try again." });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="contact-message-card">
+      <div className="contact-message-heading">
+        <span className="section-eyebrow">SEND AN ENQUIRY</span>
+        <h3>Send Us a Message</h3>
+        <p>Share your question with our school team. We will get back to you.</p>
+      </div>
+      <form className="contact-message-form" onSubmit={submit}>
+        <label>
+          Your Name
+          <input name="name" value={form.name} onChange={update} placeholder="Enter your full name" minLength={2} maxLength={150} required />
+        </label>
+        <label>
+          Email Address
+          <input type="email" name="email" value={form.email} onChange={update} placeholder="you@example.com" maxLength={255} required />
+        </label>
+        <label>
+          Phone Number
+          <input type="tel" name="phone" value={form.phone} onChange={update} placeholder="Enter your phone number" minLength={7} maxLength={20} required />
+        </label>
+        <label className="contact-message-full">
+          Brief Message
+          <textarea name="message" value={form.message} onChange={update} placeholder="How can we help you?" minLength={5} maxLength={2000} rows={5} required />
+        </label>
+        {feedback.text && <p className={`contact-message-feedback ${feedback.type}`} role="status">{feedback.text}</p>}
+        <button className="btn btn-gold contact-message-submit" type="submit" disabled={sending}>
+          {sending ? "Sending..." : "Send Message"} <ArrowRight size={17} />
+        </button>
+      </form>
+    </div>
   );
 }
 

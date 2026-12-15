@@ -9,6 +9,7 @@ import { testDatabaseConnection } from "./config/db.js";
 import authRoutes from "./routes/auth.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import admissionRoutes from "./routes/admissions.routes.js";
+import contactMessageRoutes from "./routes/contact-messages.routes.js";
 
 
 dotenv.config();
@@ -66,6 +67,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/admins", adminRoutes);
 app.use("/api/students", studentRoutes);
 app.use("/api/admissions", admissionRoutes);
+app.use("/api/contact-messages", contactMessageRoutes);
 
 // GLOBAL ERROR HANDLER
 app.use((err, req, res, next) => {
