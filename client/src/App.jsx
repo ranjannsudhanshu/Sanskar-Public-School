@@ -28,6 +28,7 @@ import {
   ChevronRight
 } from "lucide-react";
 import Login from "./pages/Login";
+import AdmissionEnquiry from "./components/AdmissionEnquiry";
 import "./App.css";
 
 const facilities = [
@@ -507,6 +508,7 @@ return (
               <p>Get in touch with our school office.</p>
             </div>
           </div>
+          <AdmissionEnquiry />
         </div>
       </section>
 

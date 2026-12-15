@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import api from "../lib/api";
 import "./Dashboard.css";
+import Admissions from "./Admissions";
 
 function Dashboard({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("overview");
@@ -90,13 +91,15 @@ function Dashboard({ user, onLogout }) {
   if (isSuperAdmin) {
     navigation.push(
       { id: "admins", label: "Admin Management", icon: ShieldCheck },
-      { id: "students", label: "Students", icon: GraduationCap }
+      { id: "students", label: "Students", icon: GraduationCap },
+      { id: "admissions", label: "Admissions", icon: ClipboardList }
     );
   }
 
   if (isAdmin) {
     navigation.push(
-      { id: "students", label: "Students", icon: GraduationCap }
+      { id: "students", label: "Students", icon: GraduationCap },
+      { id: "admissions", label: "Admissions", icon: ClipboardList }
     );
   }
 
@@ -451,6 +454,7 @@ function Dashboard({ user, onLogout }) {
 
               {activeTab === "overview" && renderOverview()}
               {activeTab === "students" && (isAdmin || isSuperAdmin) && renderStudents()}
+              {activeTab === "admissions" && (isAdmin || isSuperAdmin) && <Admissions />}
               {activeTab === "admins" && isSuperAdmin && renderAdmins()}
               {activeTab === "profile" && isStudent && renderProfile()}
             </>
