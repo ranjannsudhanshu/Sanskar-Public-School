@@ -9,7 +9,7 @@ const photoGroups = [
     { key: "home_hero", label: "Homepage Banner", hint: "Large background image at the top of the homepage." },
     { key: "about", label: "About School Photo", hint: "Main photo in the About section." }
   ]},
-  { title: "Gallery", items: [
+  { title: "Academic Programmes", items: [\n    { key: "academic_nursery", label: "Nursery", hint: "Photo displayed with the Nursery programme." },\n    { key: "academic_kindergarten", label: "LKG & UKG", hint: "Photo displayed with the Kindergarten programme." },\n    { key: "academic_primary", label: "Classes I – V", hint: "Photo displayed with the Primary School programme." },\n    { key: "academic_middle", label: "Classes VI – VIII", hint: "Photo displayed with the Middle School programme." }\n  ]},\n  { title: "Gallery", items: [
     { key: "gallery_1", label: "Gallery Photo 1", hint: "Learning Together" },
     { key: "gallery_2", label: "Gallery Photo 2", hint: "Creative Minds" },
     { key: "gallery_3", label: "Gallery Photo 3", hint: "Celebrating Talent" }
