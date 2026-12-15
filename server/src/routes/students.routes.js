@@ -379,6 +379,8 @@ router.put("/:id", requireRole("super_admin","admin"), requirePasswordChanged, r
   const d=validation.data, client=await pool.connect();
   try{
     await client.query("BEGIN");
+    if(d.class_id){const classCheck=await client.query("SELECT id FROM classes WHERE id=$1",[d.class_id]);if(!classCheck.rows.length){await client.query("ROLLBACK");return res.status(400).json({success:false,message:"Selected class does not exist."});}}
+    if(d.section_id){if(!d.class_id){await client.query("ROLLBACK");return res.status(400).json({success:false,message:"Select a class before assigning a section."});}const sectionCheck=await client.query("SELECT id FROM sections WHERE id=$1 AND class_id=$2",[d.section_id,d.class_id]);if(!sectionCheck.rows.length){await client.query("ROLLBACK");return res.status(400).json({success:false,message:"Selected section does not belong to this class."});}}
     const current=await client.query("SELECT user_id FROM students WHERE id=$1 FOR UPDATE",[req.params.id]);
     if(!current.rows.length){await client.query("ROLLBACK");return res.status(404).json({success:false,message:"Student not found"});}
     const userId=current.rows[0].user_id;
