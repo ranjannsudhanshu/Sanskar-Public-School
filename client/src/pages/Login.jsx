@@ -24,7 +24,16 @@ const roles = [
 ];
 
 function Login({ onBack, onLogin }) {
-  const [role, setRole] = useState("student");\n  const [schoolLogo, setSchoolLogo] = useState("");\n\n  useEffect(() => {\n    let active = true;\n    api.get("/website-media/public").then((response) => {\n      if (active) setSchoolLogo(response.data.media?.school_logo?.image_url || "");\n    }).catch(() => {});\n    return () => { active = false; };\n  }, []);
+  const [role, setRole] = useState("student");
+  const [schoolLogo, setSchoolLogo] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    api.get("/website-media/public").then((response) => {
+      if (active) setSchoolLogo(response.data.media?.school_logo?.image_url || "");
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   const [method, setMethod] = useState("password");
 
   const [userId, setUserId] = useState("");
