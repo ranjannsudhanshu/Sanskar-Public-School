@@ -48,10 +48,25 @@ function Dashboard({ user, onLogout }) {
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Keep the dashboard shell fixed and reset its single content scroller on every tab change.
+  // Reset every possible scroll container before and after changing dashboard sections.
+  const resetDashboardScroll = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    document.querySelectorAll(".dash-content, .dash-main, .school-dashboard").forEach((node) => {
+      node.scrollTop = 0;
+      node.scrollLeft = 0;
+    });
+  };
+
+  const navigateToTab = (tab) => {
+    resetDashboardScroll();
+    setActiveTab(tab);
+    requestAnimationFrame(resetDashboardScroll);
+  };
+
   useLayoutEffect(() => {
-    const content = document.querySelector(".dash-content");
-    if (content) content.scrollTop = 0;
+    resetDashboardScroll();
   }, [activeTab]);
 
   const role = user?.role || "student";
@@ -193,7 +208,7 @@ function Dashboard({ user, onLogout }) {
                 <h3><ClipboardList size={20} /> Student Information</h3>
                 <p>Your admission and academic identity details.</p>
               </div>
-              <button className="dash-refresh" onClick={() => setActiveTab("profile")}>
+              <button className="dash-refresh" onClick={() => navigateToTab("profile")}>
                 <UserCircle size={16} /> View Full Profile
               </button>
             </div>
@@ -254,22 +269,22 @@ function Dashboard({ user, onLogout }) {
           <StatCard title="Your Access" value={isSuperAdmin ? "Super Admin" : "Admin"} icon={UserCircle} description="Your account access level" />
         </div>
         <div className="dash-panel">
-          <div className="dash-panel-heading"><div><h3><Clock3 size={20}/> Recent Student Admissions</h3><p>Latest student records available in the school system.</p></div><button className="dash-refresh" onClick={() => setActiveTab("students")}><GraduationCap size={16}/> View All Students</button></div>
+          <div className="dash-panel-heading"><div><h3><Clock3 size={20}/> Recent Student Admissions</h3><p>Latest student records available in the school system.</p></div><button className="dash-refresh" onClick={() => navigateToTab("students")}><GraduationCap size={16}/> View All Students</button></div>
           {students.length ? <div className="dash-table-wrap"><table className="dash-table"><thead><tr><th>Student</th><th>Admission No.</th><th>Class / Section</th><th>Admission Date</th><th>Status</th></tr></thead><tbody>{[...students].sort((a,b)=>new Date(b.admission_date||0)-new Date(a.admission_date||0)).slice(0,6).map(st=><tr key={st.id}><td>{st.full_name||"—"}</td><td>{st.admission_number||"—"}</td><td>{[st.class_name,st.section_name].filter(Boolean).join(" / ")||"Not assigned"}</td><td>{st.admission_date?new Date(st.admission_date).toLocaleDateString("en-IN"):"—"}</td><td><span className={`dash-status ${st.status||"active"}`}>{st.status||"active"}</span></td></tr>)}</tbody></table></div> : <p className="dash-muted">No student records are available yet.</p>}
         </div>
 
         <div className="dash-panel">
           <h3><LayoutDashboard size={20} /> School Management Quick Access</h3>
           <div className="dash-quick-grid">
-            {isSuperAdmin && <button onClick={() => setActiveTab("admins")}><ShieldCheck/><span>Admin Accounts & Permissions</span></button>}
-            <button onClick={() => setActiveTab("students")}><GraduationCap/><span>Student Records & Profiles</span></button>
-            <button onClick={() => setActiveTab("admissions")}><ClipboardList/><span>Admission Enquiries</span></button>
-            <button onClick={() => setActiveTab("messages")}><Mail/><span>Parent & Public Messages</span></button>
-            <button onClick={() => setActiveTab("website-photos")}><Images/><span>Website Photos</span></button>
-            <button onClick={() => setActiveTab("fees")}><Wallet/><span>Fee Management</span></button>
-            <button onClick={() => setActiveTab("notices")}><Bell/><span>School Notices</span></button>
-            <button onClick={() => setActiveTab("school-timing")}><Clock3/><span>School Timing</span></button>
-            {isSuperAdmin && <button onClick={() => setActiveTab("staff-management")}><Users/><span>Staff Directory</span></button>}
+            {isSuperAdmin && <button onClick={() => navigateToTab("admins")}><ShieldCheck/><span>Admin Accounts & Permissions</span></button>}
+            <button onClick={() => navigateToTab("students")}><GraduationCap/><span>Student Records & Profiles</span></button>
+            <button onClick={() => navigateToTab("admissions")}><ClipboardList/><span>Admission Enquiries</span></button>
+            <button onClick={() => navigateToTab("messages")}><Mail/><span>Parent & Public Messages</span></button>
+            <button onClick={() => navigateToTab("website-photos")}><Images/><span>Website Photos</span></button>
+            <button onClick={() => navigateToTab("fees")}><Wallet/><span>Fee Management</span></button>
+            <button onClick={() => navigateToTab("notices")}><Bell/><span>School Notices</span></button>
+            <button onClick={() => navigateToTab("school-timing")}><Clock3/><span>School Timing</span></button>
+            {isSuperAdmin && <button onClick={() => navigateToTab("staff-management")}><Users/><span>Staff Directory</span></button>}
           </div>
         </div>
       </>
@@ -437,7 +452,7 @@ function Dashboard({ user, onLogout }) {
               key={id}
               className={activeTab === id ? "active" : ""}
               onClick={() => {
-                setActiveTab(id);
+                navigateToTab(id);
                 setMenuOpen(false);
               }}
             >
