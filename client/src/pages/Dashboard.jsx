@@ -24,6 +24,8 @@ import Admissions from "./Admissions";
 import Messages from "./Messages";
 import WebsitePhotos from "./WebsitePhotos";
 import StaffManagement from "./StaffManagement";
+import AdminManagement from "./AdminManagement";
+import StudentManagement from "./StudentManagement";
 
 function Dashboard({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("overview");
@@ -463,12 +465,12 @@ function Dashboard({ user, onLogout }) {
               )}
 
               {activeTab === "overview" && renderOverview()}
-              {activeTab === "students" && (isAdmin || isSuperAdmin) && renderStudents()}
+              {activeTab === "students" && (isAdmin || isSuperAdmin) && <StudentManagement canCreate={isSuperAdmin} />}
               {activeTab === "admissions" && (isAdmin || isSuperAdmin) && <Admissions />}
               {activeTab === "messages" && (isAdmin || isSuperAdmin) && <Messages />}
               {activeTab === "website-photos" && (isAdmin || isSuperAdmin) && <WebsitePhotos />}
               {activeTab === "staff-management" && (isAdmin || isSuperAdmin) && <StaffManagement />}
-              {activeTab === "admins" && isSuperAdmin && renderAdmins()}
+              {activeTab === "admins" && isSuperAdmin && <AdminManagement />}
               {activeTab === "profile" && isStudent && renderProfile()}
             </>
           )}
