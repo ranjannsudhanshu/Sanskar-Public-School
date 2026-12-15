@@ -47,6 +47,59 @@ router.put("/timing", requirePermission("timetable.manage"), async(req,res,next)
   try { await pool.query("INSERT INTO school_settings(setting_key,setting_value,updated_by) VALUES('school_timing',$1::jsonb,$2) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_by=EXCLUDED.updated_by,updated_at=NOW()",[JSON.stringify(p.data),req.user.id]); res.json({success:true,message:"School timings saved",timing:p.data}); } catch(e){next(e);}
 });
 
+// CLASS ATTENDANCE: ADMIN VIEW AND BULK MARKING
+router.get("/attendance", requireAnyPermission("attendance.view","attendance.manage"), async(req,res,next)=>{
+  try {
+    const attendanceDate=typeof req.query.attendance_date==="string"?req.query.attendance_date:new Date().toISOString().slice(0,10);
+    const classId=typeof req.query.class_id==="string"&&req.query.class_id?req.query.class_id:null;
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(attendanceDate))return res.status(400).json({success:false,message:"Select a valid attendance date"});
+    if(classId&&!/^[0-9a-f-]{36}$/i.test(classId))return res.status(400).json({success:false,message:"Select a valid class"});
+    const [classes,students]=await Promise.all([
+      pool.query("SELECT id,name FROM classes ORDER BY display_order,name"),
+      pool.query(`SELECT s.id,s.admission_number,s.roll_number,u.full_name,c.name AS class_name,sec.name AS section_name,
+        a.status AS attendance_status,a.remarks
+        FROM students s JOIN users u ON u.id=s.user_id
+        LEFT JOIN classes c ON c.id=s.class_id
+        LEFT JOIN sections sec ON sec.id=s.section_id
+        LEFT JOIN attendance a ON a.student_id=s.id AND a.attendance_date=$2::date
+        WHERE s.status='active' AND ($1::uuid IS NULL OR s.class_id=$1::uuid)
+        ORDER BY c.display_order,c.name,sec.name,u.full_name`,[classId,attendanceDate])
+    ]);
+    res.set("Cache-Control","no-store");
+    res.json({success:true,classes:classes.rows,students:students.rows,attendance_date:attendanceDate});
+  } catch(e){next(e);}
+});
+
+router.post("/attendance/bulk", requirePermission("attendance.manage"), async(req,res,next)=>{
+  const schema=z.object({
+    attendance_date:z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
+    records:z.array(z.object({
+      student_id:z.string().uuid(),
+      status:z.enum(["present","absent","late","leave"]),
+      remarks:z.string().trim().max(1000).optional().nullable()
+    })).min(1).max(500)
+  });
+  const parsed=schema.safeParse(req.body);
+  if(!parsed.success)return res.status(400).json({success:false,message:parsed.error.issues[0]?.message||"Enter valid attendance records"});
+  const seen=new Set();
+  for(const item of parsed.data.records){if(seen.has(item.student_id))return res.status(400).json({success:false,message:"A student appears more than once"});seen.add(item.student_id);}
+  const client=await pool.connect();
+  try{
+    await client.query("BEGIN");
+    for(const item of parsed.data.records){
+      const student=await client.query("SELECT class_id FROM students WHERE id=$1 AND status='active' FOR UPDATE",[item.student_id]);
+      if(!student.rows.length){await client.query("ROLLBACK");return res.status(404).json({success:false,message:"One or more selected students are no longer active"});}
+      await client.query(`INSERT INTO attendance(student_id,class_id,attendance_date,status,marked_by,remarks)
+        VALUES($1,$2,$3::date,$4,$5,$6)
+        ON CONFLICT(student_id,attendance_date) DO UPDATE
+        SET class_id=EXCLUDED.class_id,status=EXCLUDED.status,marked_by=EXCLUDED.marked_by,remarks=EXCLUDED.remarks`,
+        [item.student_id,student.rows[0].class_id,parsed.data.attendance_date,item.status,req.user.id,item.remarks||null]);
+    }
+    await client.query("COMMIT");
+    res.json({success:true,count:parsed.data.records.length,message:"Attendance saved successfully"});
+  }catch(e){await client.query("ROLLBACK").catch(()=>{});next(e);}finally{client.release();}
+});
+
 const timetableSchema = z.object({
   class_id: z.string().uuid(),
   section_id: z.string().uuid().optional().nullable(),
