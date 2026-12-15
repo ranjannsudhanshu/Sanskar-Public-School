@@ -27,8 +27,6 @@ import {
   LogOut,
   ChevronRight,
   Heart,
-  Facebook,
-  Instagram,
   MessageCircle
 } from "lucide-react";
 import Login from "./pages/Login";
@@ -488,10 +486,10 @@ return (
             </p>
             <div className="social-links" aria-label="Follow Sanskar Public School">
               <a href="https://www.facebook.com/share/1FuinbWy4h/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
-                <Facebook size={17} />
+                <Users size={17} />
               </a>
               <a href="https://www.instagram.com/sanskarpublicschool2017?hvrq=amw1MzBudXYyZmJr" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
-                <Instagram size={17} />
+                <Image size={17} />
               </a>
               <a href="https://whatsapp.com/channel/0029VbCD3Pr60eBZ1o4wq12c" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Channel" title="WhatsApp Channel">
                 <MessageCircle size={17} />
