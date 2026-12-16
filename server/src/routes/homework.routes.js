@@ -5,7 +5,7 @@ import pool from "../config/db.js";
 import { requireAuth, requireRole, requirePasswordChanged } from "../middleware/auth.middleware.js";
 import { putHomeworkFile, getHomeworkFile, deleteHomeworkFile, validateHomeworkFile, HOMEWORK_MAX_FILE_BYTES } from "../services/homework-file-storage.js";
 
-const router=Router();
+const router=express.Router();
 router.use(requireAuth,requirePasswordChanged);
 
 const FILE_TYPES=[
