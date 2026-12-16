@@ -22,7 +22,7 @@ function getClient() {
 }
 
 function getBucket() {
-  return process.env.HOMEWORK_FILES_BUCKET || "sanskar-homework-files";
+  return process.env.HOMEWORK_FILES_BUCKET || process.env.STUDENT_PHOTO_BUCKET || "sanskar-student-photos";
 }
 
 export function validateHomeworkFile(buffer, mime) {
@@ -33,8 +33,9 @@ export function validateHomeworkFile(buffer, mime) {
   if (mime === "image/png") return buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
   if (mime === "image/webp") return buffer.length > 12 && buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP";
   if (mime === "text/plain") return !buffer.includes(0);
-  // DOC/DOCX are accepted by MIME and size; filenames are never used as storage paths.
-  return true;
+  if (mime === "application/msword") return buffer.length > 8 && buffer.subarray(0, 8).equals(Buffer.from([0xd0,0xcf,0x11,0xe0,0xa1,0xb1,0x1a,0xe1]));
+  if (mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") return buffer.length > 4 && buffer.subarray(0, 4).equals(Buffer.from([0x50,0x4b,0x03,0x04]));
+  return false;
 }
 
 export async function putHomeworkFile(prefix, buffer, mime, originalName) {
