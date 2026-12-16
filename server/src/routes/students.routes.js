@@ -108,7 +108,7 @@ router.get("/me/records", requireRole("student"), requirePasswordChanged, async 
     const [summary,invoices,payments,results]=await Promise.all([
       pool.query("SELECT COALESCE(SUM(total_amount),0) AS total_fees,COALESCE(SUM(paid_amount),0) AS paid_fees,COALESCE(SUM(total_amount-paid_amount),0) AS pending_fees,COUNT(*) FILTER (WHERE status IN ('pending','partial'))::int AS pending_invoices FROM fee_invoices WHERE student_id=$1 AND status <> 'cancelled'",[studentId]),
       pool.query("SELECT id,invoice_number,total_amount,paid_amount,(total_amount-paid_amount) AS balance_amount,due_date,status,created_at FROM fee_invoices WHERE student_id=$1 AND status <> 'cancelled' ORDER BY created_at DESC",[studentId]),
-      pool.query("SELECT p.id,p.amount,p.payment_method,p.transaction_reference,p.receipt_number,p.payment_date,p.notes,i.invoice_number FROM fee_payments p JOIN fee_invoices i ON i.id=p.invoice_id WHERE p.student_id=$1 ORDER BY p.payment_date DESC LIMIT 100",[studentId]),
+      pool.query("SELECT p.id,p.amount,p.payment_method,p.transaction_reference,p.receipt_number,p.payment_date,p.notes,i.invoice_number FROM fee_payments p JOIN fee_invoices i ON i.id=p.invoice_id WHERE p.student_id=$1 ORDER BY p.payment_date DESC",[studentId]),
       pool.query("SELECT r.id,e.id AS examination_id,r.subject,r.maximum_marks,r.obtained_marks,r.remarks,e.name AS examination_name,e.academic_year,e.exam_date,ROUND(100.0*r.obtained_marks/NULLIF(r.maximum_marks,0),1) AS percentage FROM results r JOIN examinations e ON e.id=r.examination_id WHERE r.student_id=$1 ORDER BY e.exam_date DESC NULLS LAST,e.created_at DESC,r.subject",[studentId])
     ]);
     res.set("Cache-Control","no-store");
