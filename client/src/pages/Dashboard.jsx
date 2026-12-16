@@ -225,7 +225,7 @@ function Dashboard({ user, onLogout }) {
               <h2>Welcome, {displayName}!</h2>
               <p>Your personal school dashboard.</p>
             </div>
-            <div className="dash-welcome-icon"><GraduationCap size={42} /></div>
+            <PrivatePhoto endpoint="/profile-photos/me" name={displayName} className="dash-welcome-photo" />
           </div>
 
           <div className="dash-stats">
@@ -295,7 +295,7 @@ function Dashboard({ user, onLogout }) {
             <h2>Welcome, {displayName}!</h2>
             <p>Manage school information from your dashboard.</p>
           </div>
-          <div className="dash-welcome-icon"><School size={42} /></div>
+          <PrivatePhoto endpoint="/profile-photos/me" name={displayName} className="dash-welcome-photo" />
         </div>
 
         <div className="dash-stats">
