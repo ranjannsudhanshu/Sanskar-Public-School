@@ -34,6 +34,17 @@ async function teacherHasAssignment(teacherId, classId, sectionId, subject, db =
   return result.rows[0] || null;
 }
 
+// Admin: class and section options for teacher assignment controls.
+router.get("/classes",requireRole("admin","super_admin"),requirePermission("teachers.view"),async(req,res,next)=>{
+  try{
+    const [classes,sections]=await Promise.all([
+      pool.query("SELECT id,name FROM classes ORDER BY display_order,name"),
+      pool.query("SELECT id,class_id,name FROM sections ORDER BY name")
+    ]);
+    res.json({success:true,classes:classes.rows,sections:sections.rows});
+  }catch(e){next(e);}
+});
+
 // Admin: list teacher accounts and their class assignments.
 router.get("/", requireRole("admin","super_admin"), requirePermission("teachers.view"), async(req,res,next)=>{
   try {
