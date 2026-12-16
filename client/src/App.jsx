@@ -3,6 +3,7 @@ import api from "./lib/api";
 import { useEffect, useState } from "react";
 import {
   Menu,
+  Bus,
   X,
   ArrowRight,
   BookOpen,
@@ -14,6 +15,7 @@ import {
   ShieldCheck,
   Palette,
   Mail,
+  Bell,
   MapPin,
   Clock,
   Star,
@@ -25,30 +27,58 @@ import {
   PhoneCall,
   LogIn,
   LogOut,
-  ChevronRight
+  ChevronRight,
+  CheckCircle2,
+  Heart
 } from "lucide-react";
 import Login from "./pages/Login";
+import AdmissionEnquiry from "./components/AdmissionEnquiry";
+import StaffDirectory from "./components/StaffDirectory";
 import "./App.css";
 
 const facilities = [
-  { icon: <Monitor />, title: "Smart Classrooms", text: "Technology-enabled learning spaces that make education engaging." },
-  { icon: <Microscope />, title: "Science Learning", text: "Practical learning that encourages curiosity and discovery." },
-  { icon: <BookOpen />, title: "Library", text: "A welcoming space to read, explore and develop knowledge." },
-  { icon: <Palette />, title: "Creative Activities", text: "Art, culture and activities that nurture every child's talent." },
-  { icon: <Trophy />, title: "Sports & Games", text: "Building teamwork, confidence and a healthy lifestyle." },
-  { icon: <ShieldCheck />, title: "Safe Environment", text: "A caring atmosphere where students can learn with confidence." }
+  { icon: <Monitor />, imageKey: "facility_classrooms", title: "Classroom Learning", text: "A structured and supportive classroom environment for everyday learning.", detail: "Students build strong foundations through guided lessons, classroom interaction, practice and regular encouragement. The focus is on understanding concepts, asking questions and learning with confidence.", points: ["Teacher-guided lessons and explanations", "Clear understanding of basic concepts", "Reading, writing and communication practice", "Mathematical thinking and everyday problem-solving", "Classroom discussions and asking questions", "Regular revision and learning reinforcement", "Concentration, listening and participation", "Confidence, discipline and independent study habits"] },
+  { icon: <Monitor />, imageKey: "facility_computers", title: "Computer Education", text: "Age-appropriate computer awareness and digital learning.", detail: "Students can develop familiarity with computers and responsible use of technology through guided, age-appropriate learning. Practical access and activities depend on the school's available timetable and resources.", points: ["Familiarity with computer parts and their uses", "Basic keyboard and mouse skills", "Introduction to typing and text entry", "Understanding common computer applications", "Basic digital literacy and vocabulary", "Safe and responsible technology habits", "Following step-by-step instructions", "Confidence in using digital tools for learning"] },
+  { icon: <BookOpen />, imageKey: "facility_reading", title: "Reading & Language Development", text: "Encouraging children to read, communicate and express ideas.", detail: "Reading, vocabulary, listening and speaking activities help students become confident communicators. A reading habit also supports imagination, comprehension and learning across subjects.", points: ["Regular reading practice", "Vocabulary building and word recognition", "Clear speaking and listening skills", "Reading comprehension and understanding", "Sentence formation and written expression", "Storytelling and creative expression", "Pronunciation and communication confidence", "Developing curiosity and a reading habit"] },
+  { icon: <Microscope />, imageKey: "facility_activity", title: "Activity-Based Learning", text: "Learning through observation, questions and hands-on activities.", detail: "Age-appropriate activities connect classroom concepts with everyday life. Students are encouraged to observe, explore, discuss and explain what they learn.", points: ["Learning by doing and careful observation", "Asking questions and exploring ideas", "Simple classroom projects and activities", "Connecting lessons with everyday experiences", "Creative thinking and imagination", "Reasoning and age-appropriate problem-solving", "Sharing ideas and explaining observations", "Cooperation and learning with classmates"] },
+  { icon: <Trophy />, imageKey: "facility_sports", title: "Sports & Physical Development", text: "Promoting fitness, teamwork and a positive sporting spirit.", detail: "Games and physical activities can help children develop coordination, confidence, discipline and respect for others. Activities should be organised according to available space and school schedule.", points: ["Regular movement and physical activity", "Balance, coordination and motor-skill development", "Fitness awareness and healthy habits", "Teamwork and cooperation", "Respect for rules and fair play", "Discipline and positive sporting behaviour", "Confidence to participate and try new activities", "Learning to handle wins and losses positively"] },
+  { icon: <Palette />, imageKey: "facility_culture", title: "Art, Culture & Values", text: "Making space for creativity, respect and good character.", detail: "Creative expression and school activities help children discover interests, appreciate culture and practise values such as kindness, honesty, responsibility and respect.", points: ["Drawing, colouring and creative expression", "Craft and age-appropriate making activities", "Imagination and original thinking", "Appreciation of art and cultural traditions", "Participation in school celebrations and activities", "Respect for different ideas and backgrounds", "Kindness, honesty and helpful behaviour", "Responsibility, discipline and care for others"] },
+  { icon: <Bus />, imageKey: "facility_transport", title: "Bus & Transportation", text: "School transport support for students' daily commute.", detail: "The school transportation facility helps students travel between home and school. Parents can contact the school office for route, timing, pickup and drop-off information.", points: ["School commute support", "Route and stop information from the school office", "Pickup and drop-off coordination", "Travel routine and punctuality", "Safe and orderly boarding habits", "Following transport instructions", "Respectful behaviour during the journey", "Parent-school coordination for transport"] },
+  { icon: <ShieldCheck />, imageKey: "facility_cctv", title: "CCTV & Campus Security", text: "A focus on a secure and supervised school environment.", detail: "Campus security measures and CCTV support help the school monitor common areas and maintain an orderly environment. Parents may contact the school for specific safety procedures.", points: ["CCTV monitoring in designated areas", "Campus supervision and visitor awareness", "Following school safety instructions", "Responsible behaviour around campus", "Awareness of school entry and exit routines", "Promptly reporting concerns to staff", "Respect for school rules", "A safer, more reassuring school environment"] },
+  { icon: <Heart />, imageKey: "facility_firstaid", title: "First Aid & Health Support", text: "Basic first-aid support and attention to student wellbeing.", detail: "The school provides first-aid support for basic needs and coordinates with parents when a student needs further attention. For medical emergencies, parents should be contacted and appropriate medical assistance arranged.", points: ["Basic first-aid assistance", "Prompt attention to minor injuries", "Informing parents when support is needed", "Encouraging hygiene and cleanliness", "Health and personal-safety awareness", "Recognising when an adult's help is needed", "Careful handling of student concerns", "Coordination with parents when required"] },
+  { icon: <Building2 />, imageKey: "facility_hygiene", title: "Clean Drinking Water & Washrooms", text: "Essential hygiene facilities for students throughout the school day.", detail: "Access to drinking water and washroom facilities supports students' comfort, hygiene and daily wellbeing. Students are encouraged to use these facilities responsibly and keep them clean.", points: ["Access to drinking water", "Cleanliness and personal hygiene habits", "Responsible use of washroom facilities", "Handwashing and hygiene awareness", "Keeping shared spaces tidy", "Water conservation habits", "Respect for shared school facilities", "Comfort and wellbeing during the school day"] },
+  { icon: <Trophy />, imageKey: "facility_playground", title: "Playground & Outdoor Sports", text: "Space and opportunities for outdoor play and physical activity.", detail: "Outdoor play and sports encourage students to stay active, practise teamwork and develop coordination. Activities are organised according to age groups and the school timetable.", points: ["Outdoor play and physical activity", "Fitness and healthy habits", "Balance and coordination", "Teamwork and cooperation", "Following rules and fair play", "Confidence through participation", "Positive use of leisure time", "Respect for teammates and opponents"] },
+  { icon: <BookOpen />, imageKey: "facility_reading_corner", title: "Library & Reading Corner", text: "Reading resources that encourage curiosity and independent learning.", detail: "The school library and reading resources help students explore books, strengthen language skills and develop a regular reading habit.", points: ["Access to age-appropriate reading resources", "Reading fluency and comprehension", "Vocabulary development", "Curiosity and exploration of new topics", "Quiet reading and concentration", "Independent learning habits", "Careful handling of books", "Sharing and discussing what they read"] },
+  { icon: <Users />, imageKey: "facility_events", title: "Cultural Events & Activities", text: "School activities that build confidence, creativity and community.", detail: "Cultural programmes, celebrations and group activities give students opportunities to participate, express themselves and appreciate shared traditions.", points: ["Participation in school celebrations", "Stage confidence and self-expression", "Art, music and cultural appreciation", "Teamwork in group activities", "Respect for traditions and diversity", "Creativity and imagination", "Communication and presentation skills", "Positive memories of school life"] }
 ];
 
 const classes = [
-  { name: "Nursery", level: "Early Years", number: "01" },
-  { name: "LKG & UKG", level: "Kindergarten", number: "02" },
-  { name: "Classes I – V", level: "Primary School", number: "03" },
-  { name: "Classes VI – VIII", level: "Middle School", number: "04" }
+  { name: "Nursery", level: "Early Years", number: "01", imageKey: "academic_nursery", detail: "A warm first step into school life. Children become comfortable with school routines while developing language, early number awareness, social interaction and confidence through stories, rhymes, movement and guided play.", subjects: ["Listening and speaking skills", "Early vocabulary and picture reading", "Number recognition and counting readiness", "Colours, shapes and everyday awareness", "Rhymes, stories, music and creative expression", "Fine-motor skills, movement and coordination", "Sharing, taking turns and classroom routines"] },
+  { name: "LKG & UKG", level: "Kindergarten", number: "02", imageKey: "academic_kindergarten", detail: "The kindergarten stage builds readiness for primary school. Guided activities and regular practice help children strengthen early literacy and numeracy, communicate ideas, observe their surroundings and become more independent.", subjects: ["Letters, sounds and early reading", "Pre-writing and handwriting readiness", "Counting, number recognition and basic operations", "Shapes, patterns and comparison", "Environmental awareness and observation", "Stories, conversation and vocabulary building", "Art, music, movement and creative activities", "Good habits, cooperation and self-confidence"] },
+  { name: "Classes I – V", level: "Primary School", number: "03", imageKey: "academic_primary", detail: "The primary years focus on clear foundations in core learning areas. Students practise reading, writing, mathematical reasoning and understanding their environment while developing curiosity, communication and responsible learning habits.", subjects: ["English and language development", "Hindi and communication skills", "Mathematics and logical thinking", "Environmental studies and general awareness", "Reading comprehension and written expression", "Computer awareness and responsible technology use", "Art, creative expression and activity-based learning", "Teamwork, good habits and classroom participation"] },
+  { name: "Classes VI – VIII", level: "Middle School", number: "04", imageKey: "academic_middle", detail: "The middle-school years help students deepen subject understanding and prepare for more independent learning. Discussion, regular practice, projects and age-appropriate problem-solving support analytical thinking, communication and effective study habits.", subjects: ["Languages, grammar and communication", "Mathematics and applied problem-solving", "Science concepts and observation", "Social studies, history and geography", "Computer awareness and digital responsibility", "Reading, writing and presentation skills", "Projects, revision and independent study habits", "Critical thinking, teamwork and personal responsibility"] }
 ];
 
 function App() {
   const [loginOpen, setLoginOpen] = useState(false);
 const [currentUser, setCurrentUser] = useState(null);
+const [websiteMedia, setWebsiteMedia] = useState({});
+const [publicNotices, setPublicNotices] = useState([]);
+const [schoolTiming, setSchoolTiming] = useState(null);
+
+useEffect(() => {
+  let active = true;
+  api.get("/website-media/public")
+    .then((response) => { if (active) setWebsiteMedia(response.data.media || {}); })
+    .catch((error) => console.error("Website photos could not be loaded:", error));
+  api.get("/school-management/public/notices")
+    .then((response) => { if (active) setPublicNotices(response.data.notices || []); })
+    .catch((error) => console.error("School notices could not be loaded:", error));
+  api.get("/school-management/public/timing")
+    .then((response) => { if (active) setSchoolTiming(response.data.timing || null); })
+    .catch((error) => console.error("School timing could not be loaded:", error));
+  return () => { active = false; };
+}, []);
 
 useEffect(() => {
   const token = localStorage.getItem("sanskar_token");
@@ -87,6 +117,8 @@ const handleLogout = async () => {
   }
 };
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeAcademic, setActiveAcademic] = useState(null);
+  const [activeFacility, setActiveFacility] = useState(null);
 
   const navLinks = [
   { label: "Home", href: "#home", icon: Home },
@@ -95,6 +127,7 @@ const handleLogout = async () => {
   { label: "Facilities", href: "#facilities", icon: Building2 },
   { label: "Management", href: "#management", icon: Users },
   { label: "Gallery", href: "#gallery", icon: Image },
+  ...(publicNotices.length ? [{ label: "Notices", href: "#notices", icon: Bell }] : []),
   { label: "Contact", href: "#contact", icon: PhoneCall }
 ];
 
@@ -119,26 +152,22 @@ if (currentUser) {
 }
 
 return (
-
     <main>
       <div className="topbar">
         <div className="container topbar-inner">
-          <span><MapPin size={14} /> Sanskar Public School</span>
           <span className="topbar-right">
             <Clock size={14} /> Monday – Saturday
             <span className="topbar-divider">|</span>
-            <Mail size={14} /> Welcome to our school
+            <Mail size={14} /> <a href="mailto:sanskarpubschool2017@gmail.com">sanskarpubschool2017@gmail.com</a>
           </span>
         </div>
       </div>
 
-<header className="navbar">
-  <div className="container nav-inner">
-
-    <a href="#home" className="brand" onClick={closeMenu}>
+      <header className="navbar">
+        <div className="container nav-inner">
+          <a href="#home" className="brand" onClick={closeMenu}>
       <div className="brand-logo">
-        {/* Replace this icon with your school logo image later */}
-        <GraduationCap size={32} />
+        {websiteMedia.school_logo?.image_url ? <img src={websiteMedia.school_logo.image_url} alt="Sanskar Public School logo" /> : <GraduationCap size={32} />}
       </div>
 
       <div className="brand-text">
@@ -196,7 +225,7 @@ return (
       )}
 
       <a
-        href="#contact"
+        href="#admission-enquiry"
         className="nav-admission"
         onClick={closeMenu}
       >
@@ -209,27 +238,15 @@ return (
 </header>
 
 
-      <section className="hero-section" id="home">
+      <section className="hero-section" id="home" style={websiteMedia.home_hero?.image_url ? { backgroundImage: `url("${websiteMedia.home_hero.image_url}")` } : undefined}>
         <div className="hero-overlay"></div>
         <div className="container hero-content">
-          <div className="hero-label">
-            <Star size={15} fill="currentColor" />
-            LEARN · GROW · SUCCEED
-          </div>
-
-          <h1>
-            Building Bright<br />
-            <span>Futures Together.</span>
-          </h1>
-
           <p>
-            Welcome to Sanskar Public School, where every child is encouraged
-            to discover their potential, develop confidence and build a
-            brighter future.
+            Welcome to Sanskar Public School, Jigna Dubey, where learning is a journey of discovery. From Nursery to Class VIII, we focus on strong foundations, good values, curiosity and the confidence children need to take their next steps.
           </p>
 
           <div className="hero-buttons">
-            <a href="#contact" className="btn btn-gold">
+            <a href="#admission-enquiry" className="btn btn-gold">
               Admission Enquiry <ArrowRight size={18} />
             </a>
             <a href="#about" className="btn btn-outline">
@@ -250,23 +267,26 @@ return (
         <div className="container highlights-grid">
           <div className="highlight-item">
             <div className="highlight-icon"><GraduationCap /></div>
-            <div>
+            <div className="highlight-copy">
               <strong>Holistic Education</strong>
-              <span>Learning beyond textbooks</span>
+              <span className="highlight-tagline">Learning Beyond Textbooks</span>
+              <p>At Sanskar Public School, learning goes beyond lessons and textbooks. We encourage creativity, communication, curiosity, teamwork and practical life skills so every child can grow with confidence, kindness and a well-rounded outlook.</p>
             </div>
           </div>
           <div className="highlight-item">
             <div className="highlight-icon"><Users /></div>
-            <div>
+            <div className="highlight-copy">
               <strong>Individual Attention</strong>
-              <span>Every child matters</span>
+              <span className="highlight-tagline">Every Child Matters</span>
+              <p>Every child has their own strengths, interests and pace of learning. With patient guidance, caring teachers and regular encouragement, we help each learner feel valued, ask questions freely and make steady progress.</p>
             </div>
           </div>
           <div className="highlight-item">
             <div className="highlight-icon"><BookOpen /></div>
-            <div>
+            <div className="highlight-copy">
               <strong>Strong Foundation</strong>
-              <span>Knowledge for life</span>
+              <span className="highlight-tagline">Knowledge for Life</span>
+              <p>Strong basics in languages, mathematics and core subjects help children learn with confidence. We also nurture discipline, curiosity, problem-solving and independent thinking to prepare them for future classes and life's opportunities.</p>
             </div>
           </div>
         </div>
@@ -275,7 +295,7 @@ return (
       <section className="about-section section-padding" id="about">
         <div className="container about-grid">
           <div className="about-visual">
-            <div className="about-image"></div>
+            <div className="about-image" style={websiteMedia.about?.image_url ? { backgroundImage: `url("${websiteMedia.about.image_url}")` } : undefined}></div>
             <div className="experience-card">
               <strong>2017</strong>
               <span>Our journey<br />of education began</span>
@@ -287,20 +307,23 @@ return (
             <span className="section-eyebrow">WELCOME TO SANSKAR</span>
             <h2>Education That<br /><span>Inspires Excellence.</span></h2>
             <p>
-              At Sanskar Public School, we believe education is more than
-              academic achievement. It is about nurturing character,
-              creativity, discipline and confidence in every student.
+              At Sanskar Public School, education is about helping every child grow in knowledge, character and confidence. We want students to develop strong academic foundations while learning to communicate clearly, think independently, respect others and take responsibility for their actions.
             </p>
             <p>
-              Since 2017, our aim has been to provide a supportive learning
-              environment where children are encouraged to ask questions,
-              explore new ideas and grow into responsible individuals.
+              Established in 2017, Sanskar Public School serves learners from Nursery to Class VIII. Our approach brings together classroom learning, regular practice, creative expression, physical activity and values-based guidance. We believe that children learn best when they feel encouraged to participate, ask questions and keep improving. We work to build a positive partnership with parents so that each child's learning journey receives attention at school and support at home.
             </p>
 
             <div className="about-points">
               <div><ShieldCheck /> Caring learning environment</div>
               <div><Star /> Focus on values and discipline</div>
               <div><Trophy /> Encouragement for every talent</div>
+            </div>
+
+            <div className="school-identity-card" aria-label="Official school details">
+              <div><span>School Registration No.</span><strong>SSA/GPJ324</strong></div>
+              <div><span>UDISE Code</span><strong>10150300703</strong></div>
+              <div><span>Board</span><strong>CBSE</strong></div>
+              <div><span>Medium of Instruction</span><strong>English Medium</strong></div>
             </div>
 
             <a href="#academics" className="text-link">
@@ -310,26 +333,61 @@ return (
         </div>
       </section>
 
+      <section className="school-approach-section section-padding">
+        <div className="container">
+          <div className="section-heading">
+            <span className="section-eyebrow">THE SANSKAR APPROACH</span>
+            <h2>More Than Lessons. <span>A Foundation for Life.</span></h2>
+            <p>Education is strongest when academic learning is supported by confidence, curiosity, good habits and a caring partnership between school and family.</p>
+          </div>
+          <div className="approach-grid">
+            <article><div><BookOpen/></div><h3>Strong Learning Foundations</h3><p>We emphasise clear concepts, reading, communication, number skills and regular practice so children can progress with confidence.</p></article>
+            <article><div><Users/></div><h3>Confidence & Participation</h3><p>Students should feel encouraged to ask questions, share ideas, take part in classroom activities and learn from one another.</p></article>
+            <article><div><ShieldCheck/></div><h3>Values & Responsibility</h3><p>Respect, honesty, discipline, kindness and responsibility are important habits that help children grow into thoughtful individuals.</p></article>
+            <article><div><Heart/></div><h3>School–Family Partnership</h3><p>Parents and teachers share an important role in a child's progress. Open communication helps support learning, attendance and positive habits.</p></article>
+          </div>
+        </div>
+      </section>
+
       <section className="academics-section section-padding" id="academics">
         <div className="container">
           <div className="section-heading">
             <span className="section-eyebrow">LEARNING JOURNEY</span>
             <h2>Our Academic <span>Programmes</span></h2>
-            <p>A learning journey designed to support students at every stage of their development.</p>
+            <p>Our school welcomes children from Nursery to Class VIII. Each stage is planned around age-appropriate learning goals—from early language and number readiness to stronger subject knowledge, study habits and independent thinking. Select a programme to explore its learning focus.</p>
           </div>
 
-          <div className="class-grid">
-            {classes.map((item) => (
-              <div className="class-card" key={item.number}>
-                <span className="class-number">{item.number}</span>
-                <div className="class-icon"><BookOpen /></div>
-                <span className="class-level">{item.level}</span>
-                <h3>{item.name}</h3>
-                <a href="#contact">
-                  Learn More <ArrowRight size={16} />
-                </a>
-              </div>
-            ))}
+          <div className="academic-explorer">
+            <div className="academic-list" role="tablist" aria-label="Academic programmes">
+              {classes.map(item => (
+                <button type="button" role="tab" aria-selected={activeAcademic === item.number}
+                  aria-controls="academic-detail-content"
+                  className={`academic-list-item ${activeAcademic === item.number ? "is-active" : ""}`}
+                  key={item.number} onClick={() => setActiveAcademic(item.number)}>
+                  <span className="academic-list-number">{item.number}</span>
+                  <span className="academic-list-copy"><strong>{item.name}</strong><small>{item.level}</small></span>
+                  <ChevronRight size={19}/>
+                </button>
+              ))}
+            </div>
+            <div className="academic-detail-area" id="academic-detail-content" role="tabpanel">
+              {activeAcademic ? (() => {
+                const item = classes.find(programme => programme.number === activeAcademic);
+                return <article className="academic-detail-content">
+                  {websiteMedia[item.imageKey]?.image_url && <img className="academic-programme-photo" src={websiteMedia[item.imageKey].image_url} alt={`${item.name} academic programme`} />}
+                  <span className="section-eyebrow">{item.level} · LEARNING FOCUS</span>
+                  <h3>{item.name}</h3>
+                  <p>{item.detail}</p>
+                  <h4>Learning areas</h4>
+                  <div className="detail-topic-grid">{item.subjects.map(topic => <span key={topic}><CheckCircle2 size={16}/>{topic}</span>)}</div>
+                </article>;
+              })() : <div className="academic-detail-placeholder">
+                <div className="facility-placeholder-icon"><BookOpen size={32}/></div>
+                <span className="section-eyebrow">OUR LEARNING JOURNEY</span>
+                <h3>Choose a programme to explore.</h3>
+                <p>Select Nursery, Kindergarten, Primary or Middle School from the list to see its learning focus and subjects.</p>
+              </div>}
+            </div>
           </div>
         </div>
       </section>
@@ -339,23 +397,72 @@ return (
           <div className="section-heading">
             <span className="section-eyebrow">A PLACE TO THRIVE</span>
             <h2>Explore Our <span>Facilities</span></h2>
-            <p>Creating opportunities for learning, creativity and personal growth.</p>
+            <p>Facilities and learning opportunities are meaningful when they help children learn, stay active and discover their interests. Explore the areas we focus on at Sanskar Public School.</p>
           </div>
 
-          <div className="facility-grid">
-            {facilities.map((item) => (
-              <article className="facility-card" key={item.title}>
-                <div className="facility-icon">{item.icon}</div>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-                <a href="#contact" aria-label={`Enquire about ${item.title}`}>
-                  <ChevronRight size={20} />
-                </a>
-              </article>
-            ))}
+          <div className="facility-explorer">
+            <div className="facility-list" role="tablist" aria-label="School facilities">
+              {facilities.map((item, index) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeFacility === index}
+                  aria-controls="facility-detail-content"
+                  className={`facility-list-item ${activeFacility === index ? "is-active" : ""}`}
+                  key={item.title}
+                  onClick={() => setActiveFacility(index)}
+                >
+                  <span className="facility-list-icon">{item.icon}</span>
+                  <span className="facility-list-copy"><strong>{item.title}</strong><small>{item.text}</small></span>
+                  <ChevronRight className="facility-list-arrow" size={19} />
+                </button>
+              ))}
+            </div>
+            <div className="facility-detail-area" id="facility-detail-content" role="tabpanel">
+              {activeFacility === null ? (
+                <div className="facility-detail-placeholder">
+                  <div className="facility-placeholder-icon"><Building2 size={34}/></div>
+                  <span className="section-eyebrow">DISCOVER SANSKAR</span>
+                  <h3>Everything You Need for a Brighter Learning Journey.</h3>
+                  <p>From engaging classrooms and digital learning to sports, creativity and student wellbeing, discover how our school environment supports children at every step. Choose a facility from the list to explore its features and benefits.</p>
+                  <div className="facility-placeholder-hint"><ArrowRight size={16}/> Select a facility to discover more</div>
+                </div>
+              ) : (() => {
+                const item = facilities[activeFacility];
+                const photo = websiteMedia[item.imageKey]?.image_url;
+                return <article className="facility-detail-content">
+                  {photo && <div className="facility-detail-photo" style={{ backgroundImage: `url("${photo}")` }} />}
+                  <div className="facility-detail-heading">
+                    <div className="facility-icon">{item.icon}</div>
+                    <div><span className="section-eyebrow">LEARNING & STUDENT DEVELOPMENT</span><h3>{item.title}</h3></div>
+                  </div>
+                  <p className="facility-detail-description">{item.detail}</p>
+                  <h4>What students can gain</h4>
+                  <div className="detail-topic-grid">{item.points.map(point => <span key={point}><CheckCircle2 size={16}/>{point}</span>)}</div>
+                  <p className="detail-note">Specific equipment, available resources and activity schedules may vary. Please contact the school office for the latest details.</p>
+                </article>;
+              })()}
+            </div>
           </div>
         </div>
       </section>
+
+      {publicNotices.length > 0 && <section className="public-notices-section section-padding" id="notices">
+        <div className="container">
+          <div className="section-heading">
+            <span className="section-eyebrow">SCHOOL UPDATES</span>
+            <h2>Latest <span>Notices & Announcements</span></h2>
+            <p>Important updates and announcements from Sanskar Public School.</p>
+          </div>
+          <div className="public-notices-grid">
+            {publicNotices.map((notice) => <article className="public-notice-card" key={notice.id}>
+              <span>{notice.category || "General"}{notice.publish_date ? " · " + new Date(notice.publish_date).toLocaleDateString("en-IN") : ""}</span>
+              <h3>{notice.title}</h3>
+              {notice.description && <p>{notice.description}</p>}
+            </article>)}
+          </div>
+        </div>
+      </section>}
 
       <section className="message-section section-padding">
         <div className="container message-grid">
@@ -366,8 +473,7 @@ return (
             <p>
               Our commitment is to create an environment where students feel
               valued, teachers feel inspired and families feel connected.
-              Together, we can help every child take confident steps towards
-              a meaningful future.
+              Together, we aim to give every child the encouragement to learn, the discipline to keep trying and the confidence to use their abilities in a positive way. We value the trust of parents and the dedication of our teachers in shaping a supportive school community.
             </p>
             <span className="message-signature">The Sanskar Public School Team</span>
           </div>
@@ -385,63 +491,7 @@ return (
       </p>
     </div>
 
-    <div className="management-grid">
-      <article className="management-card">
-        <div className="management-icon"><GraduationCap size={34} /></div>
-        <span className="management-number">01</span>
-        <h3>Director</h3>
-        <p>School leadership, vision and overall development.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-
-      <article className="management-card">
-        <div className="management-icon"><BookOpen size={34} /></div>
-        <span className="management-number">02</span>
-        <h3>Principal</h3>
-        <p>Academic leadership and day-to-day school administration.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-
-      <article className="management-card">
-        <div className="management-icon"><Star size={34} /></div>
-        <span className="management-number">03</span>
-        <h3>Vice Principal</h3>
-        <p>Academic coordination and student development.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-
-      <article className="management-card">
-        <div className="management-icon"><Users size={34} /></div>
-        <span className="management-number">04</span>
-        <h3>Management Team</h3>
-        <p>Planning, leadership and institutional management.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-
-      <article className="management-card">
-        <div className="management-icon"><BookOpen size={34} /></div>
-        <span className="management-number">05</span>
-        <h3>Teaching Staff</h3>
-        <p>Our educators, subject teachers and class teachers.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-
-      <article className="management-card">
-        <div className="management-icon"><Monitor size={34} /></div>
-        <span className="management-number">06</span>
-        <h3>Administrative Staff</h3>
-        <p>Office, admissions and school administration team.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-
-      <article className="management-card">
-        <div className="management-icon"><ShieldCheck size={34} /></div>
-        <span className="management-number">07</span>
-        <h3>Support Staff</h3>
-        <p>Our dedicated school support and operations team.</p>
-        <span className="management-status">Profiles coming soon</span>
-      </article>
-    </div>
+    <StaffDirectory />
 
     <div className="management-footer">
       <p>Dedicated people. Shared vision. Brighter futures.</p>
@@ -455,16 +505,16 @@ return (
           <div className="section-heading">
             <span className="section-eyebrow">LIFE AT SANSKAR</span>
             <h2>Moments That <span>Matter</span></h2>
-            <p>Every day brings new opportunities to learn, participate and make memories.</p>
+            <p>School life is made up of everyday achievements—new ideas understood, friendships formed, creative work shared and confidence gained. Our gallery is a window into the learning experiences and activities of the Sanskar community.</p>
           </div>
 
           <div className="gallery-grid">
-            <div className="gallery-tile gallery-one"><span>Learning Together</span></div>
-            <div className="gallery-tile gallery-two"><span>Creative Minds</span></div>
-            <div className="gallery-tile gallery-three"><span>Celebrating Talent</span></div>
+            <div className="gallery-tile gallery-one" style={websiteMedia.gallery_1?.image_url ? { backgroundImage: `url("${websiteMedia.gallery_1.image_url}")` } : undefined}><span>Learning Together</span></div>
+            <div className="gallery-tile gallery-two" style={websiteMedia.gallery_2?.image_url ? { backgroundImage: `url("${websiteMedia.gallery_2.image_url}")` } : undefined}><span>Creative Minds</span></div>
+            <div className="gallery-tile gallery-three" style={websiteMedia.gallery_3?.image_url ? { backgroundImage: `url("${websiteMedia.gallery_3.image_url}")` } : undefined}><span>Celebrating Talent</span></div>
           </div>
           <p className="gallery-note">
-            School photographs can be added to this gallery through the upcoming Admin Panel.
+            Explore moments from classroom learning, creative activities and school celebrations. The school team updates this gallery with photographs as they are made available.
           </p>
         </div>
       </section>
@@ -474,9 +524,9 @@ return (
           <div>
             <span className="section-eyebrow">TAKE THE FIRST STEP</span>
             <h2>Your Child's Journey<br />Starts Here.</h2>
-            <p>Connect with us to learn more about admissions at Sanskar Public School.</p>
+            <p>Looking for a supportive start to your child's education? Speak with our school team about classes from Nursery to VIII, the admission process, learning approach and the information you need before applying.</p>
           </div>
-          <a href="#contact" className="btn btn-gold">
+          <a href="#admission-enquiry" className="btn btn-gold">
             Enquire About Admission <ArrowRight size={18} />
           </a>
         </div>
@@ -487,14 +537,15 @@ return (
           <div className="section-heading">
             <span className="section-eyebrow">GET IN TOUCH</span>
             <h2>We'd Love to <span>Hear From You</span></h2>
-            <p>Have a question about our school or admissions? Reach out to us.</p>
+            <p>We welcome parents and families who would like to know more about Sanskar Public School. Contact us for admission enquiries, class information, school facilities, visiting arrangements and general questions. Our team will be happy to guide you.</p>
           </div>
 
           <div className="contact-grid">
             <div className="contact-card">
               <div className="contact-icon"><MapPin /></div>
               <h3>Visit Our School</h3>
-              <p>Sanskar Public School</p>
+              <p>Sanskar Public School, Jigna Dubey, Bhore, Gopalganj, Bihar 841426</p>
+              <a className="contact-detail-link" href="https://www.google.com/maps/place/Sanskar+public+school+jigna+Dube/@26.4809451,84.0798037,19.28z/data=!4m6!3m5!1s0x3993b117d2af69df:0x297e122538239bbe!8m2!3d26.4806187!4d84.0802289!16s%2Fg%2F11h5653pr7?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">Get Directions <ArrowRight size={14} /></a>
             </div>
             <div className="contact-card">
               <div className="contact-icon"><Phone /></div>
@@ -504,9 +555,11 @@ return (
             <div className="contact-card">
               <div className="contact-icon"><Mail /></div>
               <h3>Email Us</h3>
-              <p>Get in touch with our school office.</p>
+              <p><a className="contact-detail-link" href="mailto:sanskarpubschool2017@gmail.com">sanskarpubschool2017@gmail.com</a></p>
             </div>
           </div>
+          <AdmissionEnquiry />
+          <ContactMessageForm />
         </div>
       </section>
 
@@ -514,7 +567,7 @@ return (
         <div className="container footer-main">
           <div className="footer-brand">
             <a href="#home" className="brand">
-              <div className="brand-logo"><GraduationCap size={30} /></div>
+              <div className="brand-logo">{websiteMedia.school_logo?.image_url ? <img src={websiteMedia.school_logo.image_url} alt="Sanskar Public School logo" /> : <GraduationCap size={30} />}</div>
               <div className="brand-text">
                 <strong>SANSKAR</strong>
                 <span>PUBLIC SCHOOL</span>
@@ -524,10 +577,16 @@ return (
               Inspiring young minds through knowledge, values and opportunities
               for a brighter tomorrow.
             </p>
-            <div className="social-links">
-              <a href="#contact" aria-label="Facebook">f</a>
-              <a href="#contact" aria-label="Instagram">◎</a>
-              <a href="#contact" aria-label="YouTube">▶</a>
+            <div className="social-links" aria-label="Follow Sanskar Public School">
+              <a href="https://www.facebook.com/share/1FuinbWy4h/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21h3.4Z"/></svg>
+              </a>
+              <a href="https://www.instagram.com/sanskarpublicschool2017?hvrq=amw1MzBudXYyZmJr" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+              </a>
+              <a href="https://whatsapp.com/channel/0029VbCD3Pr60eBZ1o4wq12c" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Channel" title="WhatsApp Channel">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L4 20l1.1-4A8.2 8.2 0 1 1 20.2 11.7Z"/><path d="M9 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4-.1.6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.3.6-.1.7-.5 1.3-1.1 1.6-.6.3-1.4.3-2.2 0-1.1-.4-2.4-1.2-3.5-2.3-1-1-1.8-2.3-2.1-3.3-.3-.8-.2-1.5.2-2Z"/></svg>
+              </a>
             </div>
           </div>
 
@@ -537,31 +596,95 @@ return (
             <a href="#academics">Academics</a>
             <a href="#facilities">Facilities</a>
             <a href="#gallery">Gallery</a>
+            {publicNotices.length > 0 && <a href="#notices">Notices</a>}
             <a href="#contact">Contact</a>
           </div>
 
           <div className="footer-links">
             <h3>School</h3>
             <a href="#academics">Nursery – Class VIII</a>
-            <a href="#contact">Admissions</a>
+            <a href="#admission-enquiry">Admissions</a>
             <a href="#contact">School Enquiry</a>
+          </div>
+
+          <div className="footer-links footer-school-details">
+            <h3>School Details</h3>
+            <p>Registration: SSA/GPJ324</p>
+            <p>UDISE: 10150300703</p>
+            <p>CBSE · English Medium</p>
           </div>
 
           <div className="footer-links">
             <h3>School Hours</h3>
-            <p>Monday – Saturday</p>
-            <p>Contact the school office for timings.</p>
+            <p>{schoolTiming?.enabled && schoolTiming.working_days?.length ? schoolTiming.working_days.join(" – ") : "School days"}</p>
+            <p>{schoolTiming?.enabled ? `${schoolTiming.start_time} – ${schoolTiming.end_time}` : "Contact the school office for timings."}</p>
           </div>
         </div>
 
         <div className="footer-bottom">
           <div className="container footer-bottom-inner">
             <span>© {new Date().getFullYear()} Sanskar Public School. All rights reserved.</span>
-            <span>Designed with care for young minds.</span>
+            <span className="footer-credit">Made with <Heart size={13} fill="currentColor" aria-label="love" /> by <a href="https://github.com/srcyberlabs" target="_blank" rel="noopener noreferrer">SR CyberLabs</a></span>
           </div>
         </div>
       </footer>
     </main>
+  );
+}
+
+
+function ContactMessageForm() {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
+  const [sending, setSending] = useState(false);
+  const [feedback, setFeedback] = useState({ type: "", text: "" });
+
+  const update = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setSending(true);
+    setFeedback({ type: "", text: "" });
+    try {
+      const response = await api.post("/contact-messages", form);
+      setFeedback({ type: "success", text: response.data.message || "Your message has been sent successfully." });
+      setForm({ name: "", email: "", phone: "", message: "" });
+    } catch (error) {
+      setFeedback({ type: "error", text: error.response?.data?.message || "Unable to send your message. Please try again." });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="contact-message-card">
+      <div className="contact-message-heading">
+        <span className="section-eyebrow">SEND AN ENQUIRY</span>
+        <h3>Send Us a Message</h3>
+        <p>Share your question with our school team. We will get back to you.</p>
+      </div>
+      <form className="contact-message-form" onSubmit={submit}>
+        <label>
+          Your Name
+          <input name="name" value={form.name} onChange={update} placeholder="Enter your full name" minLength={2} maxLength={150} required />
+        </label>
+        <label>
+          Email Address
+          <input type="email" name="email" value={form.email} onChange={update} placeholder="you@example.com" maxLength={255} required />
+        </label>
+        <label>
+          Phone Number
+          <input type="tel" name="phone" value={form.phone} onChange={update} placeholder="Enter your phone number" minLength={7} maxLength={20} required />
+        </label>
+        <label className="contact-message-full">
+          Brief Message
+          <textarea name="message" value={form.message} onChange={update} placeholder="How can we help you?" minLength={5} maxLength={2000} rows={5} required />
+        </label>
+        {feedback.text && <p className={`contact-message-feedback ${feedback.type}`} role="status">{feedback.text}</p>}
+        <button className="btn btn-gold contact-message-submit" type="submit" disabled={sending}>
+          {sending ? "Sending..." : "Send Message"} <ArrowRight size={17} />
+        </button>
+      </form>
+    </div>
   );
 }
 

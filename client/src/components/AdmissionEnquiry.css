@@ -1,0 +1,43 @@
+.admission-enquiry {
+  scroll-margin-top: 112px;
+  margin-top: 48px;
+  padding: clamp(24px, 4vw, 42px);
+  border: 1px solid #e8e2d7;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgba(20, 43, 69, .07);
+}
+.admission-enquiry-heading { max-width: 680px; margin-bottom: 26px; }
+.admission-enquiry-heading h3 { margin: 10px 0; color: var(--navy); font: 700 clamp(25px, 3vw, 34px)/1.2 'Playfair Display', serif; }
+.admission-enquiry-heading h3 span { color: var(--gold); }
+.admission-enquiry-heading p { color: var(--text); line-height: 1.7; }
+.admission-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.admission-form label { display: grid; gap: 8px; color: #25364b; font-size: 13px; font-weight: 700; }
+.admission-form input, .admission-form select, .admission-form textarea {
+  width: 100%; min-width: 0; border: 1px solid #dce2e9; border-radius: 10px;
+  padding: 12px 13px; color: #26384d; background: #fff; font: inherit; font-weight: 400;
+  outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.admission-form input:focus, .admission-form select:focus, .admission-form textarea:focus {
+  border-color: var(--gold); box-shadow: 0 0 0 3px rgba(199,157,82,.14);
+}
+.admission-form-wide { grid-column: 1 / -1; }
+.admission-form-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.admission-form-actions p { color: var(--text); font-size: 12px; }
+.admission-form-actions button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  border: 0; border-radius: 10px; padding: 13px 19px; background: var(--navy);
+  color: #fff; font-weight: 700; cursor: pointer;
+}
+.admission-form-actions button:disabled { opacity: .65; cursor: wait; }
+.admission-form-message { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; margin: 0 0 18px; font-size: 14px; }
+.admission-form-message.success { color: #17613d; background: #eaf7ef; }
+.admission-form-message.error { color: #9b2929; background: #fff0f0; }
+.admission-spin { animation: admission-spin 1s linear infinite; }
+@keyframes admission-spin { to { transform: rotate(360deg); } }
+@media (max-width: 640px) {
+  .admission-form { grid-template-columns: 1fr; }
+  .admission-form-wide { grid-column: auto; }
+  .admission-form-actions { align-items: stretch; flex-direction: column; }
+  .admission-form-actions button { width: 100%; }
+}

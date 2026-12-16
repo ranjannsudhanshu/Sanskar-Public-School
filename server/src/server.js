@@ -1,4 +1,5 @@
 import studentRoutes from "./routes/students.routes.js";
+import profilePhotoRoutes from "./routes/profile-photos.routes.js";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -8,9 +9,16 @@ import { testDatabaseConnection } from "./config/db.js";
 
 import authRoutes from "./routes/auth.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import admissionRoutes from "./routes/admissions.routes.js";
+import contactMessageRoutes from "./routes/contact-messages.routes.js";
+import websiteMediaRoutes from "./routes/website-media.routes.js";
+import staffRoutes from "./routes/staff.routes.js";
+import schoolManagementRoutes from "./routes/school-management.routes.js";
+import teacherRoutes from "./routes/teachers.routes.js";
+import homeworkRoutes from "./routes/homework.routes.js";
 
 
-dotenv.config();
+dotenv.config({ path: process.env.ENV_FILE || ".env" });
 
 const app = express();
 
@@ -64,10 +72,21 @@ app.get("/api/db-check", async (req, res, next) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/admins", adminRoutes);
 app.use("/api/students", studentRoutes);
+app.use("/api/profile-photos", profilePhotoRoutes);
+app.use("/api/admissions", admissionRoutes);
+app.use("/api/contact-messages", contactMessageRoutes);
+app.use("/api/website-media", websiteMediaRoutes);
+app.use("/api/staff", staffRoutes);
+app.use("/api/school-management", schoolManagementRoutes);
+app.use("/api/teachers", teacherRoutes);
+app.use("/api/homework", homeworkRoutes);
 
 // GLOBAL ERROR HANDLER
 app.use((err, req, res, next) => {
   console.error("API error:", err.message);
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ success: false, message: "Uploaded file is too large." });
+  }
 
   res.status(500).json({
     success: false,

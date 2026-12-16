@@ -246,6 +246,16 @@ CREATE TABLE IF NOT EXISTS contact_messages (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- Website images managed from the admin panel
+CREATE TABLE IF NOT EXISTS website_media (
+    slot_key VARCHAR(80) PRIMARY KEY,
+    image_url TEXT NOT NULL,
+    object_key VARCHAR(500) NOT NULL,
+    alt_text VARCHAR(200) NOT NULL,
+    updated_by UUID REFERENCES users(id) ON DELETE SET NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- 10. AUDIT LOGS
 CREATE TABLE IF NOT EXISTS audit_logs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -294,3 +304,24 @@ VALUES
     ('Class 7', 10),
     ('Class 8', 11)
 ON CONFLICT (name) DO NOTHING;
+
+
+-- Staff directory profiles managed by Admin and Super Admin
+CREATE TABLE IF NOT EXISTS staff_members (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    full_name VARCHAR(150) NOT NULL,
+    designation VARCHAR(120) NOT NULL,
+    category VARCHAR(30) NOT NULL CHECK (category IN ('leadership','teaching','administrative','support','management')),
+    qualification VARCHAR(200),
+    subject VARCHAR(150),
+    experience_years NUMERIC(5,1) NOT NULL DEFAULT 0,
+    bio TEXT,
+    email VARCHAR(255),
+    phone VARCHAR(30),
+    photo_url TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    display_order INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_staff_members_public ON staff_members(is_active, category, display_order);

@@ -1,0 +1,18 @@
+.attendance-management{min-width:0}
+.attendance-filters{display:flex;align-items:end;gap:14px;flex-wrap:wrap;padding:18px;margin:20px 0;border:1px solid #e8edf5;border-radius:13px;background:#fff}
+.attendance-filters label{display:grid;gap:7px;min-width:190px;color:#687991;font-size:12px;font-weight:700}
+.attendance-filters input,.attendance-filters select,.attendance-status-select,.attendance-remarks-input{min-height:39px;padding:8px 10px;border:1px solid #dce4ef;border-radius:8px;background:#fff;color:#29415f;font:inherit;font-size:12px}
+.attendance-counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.attendance-counts article{padding:16px;border:1px solid #e7eaf0;border-radius:12px;background:#fff}
+.attendance-counts span,.attendance-counts strong{display:block}
+.attendance-counts span{color:#7b899d;font-size:11px;font-weight:700}
+.attendance-counts strong{margin-top:7px;color:#203b63;font-size:24px}
+.attendance-roster{padding:20px;border:1px solid #e8edf5;border-radius:14px;background:#fff}
+.attendance-roster-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px}
+.attendance-roster-heading h3{display:flex;align-items:center;gap:8px;margin:0;color:#203b63;font-size:16px}
+.attendance-status-select{min-width:120px}
+.attendance-remarks-input{min-width:150px;width:100%}
+@media(max-width:850px){.attendance-counts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.attendance-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.attendance-roster{padding:14px}.attendance-roster-heading{align-items:flex-start;flex-direction:column}.attendance-roster-heading .account-primary{width:100%;justify-content:center}}
+
+.attendance-remove-button{display:inline-flex;align-items:center;gap:6px;color:#b42318!important;border-color:#f0c7c3!important;white-space:nowrap}.attendance-remove-button:hover{background:#fff3f1!important}

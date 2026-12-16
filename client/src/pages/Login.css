@@ -418,3 +418,109 @@
     min-height: 80px;
   }
 }
+
+
+.login-brand-icon img{width:100%;height:100%;padding:6px;object-fit:contain;border-radius:inherit;background:#fff}
+
+
+/* Stronger school identity on the login portal */
+.login-brand {
+  gap: 16px;
+}
+
+.login-brand h1 {
+  color: #102b49;
+  font-size: 29px;
+  font-weight: 900;
+  letter-spacing: 2.4px;
+  text-shadow: 0 1px 0 rgba(16, 43, 73, 0.12);
+}
+
+.login-brand span {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: #fff;
+  background: linear-gradient(135deg, #a8792d, #d0a653);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 3.2px;
+  line-height: 1.2;
+  box-shadow: 0 3px 9px rgba(168, 121, 45, 0.2);
+}
+
+@media (max-width: 520px) {
+  .login-brand h1 {
+    font-size: 25px;
+  }
+  .login-brand span {
+    font-size: 10px;
+    letter-spacing: 2.8px;
+  }
+}
+
+
+/* Login portal footer: clear school ownership and SR CyberLabs credit */
+.login-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  line-height: 1.6;
+}
+.login-footer > span:first-child strong {
+  color: #52677b;
+  font-weight: 800;
+}
+.login-footer-credit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #7b8791;
+}
+.login-footer-credit svg {
+  color: #b58b48;
+}
+.login-footer-credit a {
+  color: #a17b39;
+  font-weight: 900;
+  text-decoration: none;
+  letter-spacing: .2px;
+}
+.login-footer-credit a:hover {
+  color: #172f49;
+  text-decoration: underline;
+}
+
+
+/* Account recovery controls */
+.login-recovery-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 1px 0 2px;
+}
+.login-recovery-links button,
+.login-text-back {
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: #9b7438;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.login-recovery-links button:hover,
+.login-text-back:hover {
+  color: #172f49;
+  text-decoration: underline;
+}
+.login-text-back {
+  align-self: center;
+  margin-top: 3px;
+}

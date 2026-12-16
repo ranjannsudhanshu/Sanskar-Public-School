@@ -1,0 +1,17 @@
+.messages-page { width: 100%; }
+.messages-list { display: grid; gap: 14px; }
+.message-card { padding: 20px; border: 1px solid #e8edf4; border-radius: 14px; background: #fff; box-shadow: 0 5px 18px rgba(25,45,80,.035); }
+.message-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.message-card-top h4 { margin: 0 0 5px; color: #203b63; font-size: 16px; }
+.message-card-top span { color: #8995a7; font-size: 11px; }
+.message-status { padding: 5px 9px; border-radius: 20px; background: #fff4dc; color: #9a6a17 !important; text-transform: capitalize; font-weight: 700; }
+.message-status.read { background: #eaf2ff; color: #315d99 !important; }
+.message-status.resolved { background: #e8f7ef; color: #21804c !important; }
+.message-contact { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 15px 0; }
+.message-contact a { display: inline-flex; align-items: center; gap: 7px; color: #46617f; font-size: 12px; overflow-wrap: anywhere; }
+.message-body { padding: 14px; border-radius: 10px; background: #f7f9fc; color: #43536a; font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.message-actions button { display: inline-flex; align-items: center; gap: 5px; padding: 8px 11px; border: 1px solid #dce4ef; border-radius: 8px; background: #fff; color: #405775; font-size: 11px; font-weight: 700; cursor: pointer; }
+.message-actions button.selected { border-color: #c79d52; background: #fff8e9; color: #8b641e; }
+.messages-error { padding: 12px; margin-bottom: 15px; border-radius: 9px; background: #fff1f1; color: #a33b3b; font-size: 12px; }
+@media (max-width: 560px) { .message-card { padding: 15px; } .message-card-top { flex-direction: column; } }

@@ -1,0 +1,18 @@
+.student-records{display:grid;gap:22px}.student-records-heading{display:flex;align-items:center;justify-content:space-between;gap:18px}.student-records-heading h2{display:flex;align-items:center;gap:10px;margin:7px 0;color:#18344e;font-size:25px}.student-records-heading h2 svg{color:#b38b49}.student-records-heading p{margin:0;color:#788592;font-size:13px}.student-records-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.student-records-stats article{padding:20px;border:1px solid #e7eaf0;border-radius:13px;background:#fff;box-shadow:0 7px 22px rgba(20,43,68,.045)}.student-records-stats article span{display:block;color:#748293;font-size:12px;font-weight:700}.student-records-stats article strong{display:block;margin-top:9px;color:#18344e;font-size:23px}.student-record-panel{min-width:0}.student-record-panel h3{display:flex;align-items:center;gap:9px;color:#18344e}.student-record-panel h3 svg{color:#b38b49}@media(max-width:900px){.student-records-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.student-records-stats{grid-template-columns:1fr 1fr;gap:9px}.student-records-stats article{padding:14px}.student-records-stats article strong{font-size:18px}.student-records-heading h2{font-size:21px}}
+
+.student-record-note{margin:16px 0 0;color:#788592;font-size:12px;line-height:1.6}
+.student-notice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.student-notice-card{min-width:0;padding:21px;border:1px solid #e7eaf0;border-radius:14px;background:#fff;box-shadow:0 7px 22px rgba(20,43,68,.045)}
+.student-notice-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#8a96a8;font-size:11px}
+.student-notice-meta span:first-child{padding:5px 9px;border-radius:20px;background:#fff7e8;color:#9a7435;font-weight:700}
+.student-notice-meta span:last-child{display:flex;align-items:center;gap:5px}
+.student-notice-card h3{margin:15px 0 8px;color:#18344e;font-size:17px}
+.student-notice-card p{margin:0;color:#687789;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:700px){.student-notice-grid{grid-template-columns:1fr}.student-notice-card{padding:17px}}
+
+
+.student-timetable-days{display:grid;gap:16px}
+.student-timetable-day{min-width:0;padding:20px;border:1px solid #e7eaf0;border-radius:14px;background:#fff;box-shadow:0 7px 22px rgba(20,43,68,.045)}
+.student-timetable-day h3{margin:0 0 14px;color:#18344e;font-size:17px}
+.student-timetable-day .dash-table th,.student-timetable-day .dash-table td{padding:12px 13px}
+@media(max-width:520px){.student-timetable-day{padding:15px}}
