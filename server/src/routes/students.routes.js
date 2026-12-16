@@ -69,6 +69,7 @@ router.get(
             u.full_name,
             u.email,
             u.phone,
+            (u.profile_photo_key IS NOT NULL) AS has_photo,
             c.name AS class_name,
             sec.name AS section_name
          FROM students s
@@ -496,6 +497,7 @@ router.get(
             s.guardian_phone, s.status, s.created_at,
             u.user_id AS login_id, u.full_name, u.email, u.phone,
             u.status AS account_status,
+            (u.profile_photo_key IS NOT NULL) AS has_photo,
             c.name AS class_name, sec.name AS section_name
          FROM students s
          JOIN users u ON u.id = s.user_id
