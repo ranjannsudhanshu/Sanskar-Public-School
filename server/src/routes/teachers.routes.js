@@ -222,10 +222,10 @@ router.post("/me/results", requireRole("teacher"), async(req,res,next)=>{
     for(const item of d.records){
       const student=await client.query("SELECT id,class_id,section_id FROM students WHERE id=$1 AND status='active'",[item.student_id]);
       if(!student.rowCount||student.rows[0].class_id!==d.class_id||(d.section_id&&student.rows[0].section_id!==d.section_id)){await client.query("ROLLBACK");return res.status(403).json({success:false,message:"One or more students are outside your assigned class."});}
-      await client.query(`INSERT INTO results(examination_id,student_id,subject,maximum_marks,obtained_marks,remarks)
-        VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(examination_id,student_id,subject)
-        DO UPDATE SET maximum_marks=EXCLUDED.maximum_marks,obtained_marks=EXCLUDED.obtained_marks,remarks=EXCLUDED.remarks`,
-        [exam.rows[0].id,item.student_id,d.subject,item.maximum_marks,item.obtained_marks,item.remarks||null]);
+      await client.query(`INSERT INTO results(examination_id,student_id,subject,maximum_marks,obtained_marks,remarks,teacher_id)
+        VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(examination_id,student_id,subject)
+        DO UPDATE SET maximum_marks=EXCLUDED.maximum_marks,obtained_marks=EXCLUDED.obtained_marks,remarks=EXCLUDED.remarks,teacher_id=EXCLUDED.teacher_id`,
+        [exam.rows[0].id,item.student_id,d.subject,item.maximum_marks,item.obtained_marks,item.remarks||null,teacher.id]);
     }
     await client.query("COMMIT");
     res.json({success:true,message:"Examination marks saved.",count:d.records.length});
