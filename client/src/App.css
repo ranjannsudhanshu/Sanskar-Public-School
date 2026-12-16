@@ -2691,3 +2691,12 @@ body {
     background-position: center center !important;
   }
 }
+
+
+/* Official school identity details */
+.school-identity-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0;padding:18px;background:var(--surface,#fff);border:1px solid rgba(29,57,91,.12);border-radius:16px;box-shadow:0 8px 24px rgba(25,48,78,.06)}
+.school-identity-card>div{display:grid;gap:5px;min-width:0;padding:9px 11px;background:rgba(255,255,255,.72);border-radius:9px}
+.school-identity-card span{font-size:11px;letter-spacing:.045em;text-transform:uppercase;color:#748196;font-weight:700}
+.school-identity-card strong{font-size:15px;color:#203a5b;overflow-wrap:anywhere}
+.footer-school-details p{margin:0 0 8px}
+@media(max-width:520px){.school-identity-card{gap:8px;padding:12px}.school-identity-card>div{padding:8px}.school-identity-card strong{font-size:13px}}
