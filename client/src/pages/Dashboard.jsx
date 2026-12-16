@@ -43,6 +43,8 @@ import StudentRecords from "./StudentRecords";
 import ExamResultsManagement from "./ExamResultsManagement";
 import AttendanceManagement from "./AttendanceManagement";
 import Reports from "./Reports";
+import ProfilePhotos from "./ProfilePhotos";
+import PrivatePhoto from "../components/PrivatePhoto";
 
 function Dashboard({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("overview");
@@ -152,6 +154,7 @@ function Dashboard({ user, onLogout }) {
   if (isSuperAdmin) {
     navigation.push(
       { id: "admins", label: "Admin Management", icon: ShieldCheck },
+      { id: "profile-photos", label: "Profile Photos", icon: UserCircle },
       { id: "students", label: "Students", icon: GraduationCap },
       { id: "admissions", label: "Admissions", icon: ClipboardList },
       { id: "messages", label: "Messages", icon: Mail },
@@ -473,7 +476,7 @@ function Dashboard({ user, onLogout }) {
         </div>
 
         <div className="dash-user-card">
-          <div className="dash-avatar">{displayName.charAt(0).toUpperCase()}</div>
+          <PrivatePhoto endpoint="/profile-photos/me" name={displayName} className="dash-avatar"/>
           <div>
             <strong>{displayName}</strong>
             <span>{role.replace("_", " ")}</span>
@@ -552,6 +555,7 @@ function Dashboard({ user, onLogout }) {
               {activeTab === "website-photos" && (isAdmin || isSuperAdmin) && <WebsitePhotos />}
               {activeTab === "staff-management" && (isAdmin || isSuperAdmin) && <StaffManagement />}
               {activeTab === "admins" && isSuperAdmin && <AdminManagement />}
+              {activeTab === "profile-photos" && isSuperAdmin && <ProfilePhotos user={user} />}
               {activeTab === "fees" && (isAdmin || isSuperAdmin) && <SchoolOperations section="fees" />}
               {activeTab === "fees" && isStudent && <StudentRecords section="fees" records={studentRecords} />}
               {activeTab === "attendance" && isStudent && <StudentRecords section="attendance" attendance={studentAttendance} />}
