@@ -494,3 +494,33 @@
   color: #172f49;
   text-decoration: underline;
 }
+
+
+/* Account recovery controls */
+.login-recovery-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 1px 0 2px;
+}
+.login-recovery-links button,
+.login-text-back {
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: #9b7438;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.login-recovery-links button:hover,
+.login-text-back:hover {
+  color: #172f49;
+  text-decoration: underline;
+}
+.login-text-back {
+  align-self: center;
+  margin-top: 3px;
+}
