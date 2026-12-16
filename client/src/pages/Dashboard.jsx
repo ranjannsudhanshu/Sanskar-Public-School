@@ -201,6 +201,10 @@ function Dashboard({ user, onLogout }) {
 
   if (isAdmin || isSuperAdmin) navigation.push({ id: "reports", label: "Reports & Audit", icon: BarChart3 });
 
+  if (isTeacher) {
+    navigation.push({ id: "teacher-workspace", label: "Teacher Workspace", icon: BookOpen });
+  }
+
   if (isStudent) {
     navigation.push(
       { id: "profile", label: "My Profile", icon: UserCircle },
