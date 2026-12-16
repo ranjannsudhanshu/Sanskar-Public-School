@@ -183,7 +183,7 @@ router.get(
             s.address,
             s.guardian_name,
             s.guardian_phone,
-            s.status,
+            COALESCE(s.status,'active') AS status,
             u.user_id AS login_id,
             u.full_name,
             u.email,
