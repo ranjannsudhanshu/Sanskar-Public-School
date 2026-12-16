@@ -50,11 +50,20 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
     return students.filter(s=>[s.full_name,s.admission_number,s.login_id,s.email,s.class_name,s.guardian_name].some(v=>String(v||"").toLowerCase().includes(q)));
   },[students,search]);
 
-  const filteredStudents=useMemo(()=>visibleStudents.filter(s=>recordView==="active"?s.status==="active":s.status!=="active"),[visibleStudents,recordView]);
-  const groupedStudents=useMemo(()=>filteredStudents.reduce((groups,student)=>{
-    const key=[student.class_name||"Class Not Assigned",student.section_name||"Section Not Assigned"].join(" / ");
-    (groups[key] ||= []).push(student);return groups;
-  },{}),[filteredStudents]);
+  const filteredStudents=useMemo(()=>visibleStudents.filter(s=>recordView==="active"?s.status==="active":s.status===recordView),[visibleStudents,recordView]);
+  const groupedStudents=useMemo(()=>{
+    const groups=[];
+    for(const schoolClass of classes){
+      const sections=schoolClass.sections?.length?schoolClass.sections:[{id:"",name:"No Section"}];
+      for(const section of sections){
+        const groupStudents=filteredStudents.filter(student=>student.class_id===schoolClass.id&&(section.id?student.section_id===section.id:!student.section_id));
+        groups.push({key:`${schoolClass.id}-${section.id||"none"}`,label:`${schoolClass.name} / ${section.name}`,classId:schoolClass.id,sectionId:section.id||"",students:groupStudents});
+      }
+    }
+    const unassigned=filteredStudents.filter(student=>!student.class_id);
+    if(unassigned.length)groups.push({key:"unassigned",label:"Class Not Assigned",classId:"",sectionId:"",students:unassigned});
+    return groups;
+  },[classes,filteredStudents]);
   const uploadStudentPhoto=async(student,file)=>{
     if(!file)return;
     if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){setError("Choose a JPG, PNG or WebP photo up to 5 MB.");return;}
@@ -144,14 +153,15 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
     <div className="student-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by name, admission no., login ID, email or class..."/></div>
     <div className="student-record-switch">
       <button className={recordView==="active"?"selected":""} onClick={()=>setRecordView("active")}>Active Students ({students.filter(s=>s.status==="active").length})</button>
-      <button className={recordView==="inactive"?"selected":""} onClick={()=>setRecordView("inactive")}>Inactive / Transferred ({students.filter(s=>s.status!=="active").length})</button>
+      <button className={recordView==="inactive"?"selected":""} onClick={()=>setRecordView("inactive")}>Inactive Students ({students.filter(s=>s.status==="inactive").length})</button>
+      <button className={recordView==="transferred"?"selected":""} onClick={()=>setRecordView("transferred")}>Transferred ({students.filter(s=>s.status==="transferred").length})</button>
     </div>
-    {loading?<p className="account-muted">Loading students...</p>:filteredStudents.length===0?<p className="account-empty">{recordView==="active"?"No active students found.":"No inactive or transferred students found."}</p>:
-      <div className="student-class-groups">{Object.entries(groupedStudents).map(([classLabel,group])=><section className="student-class-group" key={classLabel}>
-        <header><div><h3>{classLabel}</h3><span>{group.length} student{group.length===1?"":"s"}</span></div>{canManage&&<button type="button" className="student-add-class" onClick={()=>{setForm({...emptyForm,class_id:group[0].class_id||"",section_id:group[0].section_id||""});setEditingId(null);setOpen(true);setCredentials(null);window.scrollTo({top:0,behavior:"smooth"});}}>+ Add to this class</button>}</header>
-        <div className="account-table-wrap"><table className="account-table"><thead><tr>
+    {loading?<p className="account-muted">Loading students...</p>:filteredStudents.length===0?<p className="account-empty">{recordView==="active"?"No active students found.":recordView==="inactive"?"No inactive students found.":"No transferred students found."}</p>:
+      <div className="student-class-groups">{groupedStudents.map(group=><section className="student-class-group" key={group.key}>
+        <header><div><h3>{group.label}</h3><span>{group.students.length} student{group.students.length===1?"":"s"}</span></div>{canManage&&<button type="button" className="student-add-class" onClick={()=>{setForm({...emptyForm,class_id:group.classId,section_id:group.sectionId});setEditingId(null);setOpen(true);setCredentials(null);window.scrollTo({top:0,behavior:"smooth"});}}>+ Add to this class</button>}</header>
+        {group.students.length===0?<p className="account-empty">No {recordView} students in this section yet. Use “Add to this class” to admit a student.</p>:<div className="account-table-wrap"><table className="account-table"><thead><tr>
           <th>Photo</th><th>Admission No.</th><th>Student Name</th><th>Login ID</th><th>Guardian Phone</th><th>Admission Date</th><th>Status</th><th>Actions</th>
-        </tr></thead><tbody>{group.map(s=><tr key={s.id}>
+        </tr></thead><tbody>{group.students.map(s=><tr key={s.id}>
           <td><PrivatePhoto endpoint={s.has_photo?`/profile-photos/students/${s.id}`:null} name={s.full_name} refreshKey={photoVersion}/></td>
           <td>{s.admission_number}</td><td><strong>{s.full_name}</strong></td><td>{s.login_id}</td>
           <td>{s.guardian_phone||"—"}</td><td>{date(s.admission_date)}</td>
@@ -163,7 +173,7 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
             <button className="account-secondary student-view-button" onClick={async()=>{if(window.confirm(s.status==="active"?"Deactivate this student account? The record and fee history will be retained.":"Reactivate this student account?")){try{await api.patch(`/students/${s.id}/status`,{status:s.status==="active"?"inactive":"active"});setNotice(s.status==="active"?"Student account deactivated.":"Student account reactivated.");await load();}catch(e){setError(e.response?.data?.message||"Could not update student status.");}}}}><X size={15}/> {s.status==="active"?"Deactivate":"Reactivate"}</button></>}
             <button className="account-secondary student-view-button" onClick={()=>viewProfile(s)}><Eye size={15}/> View</button>
           </div></td>
-        </tr>)}</tbody></table></div>
+        </tr>)}</tbody></table></div>}
       </section>)}</div>
     }
 
