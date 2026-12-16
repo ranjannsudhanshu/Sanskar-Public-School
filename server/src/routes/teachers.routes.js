@@ -50,7 +50,7 @@ router.get("/", requireRole("admin","super_admin"), requirePermission("teachers.
   try {
     const result=await pool.query(`
       SELECT t.id AS teacher_id,t.employee_number,t.qualification,t.subject,t.joining_date,t.status,
-        u.id AS user_id,u.user_id AS login_id,u.full_name,u.email,u.phone,u.status AS account_status,
+        u.id AS user_id,u.user_id AS login_id,u.full_name,u.email,u.phone,u.status AS account_status,(u.profile_photo_key IS NOT NULL) AS has_photo,
         COALESCE(jsonb_agg(jsonb_build_object('id',a.id,'class_id',a.class_id,'class_name',c.name,
           'section_id',a.section_id,'section_name',s.name,'subject',a.subject,'is_active',a.is_active))
           FILTER (WHERE a.id IS NOT NULL),'[]'::jsonb) AS assignments
@@ -73,6 +73,7 @@ router.post("/", requireRole("admin","super_admin"), requirePermission("teachers
     qualification:z.string().trim().max(500).optional().nullable(),
     subject:z.string().trim().max(100).optional().nullable(),
     joining_date:z.string().optional().nullable(),
+    assignments:z.array(assignmentSchema).max(20).default([]),
   }).safeParse(req.body);
   if(!parsed.success)return res.status(400).json({success:false,message:"Enter valid teacher details."});
   const d=parsed.data, email=d.email.toLowerCase();
@@ -91,8 +92,16 @@ router.post("/", requireRole("admin","super_admin"), requirePermission("teachers
     const teacher=await client.query(`INSERT INTO teachers(user_id,employee_number,qualification,subject,joining_date,status)
       VALUES($1,$2,$3,$4,$5,'active') RETURNING id,employee_number,qualification,subject,joining_date,status`,
       [user.rows[0].id,employeeNumber,d.qualification||null,d.subject||null,d.joining_date||null]);
+    for(const assignment of d.assignments){
+      if(assignment.section_id){
+        const section=await client.query("SELECT id FROM sections WHERE id=$1 AND class_id=$2",[assignment.section_id,assignment.class_id]);
+        if(!section.rowCount)throw Object.assign(new Error("Selected section does not belong to this class."),{status:400});
+      }
+      await client.query(`INSERT INTO teacher_class_assignments(teacher_id,class_id,section_id,subject,assigned_by)
+        VALUES($1,$2,$3,$4,$5)`,[teacher.rows[0].id,assignment.class_id,assignment.section_id||null,assignment.subject,req.user.id]);
+    }
     await client.query("INSERT INTO audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'teacher.created','teacher',$2,$3::jsonb)",
-      [req.user.id,teacher.rows[0].id,JSON.stringify({employee_number:employeeNumber,login_id:userId,email})]);
+      [req.user.id,teacher.rows[0].id,JSON.stringify({employee_number:employeeNumber,login_id:userId,email,assignment_count:d.assignments.length})]);
     await client.query("COMMIT");
     res.status(201).json({success:true,teacher:{...teacher.rows[0],...user.rows[0]},credentials:{user_id:userId,temporary_password:temporaryPassword},warning:"Save these credentials securely. The temporary password is shown only once."});
   }catch(e){await client.query("ROLLBACK").catch(()=>{});if(e.code==="23505")return res.status(409).json({success:false,message:"Teacher account already exists. Check email or employee number."});next(e);}
