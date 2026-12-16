@@ -122,15 +122,23 @@ router.get("/directory",async(req,res,next)=>{
 
 // Super Admin only: read/update/remove Admin and Teacher profile photos.
 router.get("/users/:userId",async(req,res,next)=>{
- if(req.user.role!=="super_admin")return res.status(403).json({success:false,message:"Super Admin access required."});
+ if(!["super_admin","admin"].includes(req.user.role))return res.status(403).json({success:false,message:"Staff photo access denied."});
+ if(req.user.role==="admin"){
+  const p=await pool.query("SELECT granted FROM admin_permissions WHERE user_id=$1 AND permission_key='teachers.view'",[req.user.id]);
+  if(!p.rows[0]?.granted)return res.status(403).json({success:false,message:"Teacher view permission required."});
+ }
  const r=await pool.query("SELECT role FROM users WHERE id=$1 AND role IN ('admin','teacher')",[req.params.userId]);
  if(!r.rows.length)return res.status(404).json({success:false,message:"Staff account not found."});
  sendPhoto(req.params.userId,res,next);
 });
 router.post("/users/:userId",raw,async(req,res,next)=>{
- if(req.user.role!=="super_admin")return res.status(403).json({success:false,message:"Only Super Admin can manage Admin and Teacher photos."});
- const r=await pool.query("SELECT role FROM users WHERE id=$1 AND role IN ('admin','teacher')",[req.params.userId]);
- if(!r.rows.length)return res.status(404).json({success:false,message:"Staff account not found."});
+ if(!["super_admin","admin"].includes(req.user.role))return res.status(403).json({success:false,message:"Staff photo management access denied."});
+ if(req.user.role==="admin"){
+  const p=await pool.query("SELECT granted FROM admin_permissions WHERE user_id=$1 AND permission_key='teachers.manage'",[req.user.id]);
+  if(!p.rows[0]?.granted)return res.status(403).json({success:false,message:"Teacher management permission required."});
+ }
+ const r=await pool.query("SELECT role FROM users WHERE id=$1 AND role='teacher'",[req.params.userId]);
+ if(!r.rows.length)return res.status(404).json({success:false,message:"Teacher account not found."});
  res.locals.targetRole=r.rows[0].role;return uploadForUser(req.params.userId,req,res,next);
 });
 router.delete("/users/:userId",async(req,res,next)=>{
