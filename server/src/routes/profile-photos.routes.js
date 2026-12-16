@@ -87,6 +87,15 @@ router.delete("/students/:studentId",async(req,res,next)=>{
  }catch(e){next(e);}
 });
 
+// Super Admin only: directory and profile photo management for Admin and Teacher accounts.
+router.get("/directory",async(req,res,next)=>{
+ if(req.user.role!=="super_admin")return res.status(403).json({success:false,message:"Super Admin access required."});
+ try{
+  const r=await pool.query("SELECT id,full_name,user_id,email,role,status,(profile_photo_key IS NOT NULL) AS has_photo FROM users WHERE role IN ('admin','teacher') ORDER BY role,full_name");
+  res.set("Cache-Control","no-store");res.json({success:true,users:r.rows});
+ }catch(e){next(e);}
+});
+
 // Super Admin only: read/update/remove Admin and Teacher profile photos.
 router.get("/users/:userId",async(req,res,next)=>{
  if(req.user.role!=="super_admin")return res.status(403).json({success:false,message:"Super Admin access required."});
