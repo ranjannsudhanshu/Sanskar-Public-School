@@ -60,6 +60,7 @@ router.delete("/me",async(req,res,next)=>{
 // Admin/Super Admin may view student photos; only these roles can upload/remove them.
 router.get("/students/:studentId",async(req,res,next)=>{
  if(!["super_admin","admin"].includes(req.user.role))return res.status(403).json({success:false,message:"Access denied."});
+ if(req.user.role==="admin"){const p=await pool.query("SELECT granted FROM admin_permissions WHERE user_id=$1 AND permission_key='students.view'",[req.user.id]);if(!p.rows[0]?.granted)return res.status(403).json({success:false,message:"Student view permission required."});}
  const r=await pool.query("SELECT user_id FROM students WHERE id=$1",[req.params.studentId]);
  if(!r.rows.length)return res.status(404).json({success:false,message:"Student not found."});
  sendPhoto(r.rows[0].user_id,res,next);
