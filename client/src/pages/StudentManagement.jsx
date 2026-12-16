@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   GraduationCap, UserPlus, RefreshCw, Copy, CheckCircle2, AlertCircle,
-  Eye, Search, X, CalendarCheck, Wallet, Award, UserRound, FileText
+  Eye, Search, X, CalendarCheck, Wallet, Award, UserRound, FileText, Camera, Upload
 } from "lucide-react";
 import api from "../lib/api";
+import PrivatePhoto from "../components/PrivatePhoto";
 import "./AccountManagement.css";
 
 const emptyForm = {
@@ -29,6 +30,7 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
   const [selected,setSelected]=useState(null);
   const [profileLoading,setProfileLoading]=useState(false);
   const [editingId,setEditingId]=useState(null);
+  const [recordView,setRecordView]=useState("active");
 
   const load=async()=>{
     setLoading(true);setError("");
@@ -47,6 +49,23 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
     return students.filter(s=>[s.full_name,s.admission_number,s.login_id,s.email,s.class_name,s.guardian_name].some(v=>String(v||"").toLowerCase().includes(q)));
   },[students,search]);
 
+  const filteredStudents=useMemo(()=>visibleStudents.filter(s=>recordView==="active"?s.status==="active":s.status!=="active"),[visibleStudents,recordView]);
+  const groupedStudents=useMemo(()=>filteredStudents.reduce((groups,student)=>{
+    const key=[student.class_name||"Class Not Assigned",student.section_name||"Section Not Assigned"].join(" / ");
+    (groups[key] ||= []).push(student);return groups;
+  },{}),[filteredStudents]);
+  const uploadStudentPhoto=async(student,file)=>{
+    if(!file)return;
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){setError("Choose a JPG, PNG or WebP photo up to 5 MB.");return;}
+    setError("");setNotice("");
+    try{await api.post(`/profile-photos/students/${student.id}`,file,{headers:{"Content-Type":file.type}});setNotice(`Photo updated for ${student.full_name}.`);await load();}
+    catch(e){setError(e.response?.data?.message||"Could not upload student photo.");}
+  };
+  const removeStudentPhoto=async(student)=>{
+    if(!window.confirm(`Remove ${student.full_name}'s photo?`))return;
+    try{await api.delete(`/profile-photos/students/${student.id}`);setNotice("Student photo removed.");await load();}
+    catch(e){setError(e.response?.data?.message||"Could not remove student photo.");}
+  };
   const create=async(e)=>{
     e.preventDefault();setSaving(true);setError("");setNotice("");setCredentials(null);
     try{
@@ -122,21 +141,34 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
       <button className="account-secondary" onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button>
     </div>
     <div className="student-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by name, admission no., login ID, email or class..."/></div>
-    {loading?<p className="account-muted">Loading students...</p>:visibleStudents.length===0?<p className="account-empty">No matching student records found.</p>:
-      <div className="account-table-wrap"><table className="account-table"><thead><tr>
-        <th>Admission No.</th><th>Student Name</th><th>Login ID</th><th>Class / Section</th><th>Guardian Phone</th><th>Admission Date</th><th>Status</th><th>Profile</th>
-      </tr></thead><tbody>{visibleStudents.map(s=><tr key={s.id}>
-        <td>{s.admission_number}</td><td><strong>{s.full_name}</strong></td><td>{s.login_id}</td>
-        <td>{[s.class_name,s.section_name].filter(Boolean).join(" / ")||"Not assigned"}</td>
-        <td>{s.guardian_phone||"—"}</td><td>{date(s.admission_date)}</td>
-        <td><span className={`account-status ${s.status}`}>{s.status}</span></td>
-        <td><div className="student-row-actions">{canManage&&<><button className="account-secondary student-view-button" onClick={()=>{setForm({full_name:s.full_name||"",email:s.email||"",phone:s.phone||"",admission_number:s.admission_number||"",roll_number:s.roll_number||"",date_of_birth:s.date_of_birth?.slice(0,10)||"",gender:s.gender||"",address:s.address||"",guardian_name:s.guardian_name||"",guardian_phone:s.guardian_phone||"",class_id:s.class_id||"",section_id:s.section_id||"",admission_date:s.admission_date?.slice(0,10)||""});setEditingId(s.id);setOpen(true);setCredentials(null);window.scrollTo({top:0,behavior:"smooth"});}}><UserRound size={15}/> Edit</button><button className="account-secondary student-view-button" onClick={async()=>{if(window.confirm(s.status==="active"?"Deactivate this student account? The record and fee history will be retained.":"Reactivate this student account?")){try{await api.patch(`/students/${s.id}/status`,{status:s.status==="active"?"inactive":"active"});setNotice(s.status==="active"?"Student account deactivated.":"Student account reactivated.");await load();}catch(e){setError(e.response?.data?.message||"Could not deactivate student.");}}}}><X size={15}/> {s.status==="active"?"Deactivate":"Reactivate"}</button></>}<button className="account-secondary student-view-button" onClick={()=>viewProfile(s)}><Eye size={15}/> View</button></div></td>
-      </tr>)}</tbody></table></div>
+    <div className="student-record-switch">
+      <button className={recordView==="active"?"selected":""} onClick={()=>setRecordView("active")}>Active Students ({students.filter(s=>s.status==="active").length})</button>
+      <button className={recordView==="inactive"?"selected":""} onClick={()=>setRecordView("inactive")}>Inactive / Transferred ({students.filter(s=>s.status!=="active").length})</button>
+    </div>
+    {loading?<p className="account-muted">Loading students...</p>:filteredStudents.length===0?<p className="account-empty">{recordView==="active"?"No active students found.":"No inactive or transferred students found."}</p>:
+      <div className="student-class-groups">{Object.entries(groupedStudents).map(([classLabel,group])=><section className="student-class-group" key={classLabel}>
+        <header><h3>{classLabel}</h3><span>{group.length} student{group.length===1?"":"s"}</span></header>
+        <div className="account-table-wrap"><table className="account-table"><thead><tr>
+          <th>Photo</th><th>Admission No.</th><th>Student Name</th><th>Login ID</th><th>Guardian Phone</th><th>Admission Date</th><th>Status</th><th>Actions</th>
+        </tr></thead><tbody>{group.map(s=><tr key={s.id}>
+          <td><PrivatePhoto endpoint={s.has_photo?`/profile-photos/students/${s.id}`:null} name={s.full_name}/></td>
+          <td>{s.admission_number}</td><td><strong>{s.full_name}</strong></td><td>{s.login_id}</td>
+          <td>{s.guardian_phone||"—"}</td><td>{date(s.admission_date)}</td>
+          <td><span className={`account-status ${s.status}`}>{s.status}</span></td>
+          <td><div className="student-row-actions">
+            <label className="account-secondary student-view-button student-photo-upload"><Camera size={15}/>{s.has_photo?"Change Photo":"Add Photo"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>uploadStudentPhoto(s,e.target.files?.[0])}/></label>
+            {s.has_photo&&<button className="account-secondary student-view-button" onClick={()=>removeStudentPhoto(s)}>Remove Photo</button>}
+            {canManage&&<><button className="account-secondary student-view-button" onClick={()=>{setForm({full_name:s.full_name||"",email:s.email||"",phone:s.phone||"",admission_number:s.admission_number||"",roll_number:s.roll_number||"",date_of_birth:s.date_of_birth?.slice(0,10)||"",gender:s.gender||"",address:s.address||"",guardian_name:s.guardian_name||"",guardian_phone:s.guardian_phone||"",class_id:s.class_id||"",section_id:s.section_id||"",admission_date:s.admission_date?.slice(0,10)||""});setEditingId(s.id);setOpen(true);setCredentials(null);window.scrollTo({top:0,behavior:"smooth"});}}><UserRound size={15}/> Edit</button>
+            <button className="account-secondary student-view-button" onClick={async()=>{if(window.confirm(s.status==="active"?"Deactivate this student account? The record and fee history will be retained.":"Reactivate this student account?")){try{await api.patch(`/students/${s.id}/status`,{status:s.status==="active"?"inactive":"active"});setNotice(s.status==="active"?"Student account deactivated.":"Student account reactivated.");await load();}catch(e){setError(e.response?.data?.message||"Could not update student status.");}}}}><X size={15}/> {s.status==="active"?"Deactivate":"Reactivate"}</button></>}
+            <button className="account-secondary student-view-button" onClick={()=>viewProfile(s)}><Eye size={15}/> View</button>
+          </div></td>
+        </tr>)}</tbody></table></div>
+      </section>)}</div>
     }
 
     {selected&&<div className="student-profile-backdrop" onClick={()=>setSelected(null)}>
       <section className="student-profile-modal" onClick={e=>e.stopPropagation()}>
-        <header><div><span className="dash-eyebrow">STUDENT COMPLETE RECORD</span><h2>{selected.student?.full_name||selected.student?.full_name||"Student Profile"}</h2><p>Admission No. {selected.student?.admission_number||"—"}</p></div><button className="student-close" onClick={()=>setSelected(null)} aria-label="Close profile"><X/></button></header>
+        <header><div className="student-profile-heading"><PrivatePhoto endpoint={selected.student?.has_photo?`/profile-photos/students/${selected.student.id}`:null} name={selected.student?.full_name||"Student"}/><div><span className="dash-eyebrow">STUDENT COMPLETE RECORD</span><h2>{selected.student?.full_name||"Student Profile"}</h2><p>Admission No. {selected.student?.admission_number||"—"}</p></div></div><button className="student-close" onClick={()=>setSelected(null)} aria-label="Close profile"><X/></button></header>
         {profileLoading||selected.loading?<p className="account-muted">Loading complete student profile...</p>:selected.student&&<>
           <div className="student-profile-grid">
             <article><UserRound/><span>Personal & Contact</span><strong>{selected.student.full_name}</strong><small>Email: {selected.student.email||"—"}</small><small>Phone: {selected.student.phone||"—"}</small><small>Date of birth: {date(selected.student.date_of_birth)}</small><small>Gender: {selected.student.gender||"—"}</small><small>Address: {selected.student.address||"Not provided"}</small></article>
