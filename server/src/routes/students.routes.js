@@ -127,18 +127,12 @@ router.get("/me/attendance", requireRole("student"), requirePasswordChanged, asy
     const to=typeof req.query.to==="string"?req.query.to:today;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^[\d]{4}-\d{2}-\d{2}$/.test(to)||from>to)
       return res.status(400).json({success:false,message:"Select a valid attendance date range"});
-    const [records,timingResult]=await Promise.all([
+    const [records,workingDates]=await Promise.all([
       pool.query("SELECT attendance_date,status,remarks FROM attendance WHERE student_id=$1 AND attendance_date BETWEEN $2::date AND $3::date ORDER BY attendance_date",[studentId,from,to]),
-      pool.query("SELECT setting_value FROM school_settings WHERE setting_key='school_timing' LIMIT 1")
+      pool.query("SELECT COUNT(DISTINCT attendance_date)::int AS total FROM attendance WHERE attendance_date BETWEEN $1::date AND $2::date",[from,to])
     ]);
-    const timing=timingResult.rows[0]?.setting_value||{};
-    const workingDays=Array.isArray(timing.working_days)&&timing.working_days.length?timing.working_days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-    const workingSet=new Set(workingDays);
-    let totalWorkingDays=0;
-    for(let d=new Date(`${from}T12:00:00`);d<=new Date(`${to}T12:00:00`);d.setDate(d.getDate()+1)){
-      if(workingSet.has(d.toLocaleDateString("en-US",{weekday:"long"})))totalWorkingDays++;
-    }
-    const rows=records.rows.filter(r=>workingSet.has(new Date(String(r.attendance_date).slice(0,10)+"T12:00:00").toLocaleDateString("en-US",{weekday:"long"})));
+    const totalWorkingDays=workingDates.rows[0]?.total||0;
+    const rows=records.rows;
     const present=rows.filter(r=>r.status==="present").length;
     const absent=rows.filter(r=>r.status==="absent").length;
     const late=rows.filter(r=>r.status==="late").length;
@@ -150,7 +144,7 @@ router.get("/me/attendance", requireRole("student"), requirePasswordChanged, asy
       attendance_percentage:marked?Number((100*(present+late)/marked).toFixed(1)):0
     };
     res.set("Cache-Control","no-store");
-    res.json({success:true,range:{from,to},working_days:workingDays,attendance:{summary,records:rows}});
+    res.json({success:true,range:{from,to},attendance:{summary,records:rows}});
   }catch(error){next(error);}
 });
 
