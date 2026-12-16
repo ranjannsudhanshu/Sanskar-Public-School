@@ -319,6 +319,13 @@ return (
               <div><Trophy /> Encouragement for every talent</div>
             </div>
 
+            <div className="school-identity-card" aria-label="Official school details">
+              <div><span>School Registration No.</span><strong>SSA/GPJ324</strong></div>
+              <div><span>UDISE Code</span><strong>10150300703</strong></div>
+              <div><span>Board</span><strong>CBSE</strong></div>
+              <div><span>Medium of Instruction</span><strong>English Medium</strong></div>
+            </div>
+
             <a href="#academics" className="text-link">
               Explore Our School <ArrowRight size={17} />
             </a>
@@ -598,6 +605,13 @@ return (
             <a href="#academics">Nursery – Class VIII</a>
             <a href="#admission-enquiry">Admissions</a>
             <a href="#contact">School Enquiry</a>
+          </div>
+
+          <div className="footer-links footer-school-details">
+            <h3>School Details</h3>
+            <p>Registration: SSA/GPJ324</p>
+            <p>UDISE: 10150300703</p>
+            <p>CBSE · English Medium</p>
           </div>
 
           <div className="footer-links">
