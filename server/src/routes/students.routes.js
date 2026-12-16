@@ -138,7 +138,7 @@ router.get("/me/attendance", requireRole("student"), requirePasswordChanged, asy
     for(let d=new Date(`${from}T12:00:00`);d<=new Date(`${to}T12:00:00`);d.setDate(d.getDate()+1)){
       if(workingSet.has(d.toLocaleDateString("en-US",{weekday:"long"})))totalWorkingDays++;
     }
-    const rows=records.rows;
+    const rows=records.rows.filter(r=>workingSet.has(new Date(String(r.attendance_date).slice(0,10)+"T12:00:00").toLocaleDateString("en-US",{weekday:"long"})));
     const present=rows.filter(r=>r.status==="present").length;
     const absent=rows.filter(r=>r.status==="absent").length;
     const late=rows.filter(r=>r.status==="late").length;
