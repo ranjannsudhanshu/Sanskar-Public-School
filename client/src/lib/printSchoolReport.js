@@ -29,9 +29,9 @@ export function printSchoolReport(title, bodyHtml) {
   .summary>div{border:1px solid #536273;padding:8px 10px;min-width:120px;flex:1}
   .summary span{display:block;font-size:10px;color:#4b5563;margin-bottom:4px}
   .summary strong{font-size:14px}
-  table.report-table{width:100%;border-collapse:collapse;margin:12px 0}
-  .report-table th,.report-table td{border:1px solid #536273;padding:7px 8px;text-align:left;font-size:11px}
-  .report-table th{background:#eef1f4;font-weight:700}
+  table{width:100%;border-collapse:collapse;margin:12px 0}
+  th,td{border:1px solid #536273;padding:7px 8px;text-align:left;font-size:11px}
+  th{background:#eef1f4;font-weight:700}
   .report-notes{margin-top:12px;font-size:10px;line-height:1.5}
   .signatures{display:flex;justify-content:space-between;gap:30px;margin:58px 8px 8px}
   .signatures span{border-top:1px solid #333;width:190px;text-align:center;padding-top:7px;font-size:11px}
