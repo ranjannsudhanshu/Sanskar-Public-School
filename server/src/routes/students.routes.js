@@ -109,7 +109,7 @@ router.get("/me/records", requireRole("student"), requirePasswordChanged, async 
       pool.query("SELECT COALESCE(SUM(total_amount),0) AS total_fees,COALESCE(SUM(paid_amount),0) AS paid_fees,COALESCE(SUM(total_amount-paid_amount),0) AS pending_fees,COUNT(*) FILTER (WHERE status IN ('pending','partial'))::int AS pending_invoices FROM fee_invoices WHERE student_id=$1 AND status <> 'cancelled'",[studentId]),
       pool.query("SELECT id,invoice_number,total_amount,paid_amount,(total_amount-paid_amount) AS balance_amount,due_date,status,created_at FROM fee_invoices WHERE student_id=$1 AND status <> 'cancelled' ORDER BY created_at DESC",[studentId]),
       pool.query("SELECT p.id,p.amount,p.payment_method,p.transaction_reference,p.receipt_number,p.payment_date,p.notes,i.invoice_number FROM fee_payments p JOIN fee_invoices i ON i.id=p.invoice_id WHERE p.student_id=$1 ORDER BY p.payment_date DESC LIMIT 100",[studentId]),
-      pool.query("SELECT r.id,r.subject,r.maximum_marks,r.obtained_marks,r.remarks,e.name AS examination_name,e.academic_year,e.exam_date,ROUND(100.0*r.obtained_marks/NULLIF(r.maximum_marks,0),1) AS percentage FROM results r JOIN examinations e ON e.id=r.examination_id WHERE r.student_id=$1 ORDER BY e.exam_date DESC NULLS LAST,e.created_at DESC,r.subject",[studentId])
+      pool.query("SELECT r.id,e.id AS examination_id,r.subject,r.maximum_marks,r.obtained_marks,r.remarks,e.name AS examination_name,e.academic_year,e.exam_date,ROUND(100.0*r.obtained_marks/NULLIF(r.maximum_marks,0),1) AS percentage FROM results r JOIN examinations e ON e.id=r.examination_id WHERE r.student_id=$1 ORDER BY e.exam_date DESC NULLS LAST,e.created_at DESC,r.subject",[studentId])
     ]);
     res.set("Cache-Control","no-store");
     res.json({success:true,records:{fees:{summary:summary.rows[0],invoices:invoices.rows,payments:payments.rows},results:results.rows}});
@@ -119,25 +119,39 @@ router.get("/me/records", requireRole("student"), requirePasswordChanged, async 
 // STUDENT: VIEW ONLY THEIR OWN ATTENDANCE HISTORY
 router.get("/me/attendance", requireRole("student"), requirePasswordChanged, async (req,res,next)=>{
   try {
-    const own = await pool.query("SELECT id FROM students WHERE user_id=$1 LIMIT 1",[req.user.id]);
-    if (!own.rows.length) return res.status(404).json({success:false,message:"Student profile not found"});
-    const studentId = own.rows[0].id;
-    const [summary, records] = await Promise.all([
-      pool.query(`SELECT
-        COUNT(*)::int AS total_days,
-        COUNT(*) FILTER (WHERE status='present')::int AS present_days,
-        COUNT(*) FILTER (WHERE status='absent')::int AS absent_days,
-        COUNT(*) FILTER (WHERE status='late')::int AS late_days,
-        COUNT(*) FILTER (WHERE status='leave')::int AS leave_days,
-        COALESCE(ROUND(100.0 * COUNT(*) FILTER (WHERE status IN ('present','late')) / NULLIF(COUNT(*),0),1),0) AS attendance_percentage
-        FROM attendance WHERE student_id=$1`,[studentId]),
-      pool.query(`SELECT attendance_date,status,remarks
-        FROM attendance WHERE student_id=$1
-        ORDER BY attendance_date DESC LIMIT 120`,[studentId])
+    const own=await pool.query("SELECT id FROM students WHERE user_id=$1 LIMIT 1",[req.user.id]);
+    if(!own.rows.length)return res.status(404).json({success:false,message:"Student profile not found"});
+    const studentId=own.rows[0].id;
+    const today=new Date().toISOString().slice(0,10);
+    const from=typeof req.query.from==="string"?req.query.from:`${today.slice(0,4)}-01-01`;
+    const to=typeof req.query.to==="string"?req.query.to:today;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^[\d]{4}-\d{2}-\d{2}$/.test(to)||from>to)
+      return res.status(400).json({success:false,message:"Select a valid attendance date range"});
+    const [records,timingResult]=await Promise.all([
+      pool.query("SELECT attendance_date,status,remarks FROM attendance WHERE student_id=$1 AND attendance_date BETWEEN $2::date AND $3::date ORDER BY attendance_date",[studentId,from,to]),
+      pool.query("SELECT setting_value FROM school_settings WHERE setting_key='school_timing' LIMIT 1")
     ]);
+    const timing=timingResult.rows[0]?.setting_value||{};
+    const workingDays=Array.isArray(timing.working_days)&&timing.working_days.length?timing.working_days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    const workingSet=new Set(workingDays);
+    let totalWorkingDays=0;
+    for(let d=new Date(`${from}T12:00:00`);d<=new Date(`${to}T12:00:00`);d.setDate(d.getDate()+1)){
+      if(workingSet.has(d.toLocaleDateString("en-US",{weekday:"long"})))totalWorkingDays++;
+    }
+    const rows=records.rows;
+    const present=rows.filter(r=>r.status==="present").length;
+    const absent=rows.filter(r=>r.status==="absent").length;
+    const late=rows.filter(r=>r.status==="late").length;
+    const leave=rows.filter(r=>r.status==="leave").length;
+    const marked=rows.length;
+    const summary={
+      total_days:marked,present_days:present,absent_days:absent,late_days:late,leave_days:leave,
+      total_working_days:totalWorkingDays,unmarked_working_days:Math.max(0,totalWorkingDays-marked),
+      attendance_percentage:marked?Number((100*(present+late)/marked).toFixed(1)):0
+    };
     res.set("Cache-Control","no-store");
-    res.json({success:true,attendance:{summary:summary.rows[0],records:records.rows}});
-  } catch(error) { next(error); }
+    res.json({success:true,range:{from,to},working_days:workingDays,attendance:{summary,records:rows}});
+  }catch(error){next(error);}
 });
 
 // STUDENT: VIEW ONLY THEIR OWN CLASS / SECTION TIMETABLE
