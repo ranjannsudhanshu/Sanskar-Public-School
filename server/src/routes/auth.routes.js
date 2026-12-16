@@ -133,14 +133,6 @@ router.post("/login", loginLimiter, async (req, res, next) => {
       });
     }
 
-    if (user.role !== selected_role) {
-      await client.query("ROLLBACK");
-      return res.status(403).json({
-        success: false,
-        message: "Selected role does not match your account.",
-      });
-    }
-
     const token = await createSession(client, user.id);
 
     await client.query("COMMIT");
