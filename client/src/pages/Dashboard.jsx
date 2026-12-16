@@ -40,6 +40,7 @@ import AdminManagement from "./AdminManagement";
 import StudentManagement from "./StudentManagement";
 import SchoolOperations from "./SchoolOperations";
 import StudentRecords from "./StudentRecords";
+import StudentReportCenter from "./StudentReportCenter";
 import ExamResultsManagement from "./ExamResultsManagement";
 import AttendanceManagement from "./AttendanceManagement";
 import Reports from "./Reports";
@@ -558,11 +559,11 @@ function Dashboard({ user, onLogout }) {
               {activeTab === "admins" && isSuperAdmin && <AdminManagement />}
               {activeTab === "profile-photos" && isSuperAdmin && <ProfilePhotos user={user} />}
               {activeTab === "fees" && (isAdmin || isSuperAdmin) && <SchoolOperations section="fees" />}
-              {activeTab === "fees" && isStudent && <StudentRecords section="fees" records={studentRecords} />}
-              {activeTab === "attendance" && isStudent && <StudentRecords section="attendance" attendance={studentAttendance} />}
+              {activeTab === "fees" && isStudent && <StudentReportCenter section="fees" records={studentRecords} student={studentProfile||{}} />}
+              {activeTab === "attendance" && isStudent && <StudentReportCenter section="attendance" attendance={studentAttendance} student={studentProfile||{}} />}
               {activeTab === "attendance" && (isAdmin || isSuperAdmin) && <AttendanceManagement />}
               {activeTab === "results" && (isAdmin || isSuperAdmin) && <ExamResultsManagement />}
-              {activeTab === "results" && isStudent && <StudentRecords section="results" records={studentRecords} />}
+              {activeTab === "results" && isStudent && <StudentReportCenter section="results" records={studentRecords} student={studentProfile||{}} />}
               {activeTab === "notices" && isStudent && <StudentRecords section="notices" notices={studentNotices} />}
               {activeTab === "timetable" && isStudent && <StudentRecords section="timetable" timetable={studentTimetable} />}
               {activeTab === "timetable" && (isAdmin || isSuperAdmin) && <SchoolOperations section="timetable" />}
