@@ -11,12 +11,9 @@ import { requireAuth } from "../middleware/auth.middleware.js";
 const router = Router();
 
 const emailSchema = z.string().trim().email().max(255);
-const roleSchema = z.enum(["super_admin", "admin", "student"]);
-
 const loginSchema = z.object({
   user_id: z.string().trim().min(3).max(60),
   password: z.string().min(1).max(128),
-  selected_role: roleSchema,
 });
 
 const otpRequestSchema = z.object({
@@ -108,7 +105,7 @@ router.post("/login", loginLimiter, async (req, res, next) => {
     });
   }
 
-  const { user_id, password, selected_role } = parsed.data;
+  const { user_id, password } = parsed.data;
   const client = await pool.connect();
 
   try {
@@ -185,214 +182,20 @@ router.post("/login", loginLimiter, async (req, res, next) => {
   }
 });
 
-// REQUEST EMAIL OTP
-router.post("/request-otp", loginLimiter, async (req, res, next) => {
-  try {
-    const parsed = otpRequestSchema.safeParse(req.body);
-
-    if (!parsed.success) {
-      return res.status(400).json({
-        success: false,
-        message: "Enter a valid email address.",
-      });
-    }
-
-    const email = parsed.data.email.toLowerCase();
-
-    const userResult = await pool.query(
-      `SELECT id FROM users
-       WHERE LOWER(email) = $1
-         AND status = 'active'
-       LIMIT 1`,
-      [email]
-    );
-
-    if (!userResult.rows.length) {
-      return res.json({
-        success: true,
-        message: "If the account is eligible, an OTP will be sent.",
-      });
-    }
-
-    const recent = await pool.query(
-      `SELECT COUNT(*)::int AS total
-       FROM auth_otps
-       WHERE email = $1
-         AND created_at > NOW() - INTERVAL '15 minutes'`,
-      [email]
-    );
-
-    if (recent.rows[0].total >= 5) {
-      return res.status(429).json({
-        success: false,
-        message: "Too many OTP requests. Try again later.",
-      });
-    }
-
-    const otp = crypto.randomInt(100000, 1000000).toString();
-    const otpHash = await bcrypt.hash(otp, 12);
-
-    await pool.query(
-      `UPDATE auth_otps
-       SET consumed_at = NOW()
-       WHERE email = $1
-         AND purpose = 'login'
-         AND consumed_at IS NULL`,
-      [email]
-    );
-
-    await pool.query(
-      `INSERT INTO auth_otps
-       (email, otp_hash, purpose, expires_at)
-       VALUES ($1, $2, 'login',
-               NOW() + ($3 * INTERVAL '1 minute'))`,
-      [email, otpHash, otpMinutes]
-    );
-
-    try {
-      await sendOtpEmail(email, otp);
-    } catch (mailError) {
-      await pool.query(
-        `UPDATE auth_otps
-         SET consumed_at = NOW()
-         WHERE email = $1
-           AND purpose = 'login'
-           AND consumed_at IS NULL`,
-        [email]
-      );
-
-      if (mailError.message === "EMAIL_SERVICE_NOT_CONFIGURED") {
-        return res.status(503).json({
-          success: false,
-          message: "Email service is not configured.",
-        });
-      }
-
-      throw mailError;
-    }
-
-    return res.json({
-      success: true,
-      message: `OTP sent successfully. It expires in ${otpMinutes} minutes.`,
-    });
-  } catch (error) {
-    next(error);
-  }
+// Email OTP login is intentionally disabled. Authentication requires the
+// account's User ID and password; role is always taken from the database.
+router.post("/request-otp", (req, res) => {
+  return res.status(410).json({
+    success: false,
+    message: "Email OTP login is disabled. Sign in with your school User ID and password.",
+  });
 });
 
-// VERIFY EMAIL OTP
-router.post("/verify-otp", loginLimiter, async (req, res, next) => {
-  const parsed = otpSchema.safeParse(req.body);
-
-  if (!parsed.success) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid email, OTP or role.",
-    });
-  }
-
-  const { otp, selected_role } = parsed.data;
-  const email = parsed.data.email.toLowerCase();
-  const client = await pool.connect();
-
-  try {
-    await client.query("BEGIN");
-
-    const otpResult = await client.query(
-      `SELECT id, otp_hash, attempts
-       FROM auth_otps
-       WHERE email = $1
-         AND purpose = 'login'
-         AND consumed_at IS NULL
-         AND expires_at > NOW()
-         AND attempts < $2
-       ORDER BY created_at DESC
-       LIMIT 1
-       FOR UPDATE`,
-      [email, maxAttempts]
-    );
-
-    if (!otpResult.rows.length) {
-      await client.query("ROLLBACK");
-      return res.status(400).json({
-        success: false,
-        message: "OTP invalid or expired. Request a new OTP.",
-      });
-    }
-
-    const otpRecord = otpResult.rows[0];
-
-    await client.query(
-      `UPDATE auth_otps
-       SET attempts = attempts + 1
-       WHERE id = $1`,
-      [otpRecord.id]
-    );
-
-    const valid = await bcrypt.compare(otp, otpRecord.otp_hash);
-
-    if (!valid) {
-      await client.query("COMMIT");
-      return res.status(400).json({
-        success: false,
-        message: "Incorrect OTP.",
-      });
-    }
-
-    const userResult = await client.query(
-      `SELECT id, user_id, full_name, email, role, status,
-              must_change_password
-       FROM users
-       WHERE LOWER(email) = $1
-       FOR UPDATE`,
-      [email]
-    );
-
-    if (
-      !userResult.rows.length ||
-      userResult.rows[0].status !== "active"
-    ) {
-      await client.query("ROLLBACK");
-      return res.status(403).json({
-        success: false,
-        message: "Account is not active.",
-      });
-    }
-
-    const user = userResult.rows[0];
-
-    if (user.role !== selected_role) {
-      await client.query("ROLLBACK");
-      return res.status(403).json({
-        success: false,
-        message: "Selected role does not match your account.",
-      });
-    }
-
-    await client.query(
-      `UPDATE auth_otps
-       SET consumed_at = NOW()
-       WHERE id = $1`,
-      [otpRecord.id]
-    );
-
-    const token = await createSession(client, user.id);
-
-    await client.query("COMMIT");
-
-    return res.json({
-      success: true,
-      message: "Login successful",
-      token,
-      user: publicUser(user),
-      expiresInHours: sessionHours,
-    });
-  } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
-    next(error);
-  } finally {
-    client.release();
-  }
+router.post("/verify-otp", (req, res) => {
+  return res.status(410).json({
+    success: false,
+    message: "Email OTP login is disabled. Sign in with your school User ID and password.",
+  });
 });
 
 // CHANGE TEMPORARY PASSWORD
