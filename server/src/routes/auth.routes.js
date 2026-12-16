@@ -95,10 +95,6 @@ async function issueRecoveryOtp(email, purpose) {
   }
 }
 
-async function createRecoveryLimiterResponse(res) {
-  return res.status(429).json({ success: false, message: "Too many recovery attempts. Please try again later." });
-}
-
 // USER ID + PASSWORD LOGIN
 router.post("/login", loginLimiter, async (req, res, next) => {
   const parsed = loginSchema.safeParse(req.body);
@@ -146,7 +142,7 @@ router.post("/forgot-user-id/request", recoveryLimiter, async (req, res, next) =
     return res.json({ success: true, message: "If an active account uses this email, a verification code has been sent." });
   } catch (error) {
     if (error.message === "RECOVERY_EMAIL_FAILED") {
-      return res.status(503).json({ success: false, message: "Email delivery is temporarily unavailable. Please contact the school office." });
+      return res.json({ success: true, message: "If an active account uses this email, a verification code has been sent. If it does not arrive, contact the school office." });
     }
     next(error);
   }
@@ -183,8 +179,14 @@ router.post("/forgot-user-id/verify", recoveryLimiter, async (req, res, next) =>
     );
     await client.query("UPDATE auth_otps SET consumed_at = NOW() WHERE id = $1", [record.id]);
     await client.query("COMMIT");
-    if (account.rows[0]?.user_id) await sendUserIdRecoveryEmail(email, account.rows[0].user_id);
-    return res.json({ success: true, message: "If an active account matches, its User ID has been sent to the registered email." });
+    if (account.rows[0]?.user_id) {
+      try {
+        await sendUserIdRecoveryEmail(email, account.rows[0].user_id);
+      } catch (mailError) {
+        console.error("User ID recovery email delivery failed:", mailError.message);
+      }
+    }
+    return res.json({ success: true, message: "If an active account matches, its User ID has been sent to the registered email. If it does not arrive, contact the school office." });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     next(error);
