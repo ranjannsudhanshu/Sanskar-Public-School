@@ -5,41 +5,19 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { rateLimit } from "express-rate-limit";
 import pool from "../config/db.js";
-import { sendOtpEmail } from "../services/email.service.js";
 import { requireAuth } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
-const emailSchema = z.string().trim().email().max(255);
 const loginSchema = z.object({
   user_id: z.string().trim().min(3).max(60),
   password: z.string().min(1).max(128),
-});
-
-const otpRequestSchema = z.object({
-  email: emailSchema,
-});
-
-const otpSchema = z.object({
-  email: emailSchema,
-  otp: z.string().regex(/^\d{6}$/),
-  selected_role: roleSchema,
 });
 
 const passwordSchema = z.object({
   current_password: z.string().min(1).max(128),
   new_password: z.string().min(12).max(128),
 });
-
-const otpMinutes = Math.min(
-  5,
-  Math.max(1, Number(process.env.OTP_EXPIRES_MINUTES) || 5)
-);
-
-const maxAttempts = Math.min(
-  5,
-  Math.max(1, Number(process.env.OTP_MAX_ATTEMPTS) || 5)
-);
 
 const sessionHours = Math.min(
   24,
