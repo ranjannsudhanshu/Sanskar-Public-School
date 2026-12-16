@@ -141,7 +141,7 @@ router.get("/me/attendance", requireRole("student"), requirePasswordChanged, asy
     const summary={
       total_days:marked,present_days:present,absent_days:absent,late_days:late,leave_days:leave,
       total_working_days:totalWorkingDays,unmarked_working_days:Math.max(0,totalWorkingDays-marked),
-      attendance_percentage:marked?Number((100*(present+late)/marked).toFixed(1)):0
+      attendance_percentage:totalWorkingDays?Number((100*(present+late)/totalWorkingDays).toFixed(1)):0
     };
     res.set("Cache-Control","no-store");
     res.json({success:true,range:{from,to},attendance:{summary,records:rows}});
