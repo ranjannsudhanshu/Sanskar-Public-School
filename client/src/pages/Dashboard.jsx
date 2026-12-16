@@ -100,10 +100,6 @@ function Dashboard({ user, onLogout }) {
     navigation.push({ id: "teacher-workspace", label: "Teacher Workspace", icon: BookOpen });
   }
 
-  if (isTeacher) {
-    navigation.push({ id: "teacher-workspace", label: "Teacher Workspace", icon: BookOpen });
-  }
-
   if (isStudent) {
         const [profileResponse, recordsResponse] = await Promise.all([api.get("/students/me"), api.get("/students/me/records")]);
         const data = profileResponse.data;
@@ -160,9 +156,9 @@ function Dashboard({ user, onLogout }) {
     return () => { active = false; };
   }, []);
 
-  const navigation = [
-    { id: "overview", label: "Overview", icon: LayoutDashboard }
-  ];
+  const navigation = isTeacher
+    ? [{ id: "teacher-workspace", label: "Teacher Workspace", icon: BookOpen }]
+    : [{ id: "overview", label: "Overview", icon: LayoutDashboard }];
 
   if (isSuperAdmin) {
     navigation.push(
