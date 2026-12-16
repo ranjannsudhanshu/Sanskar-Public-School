@@ -236,7 +236,7 @@ const resultSchema=z.object({
 router.get("/results",requirePermission("results.manage"),async(req,res,next)=>{
  try {
   const [marks,students]=await Promise.all([
-   pool.query("SELECT r.id,r.student_id,r.examination_id,r.subject,r.maximum_marks,r.obtained_marks,r.remarks,e.name AS examination_name,e.academic_year,e.exam_date,u.full_name,s.admission_number,ROUND(100.0*r.obtained_marks/NULLIF(r.maximum_marks,0),1) AS percentage FROM results r JOIN examinations e ON e.id=r.examination_id JOIN students s ON s.id=r.student_id JOIN users u ON u.id=s.user_id ORDER BY e.exam_date DESC NULLS LAST,e.created_at DESC,u.full_name,r.subject LIMIT 500"),
+   pool.query("SELECT r.id,r.student_id,r.examination_id,r.subject,r.maximum_marks,r.obtained_marks,r.remarks,e.name AS examination_name,e.academic_year,e.exam_date,u.full_name,s.admission_number,s.roll_number,s.guardian_name,c.name AS class_name,sec.name AS section_name,ROUND(100.0*r.obtained_marks/NULLIF(r.maximum_marks,0),1) AS percentage FROM results r JOIN examinations e ON e.id=r.examination_id JOIN students s ON s.id=r.student_id JOIN users u ON u.id=s.user_id LEFT JOIN classes c ON c.id=s.class_id LEFT JOIN sections sec ON sec.id=s.section_id ORDER BY e.exam_date DESC NULLS LAST,e.created_at DESC,u.full_name,r.subject LIMIT 500"),
    pool.query("SELECT s.id,s.admission_number,u.full_name,c.name AS class_name FROM students s JOIN users u ON u.id=s.user_id LEFT JOIN classes c ON c.id=s.class_id WHERE s.status='active' ORDER BY u.full_name")
   ]);
   res.json({success:true,results:marks.rows,students:students.rows});
