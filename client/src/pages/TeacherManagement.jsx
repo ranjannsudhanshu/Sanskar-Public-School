@@ -17,18 +17,19 @@ function TeacherPhoto({userId,hasPhoto,name}){
 
 export default function TeacherManagement(){
  const [teachers,setTeachers]=useState([]),[classes,setClasses]=useState([]),[sections,setSections]=useState([]);
- const [form,setForm]=useState(empty),[photo,setPhoto]=useState(null),[assign,setAssign]=useState({}),[credentials,setCredentials]=useState(null);
+ const [form,setForm]=useState(empty),[photo,setPhoto]=useState(null),[initialAssignments,setInitialAssignments]=useState([{class_id:"",section_id:"",subject:""}]),[assign,setAssign]=useState({}),[credentials,setCredentials]=useState(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
  const load=async()=>{setError("");try{const [t,c]=await Promise.all([api.get("/teachers"),api.get("/teachers/classes")]);setTeachers(t.data.teachers||[]);setClasses(c.data.classes||[]);setSections(c.data.sections||[]);}catch(e){setError(e.response?.data?.message||"Teacher information could not be loaded. Check teachers.view permission.");}};
  useEffect(()=>{load();},[]);
  const create=async e=>{e.preventDefault();setBusy(true);setError("");setMessage("");setCredentials(null);try{
-  const assignments=form.class_id?[{class_id:form.class_id,section_id:form.section_id||null,subject:form.assignment_subject.trim()}]:[];
-  if(form.class_id&&!form.assignment_subject.trim()){setError("Enter the subject for the selected class.");setBusy(false);return;}
+  const assignments=initialAssignments.filter(a=>a.class_id||a.section_id||a.subject.trim());
+  if(assignments.some(a=>!a.class_id||!a.subject.trim())){setError("For every assignment, select a class and enter its subject. Remove unused rows.");setBusy(false);return;}
+  if(assignments.length>20){setError("A teacher can have at most 20 initial assignments.");setBusy(false);return;}
   const payload={full_name:form.full_name,email:form.email,phone:form.phone,qualification:form.qualification,subject:form.subject,joining_date:form.joining_date,assignments};
   const r=await api.post("/teachers",payload);setCredentials(r.data.credentials);
   if(photo){try{await api.post(`/profile-photos/users/${r.data.teacher.id}`,photo,{headers:{"Content-Type":photo.type},timeout:60000});setMessage("Teacher account, class assignment and profile photo saved.");}catch(photoError){setMessage("Teacher account created, but photo upload failed. Upload it from the teacher card below.");}}
   else setMessage("Teacher login created. Save the temporary password now.");
-  setForm(empty);setPhoto(null);await load();
+  setForm(empty);setPhoto(null);setInitialAssignments([{class_id:"",section_id:"",subject:""}]);await load();
  }catch(e){setError(e.response?.data?.message||"Teacher account could not be created.");}finally{setBusy(false);}};
  const uploadTeacherPhoto=async(t,file)=>{if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){setError("Choose a JPG, PNG or WebP image.");return;}if(file.size>5*1024*1024){setError("Teacher photo must be 5 MB or smaller.");return;}setBusy(true);setError("");try{await api.post(`/profile-photos/users/${t.user_id}`,file,{headers:{"Content-Type":file.type},timeout:60000});setMessage("Teacher profile photo updated.");await load();}catch(e){setError(e.response?.data?.message||"Teacher photo could not be uploaded.");}finally{setBusy(false);}};
  const changeAssign=(id,key,value)=>setAssign(v=>({...v,[id]:{class_id:"",section_id:"",subject:"",...(v[id]||{}),[key]:value}}));
@@ -45,9 +46,16 @@ export default function TeacherManagement(){
    <label>Qualification<input value={form.qualification} onChange={e=>setForm({...form,qualification:e.target.value})}/></label>
    <label>Primary Subject<input value={form.subject} onChange={e=>setForm({...form,subject:e.target.value})}/></label>
    <label>Joining Date<input type="date" value={form.joining_date} onChange={e=>setForm({...form,joining_date:e.target.value})}/></label>
-   <label>Assign Class<select value={form.class_id} onChange={e=>setForm({...form,class_id:e.target.value,section_id:""})}><option value="">Assign later</option>{classes.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</select></label>
-   <label>Assign Section<select value={form.section_id} disabled={!form.class_id} onChange={e=>setForm({...form,section_id:e.target.value})}><option value="">All sections</option>{sections.filter(s=>s.class_id===form.class_id).map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label>
-   <label>Assigned Subject<input value={form.assignment_subject} onChange={e=>setForm({...form,assignment_subject:e.target.value})} placeholder="e.g. Mathematics" disabled={!form.class_id}/></label>
+   <div className="teacher-initial-assignments">
+    <div className="teacher-assignment-title"><strong>Initial Class / Subject Assignments</strong><button type="button" className="teacher-secondary" onClick={()=>setInitialAssignments(v=>v.length<20?[...v,{class_id:"",section_id:"",subject:""}]:v)} disabled={initialAssignments.length>=20}><Plus size={14}/> Add another class</button></div>
+    {initialAssignments.map((a,index)=><div className="teacher-initial-assignment-row" key={index}>
+     <label>Class<select value={a.class_id} onChange={e=>setInitialAssignments(v=>v.map((item,i)=>i===index?{...item,class_id:e.target.value,section_id:""}:item))}><option value="">Select class</option>{classes.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</select></label>
+     <label>Section<select value={a.section_id} disabled={!a.class_id} onChange={e=>setInitialAssignments(v=>v.map((item,i)=>i===index?{...item,section_id:e.target.value}:item))}><option value="">All sections</option>{sections.filter(s=>s.class_id===a.class_id).map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label>
+     <label>Subject<input value={a.subject} onChange={e=>setInitialAssignments(v=>v.map((item,i)=>i===index?{...item,subject:e.target.value}:item))} placeholder="e.g. Mathematics"/></label>
+     {initialAssignments.length>1&&<button type="button" className="exam-remove-subject" onClick={()=>setInitialAssignments(v=>v.filter((_,i)=>i!==index))} aria-label="Remove assignment">×</button>}
+    </div>)}
+    <small>Assign one teacher to multiple classes, sections and subjects. You can add more assignments later.</small>
+   </div>
    <label className="teacher-photo-input">Teacher Profile Photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setPhoto(e.target.files?.[0]||null)}/><small>JPG, PNG or WebP · max 5 MB</small></label>
   </div>{photo&&<p className="teacher-photo-selected"><Camera size={15}/>{photo.name}</p>}<button className="teacher-primary" disabled={busy}><Plus size={16}/> {busy?"Please wait...":"Create Teacher Login"}</button></form>
   <div className="teacher-list-heading"><h3>Teacher Accounts</h3><span>{teachers.length} accounts</span></div>
