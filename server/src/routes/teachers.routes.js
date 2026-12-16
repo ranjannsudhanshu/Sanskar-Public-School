@@ -16,7 +16,7 @@ const assignmentSchema = z.object({
 
 async function getTeacher(userId, db = pool) {
   const result = await db.query(
-    "SELECT id,user_id,employee_number,qualification,subject,joining_date,address,status FROM teachers WHERE user_id=$1 LIMIT 1",
+    "SELECT id,user_id,employee_number,qualification,subject,joining_date,address,status FROM teachers WHERE user_id=$1 AND status='active' LIMIT 1",
     [userId]
   );
   return result.rows[0] || null;
