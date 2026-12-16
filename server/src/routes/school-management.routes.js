@@ -56,7 +56,7 @@ router.get("/attendance", requireAnyPermission("attendance.view","attendance.man
     if(classId&&!/^[0-9a-f-]{36}$/i.test(classId))return res.status(400).json({success:false,message:"Select a valid class"});
     const [classes,students,permission]=await Promise.all([
       pool.query("SELECT id,name FROM classes ORDER BY display_order,name"),
-      pool.query(`SELECT s.id,s.admission_number,s.roll_number,u.full_name,c.name AS class_name,sec.name AS section_name,
+      pool.query(`SELECT s.id,s.admission_number,s.roll_number,s.guardian_name,u.full_name,c.name AS class_name,sec.name AS section_name,
         a.status AS attendance_status,a.remarks
         FROM students s JOIN users u ON u.id=s.user_id
         LEFT JOIN classes c ON c.id=s.class_id
