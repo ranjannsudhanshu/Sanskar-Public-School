@@ -436,7 +436,7 @@ function Dashboard({ user, onLogout }) {
       <h3><UserCircle size={21} /> My Student Profile</h3>
       {studentProfile ? (
         <>
-          <div className="dash-profile-banner"><div className="dash-profile-avatar"><GraduationCap size={30}/></div><div><span>STUDENT IDENTITY</span><h2>{studentProfile.full_name || studentProfile.name}</h2><p>{studentProfile.admission_number || "Admission number pending"} · {studentProfile.student_status || "Active"}</p></div></div>
+          <div className="dash-profile-banner"><PrivatePhoto endpoint="/profile-photos/me" name={studentProfile.full_name || studentProfile.name || "Student"} className="dash-profile-avatar" /><div><span>STUDENT IDENTITY</span><h2>{studentProfile.full_name || studentProfile.name}</h2><p>{studentProfile.admission_number || "Admission number pending"} · {studentProfile.student_status || "Active"}</p></div></div>
           <h4 className="dash-profile-section-title"><GraduationCap size={18}/> Academic & Admission Information</h4>
           <div className="dash-profile-grid">
             <ProfileField label="Admission Number" value={studentProfile.admission_number} />
