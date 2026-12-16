@@ -31,6 +31,12 @@ async function uploadForUser(userId,req,res,next){
   await pool.query("INSERT INTO audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'profile_photo.updated','user',$2,$3::jsonb)",[req.user.id,userId,JSON.stringify({target_role:res.locals.targetRole||"self"})]);
   res.status(201).json({success:true,message:"Profile photo updated."});
  }catch(e){
+  const cause=e.cause||e;
+  console.error("[profile-photos] upload failed:", {
+   name:cause.name, code:cause.Code||cause.code,
+   httpStatusCode:cause.$metadata?.httpStatusCode,
+   requestId:cause.$metadata?.requestId, message:cause.message
+  });
   if(e.message?.includes("storage is not configured"))return res.status(503).json({success:false,message:"Private photo storage credentials are missing for this backend environment. Configure the Neon branch storage variables and restart the server."});
   if(e.code==="42703")return res.status(503).json({success:false,message:"Student photo database migration is missing on the connected database branch. Apply migration 002_private_profile_photos.sql to the development branch."});
   if(e.message?.includes("Private photo upload failed"))return res.status(502).json({success:false,message:"Private photo storage rejected the upload. Check that this backend uses the matching Neon branch storage credentials."});
@@ -46,6 +52,12 @@ async function sendPhoto(userId,res,next){
   res.set({"Content-Type":row.rows[0].profile_photo_type||file.contentType,"Cache-Control":"private, no-store, max-age=0","X-Content-Type-Options":"nosniff"});
   res.send(file.buffer);
  }catch(e){
+  const cause=e.cause||e;
+  console.error("[profile-photos] photo read failed:", {
+   name:cause.name, code:cause.Code||cause.code,
+   httpStatusCode:cause.$metadata?.httpStatusCode,
+   requestId:cause.$metadata?.requestId, message:cause.message
+  });
   if(e.message?.includes("storage is not configured"))return res.status(503).json({success:false,message:"Private photo storage credentials are missing for this backend environment."});
   if(e.code==="42703")return res.status(503).json({success:false,message:"Student photo database migration is missing on the connected database branch."});
   next(e);
