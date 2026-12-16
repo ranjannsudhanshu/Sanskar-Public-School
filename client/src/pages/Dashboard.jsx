@@ -96,7 +96,7 @@ function Dashboard({ user, onLogout }) {
     setError("");
 
     try {
-  if (isStudent) {
+  if (isTeacher) {\n    navigation.push({ id: "teacher-workspace", label: "Teacher Workspace", icon: BookOpen });\n  }\n\n  if (isStudent) {
         const [profileResponse, recordsResponse] = await Promise.all([api.get("/students/me"), api.get("/students/me/records")]);
         const data = profileResponse.data;
         setStudentProfile(data.student || data.profile || data.data || data);
