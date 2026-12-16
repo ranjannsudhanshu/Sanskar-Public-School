@@ -158,7 +158,7 @@ return (
           <span className="topbar-right">
             <Clock size={14} /> Monday – Saturday
             <span className="topbar-divider">|</span>
-            <Mail size={14} /> <a href="mailto:sanskarpublicschool2017@gmail.com">sanskarpublicschool2017@gmail.com</a>
+            <Mail size={14} /> <a href="mailto:sanskarpubschool2017@gmail.com">sanskarpubschool2017@gmail.com</a>
           </span>
         </div>
       </div>
@@ -555,7 +555,7 @@ return (
             <div className="contact-card">
               <div className="contact-icon"><Mail /></div>
               <h3>Email Us</h3>
-              <p><a className="contact-detail-link" href="mailto:sanskarpublicschool2017@gmail.com">sanskarpublicschool2017@gmail.com</a></p>
+              <p><a className="contact-detail-link" href="mailto:sanskarpubschool2017@gmail.com">sanskarpubschool2017@gmail.com</a></p>
             </div>
           </div>
           <AdmissionEnquiry />
