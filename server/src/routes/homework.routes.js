@@ -14,7 +14,7 @@ const FILE_TYPES=[
   "image/jpeg","image/png","image/webp","text/plain"
 ];
 const rawFile=express.raw({type:FILE_TYPES,limit:HOMEWORK_MAX_FILE_BYTES});
-const cleanName=value=>String(value||"homework-file").replace(/[\\/\\r\\n"]/g,"_").trim().slice(0,255)||"homework-file";
+const cleanName=value=>String(value||"homework-file").replaceAll("/", "_").replaceAll(String.fromCharCode(92), "_").replaceAll(String.fromCharCode(13), "_").replaceAll(String.fromCharCode(10), "_").replaceAll('"', "_").trim().slice(0,255)||"homework-file";
 
 async function teacherProfile(userId,db=pool){
   const r=await db.query("SELECT id FROM teachers WHERE user_id=$1 AND status='active' LIMIT 1",[userId]);
