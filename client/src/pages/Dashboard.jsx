@@ -300,7 +300,8 @@ function Dashboard({ user, onLogout }) {
         <div className="dash-stats">
           <StatCard title="Total Students" value={students.length} icon={GraduationCap} description="Registered student records" />
           <StatCard title="Active Students" value={students.filter(x => (x.status || "active") === "active").length} icon={UserCheck} description="Accounts currently marked active" />
-          <StatCard title="Inactive / Transferred" value={students.filter(x => ["inactive", "transferred", "suspended"].includes(x.status)).length} icon={UserX} description="Accounts needing review" />
+          <StatCard title="Inactive Students" value={students.filter(x => x.status === "inactive").length} icon={UserX} description="Deactivated student records" />
+          <StatCard title="Transferred Students" value={students.filter(x => x.status === "transferred").length} icon={UserX} description="Students marked as transferred" />
           {isSuperAdmin && <StatCard title="Total Admins" value={admins.length} icon={ShieldCheck} description="Administrator accounts" />}
           <StatCard title="Class Not Assigned" value={students.filter(x => !x.class_name).length} icon={School} description="Students without a class allocation" />
           <StatCard title="Your Access" value={isSuperAdmin ? "Super Admin" : "Admin"} icon={UserCircle} description="Your account access level" />
