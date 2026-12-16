@@ -104,7 +104,7 @@ router.post("/", requireRole("admin","super_admin"), requirePermission("teachers
       [req.user.id,teacher.rows[0].id,JSON.stringify({employee_number:employeeNumber,login_id:userId,email,assignment_count:d.assignments.length})]);
     await client.query("COMMIT");
     res.status(201).json({success:true,teacher:{...teacher.rows[0],...user.rows[0]},credentials:{user_id:userId,temporary_password:temporaryPassword},warning:"Save these credentials securely. The temporary password is shown only once."});
-  }catch(e){await client.query("ROLLBACK").catch(()=>{});if(e.code==="23505")return res.status(409).json({success:false,message:"Teacher account already exists. Check email or employee number."});next(e);}
+  }catch(e){await client.query("ROLLBACK").catch(()=>{});if(e.status===400)return res.status(400).json({success:false,message:e.message});if(e.code==="23505")return res.status(409).json({success:false,message:"Teacher account already exists. Check email or employee number."});next(e);}
   finally{client.release();}
 });
 
