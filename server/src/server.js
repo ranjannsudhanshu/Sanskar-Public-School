@@ -16,7 +16,7 @@ import staffRoutes from "./routes/staff.routes.js";
 import schoolManagementRoutes from "./routes/school-management.routes.js";
 
 
-dotenv.config();
+dotenv.config({ path: process.env.ENV_FILE || ".env" });
 
 const app = express();
 
@@ -80,6 +80,9 @@ app.use("/api/school-management", schoolManagementRoutes);
 // GLOBAL ERROR HANDLER
 app.use((err, req, res, next) => {
   console.error("API error:", err.message);
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ success: false, message: "Uploaded file is too large." });
+  }
 
   res.status(500).json({
     success: false,
