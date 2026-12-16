@@ -31,6 +31,7 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
   const [profileLoading,setProfileLoading]=useState(false);
   const [editingId,setEditingId]=useState(null);
   const [recordView,setRecordView]=useState("active");
+  const [photoVersion,setPhotoVersion]=useState(0);
 
   const load=async()=>{
     setLoading(true);setError("");
@@ -58,7 +59,7 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
     if(!file)return;
     if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){setError("Choose a JPG, PNG or WebP photo up to 5 MB.");return;}
     setError("");setNotice("");
-    try{await api.post(`/profile-photos/students/${student.id}`,file,{headers:{"Content-Type":file.type}});setNotice(`Photo updated for ${student.full_name}.`);await load();}
+    try{await api.post(`/profile-photos/students/${student.id}`,file,{headers:{"Content-Type":file.type}});setNotice(`Photo updated for ${student.full_name}.`);setPhotoVersion(v=>v+1);await load();}
     catch(e){setError(e.response?.data?.message||"Could not upload student photo.");}
   };
   const removeStudentPhoto=async(student)=>{
@@ -151,7 +152,7 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
         <div className="account-table-wrap"><table className="account-table"><thead><tr>
           <th>Photo</th><th>Admission No.</th><th>Student Name</th><th>Login ID</th><th>Guardian Phone</th><th>Admission Date</th><th>Status</th><th>Actions</th>
         </tr></thead><tbody>{group.map(s=><tr key={s.id}>
-          <td><PrivatePhoto endpoint={s.has_photo?`/profile-photos/students/${s.id}`:null} name={s.full_name}/></td>
+          <td><PrivatePhoto endpoint={s.has_photo?`/profile-photos/students/${s.id}`:null} name={s.full_name} refreshKey={photoVersion}/></td>
           <td>{s.admission_number}</td><td><strong>{s.full_name}</strong></td><td>{s.login_id}</td>
           <td>{s.guardian_phone||"—"}</td><td>{date(s.admission_date)}</td>
           <td><span className={`account-status ${s.status}`}>{s.status}</span></td>
