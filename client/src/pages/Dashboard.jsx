@@ -46,9 +46,12 @@ import AttendanceManagement from "./AttendanceManagement";
 import Reports from "./Reports";
 import ProfilePhotos from "./ProfilePhotos";
 import PrivatePhoto from "../components/PrivatePhoto";
+import TeacherPortal from "./TeacherPortal";
+import TeacherManagement from "./TeacherManagement";
+import StudentHomework from "./StudentHomework";
 
 function Dashboard({ user, onLogout }) {
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState(user?.role === "teacher" ? "teacher-workspace" : "overview");
   const [students, setStudents] = useState([]);
   const [admins, setAdmins] = useState([]);
   const [studentProfile, setStudentProfile] = useState(null);
@@ -86,6 +89,7 @@ function Dashboard({ user, onLogout }) {
   const isSuperAdmin = role === "super_admin";
   const isAdmin = role === "admin";
   const isStudent = role === "student";
+  const isTeacher = role === "teacher";
 
   const loadDashboard = async () => {
     setLoading(true);
@@ -166,7 +170,8 @@ function Dashboard({ user, onLogout }) {
       { id: "attendance", label: "Attendance", icon: CalendarCheck },
       { id: "school-timing", label: "School Timing", icon: Clock3 },
       { id: "timetable", label: "Class Timetable", icon: CalendarDays },
-      { id: "staff-management", label: "Staff Management", icon: Users }
+      { id: "staff-management", label: "Staff Management", icon: Users },
+      { id: "teacher-management", label: "Teacher Management", icon: UserCheck }
     );
   }
 
@@ -194,7 +199,7 @@ function Dashboard({ user, onLogout }) {
       { id: "fees", label: "My Fees", icon: Wallet },
       { id: "results", label: "My Results", icon: ClipboardCheck },
       { id: "timetable", label: "My Timetable", icon: CalendarDays },
-      { id: "notices", label: "School Notices", icon: Bell }
+      { id: "notices", label: "School Notices", icon: Bell },\n      { id: "homework", label: "Homework", icon: BookOpen }
     );
   }
 
@@ -555,7 +560,7 @@ function Dashboard({ user, onLogout }) {
               {activeTab === "admissions" && (isAdmin || isSuperAdmin) && <Admissions />}
               {activeTab === "messages" && (isAdmin || isSuperAdmin) && <Messages />}
               {activeTab === "website-photos" && (isAdmin || isSuperAdmin) && <WebsitePhotos />}
-              {activeTab === "staff-management" && (isAdmin || isSuperAdmin) && <StaffManagement />}
+              {activeTab === "staff-management" && (isAdmin || isSuperAdmin) && <StaffManagement />}\n              {activeTab === "teacher-management" && (isAdmin || isSuperAdmin) && <TeacherManagement />}\n              {activeTab === "teacher-workspace" && isTeacher && <TeacherPortal />}\n              {activeTab === "homework" && isStudent && <StudentHomework />}
               {activeTab === "admins" && isSuperAdmin && <AdminManagement />}
               {activeTab === "profile-photos" && isSuperAdmin && <ProfilePhotos user={user} />}
               {activeTab === "fees" && (isAdmin || isSuperAdmin) && <SchoolOperations section="fees" />}
