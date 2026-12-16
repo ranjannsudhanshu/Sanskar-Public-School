@@ -1,4 +1,5 @@
 import studentRoutes from "./routes/students.routes.js";
+import profilePhotoRoutes from "./routes/profile-photos.routes.js";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -69,6 +70,7 @@ app.get("/api/db-check", async (req, res, next) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/admins", adminRoutes);
 app.use("/api/students", studentRoutes);
+app.use("/api/profile-photos", profilePhotoRoutes);
 app.use("/api/admissions", admissionRoutes);
 app.use("/api/contact-messages", contactMessageRoutes);
 app.use("/api/website-media", websiteMediaRoutes);
