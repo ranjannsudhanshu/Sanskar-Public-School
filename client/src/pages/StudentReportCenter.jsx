@@ -1,17 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Award, CalendarCheck, CreditCard, Download, Receipt, Wallet } from "lucide-react";
 import api from "../lib/api";
+import { printSchoolReport } from "../lib/printSchoolReport";
 import "./StudentReportCenter.css";
 
 const money = v => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(v||0));
 const date = v => v ? new Date(v).toLocaleDateString("en-IN") : "—";
 const esc = v => String(v ?? "—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function printDoc(title,body){
- const w=window.open("","_blank","width=900,height=700");
- if(!w){window.alert("Please allow pop-ups to print or save as PDF.");return;}
- w.document.write("<!doctype html><html><head><meta charset='utf-8'><title>"+esc(title)+"</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#203047;margin:30px}header{border-bottom:3px solid #c79d52;padding-bottom:14px}h1{font-size:23px;margin:0;color:#142b45}.muted{color:#65758a;font-size:12px}.doc-title{margin:24px 0 12px;font-size:19px}.summary{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}.summary div{border:1px solid #dce2ea;background:#f6f8fb;border-radius:8px;padding:12px;min-width:120px}.summary strong{display:block;margin-top:5px;font-size:16px}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #dce2ea;padding:9px;text-align:left;font-size:12px}th{background:#f2f5f9}.signature{display:flex;justify-content:space-between;margin-top:60px}.signature span{border-top:1px solid #718096;width:190px;text-align:center;padding-top:8px;font-size:12px}@media print{body{margin:15mm}}</style></head><body><header><h1>SANSKAR PUBLIC SCHOOL</h1><p class='muted'>Jigna Dubey, Bhore, Gopalganj, Bihar 841426</p><p class='muted'>Official Student Record</p></header>"+body+"<div class='signature'><span>Class Teacher</span><span>Principal / Authorised Signatory</span></div><script>window.onload=()=>window.print();</script></body></html>");
- w.document.close();w.focus();
-}
+function printDoc(title,body){ printSchoolReport(title,body); }
+
 export default function StudentReportCenter({section,records={},student={}}){
  const now=new Date();
  const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
