@@ -54,7 +54,7 @@ router.post("/me",raw,async(req,res,next)=>{
 });
 router.delete("/me",async(req,res,next)=>{
  if(req.user.role!=="super_admin")return res.status(403).json({success:false,message:"Only Super Admin can remove profile photos."});
- try{const r=await pool.query("UPDATE users SET profile_photo_key=NULL,profile_photo_type=NULL,updated_at=NOW() WHERE id=$1 RETURNING profile_photo_key",[req.user.id]);res.json({success:true});}catch(e){next(e);}
+ try{const old=await pool.query("SELECT profile_photo_key FROM users WHERE id=$1",[req.user.id]);await pool.query("UPDATE users SET profile_photo_key=NULL,profile_photo_type=NULL,updated_at=NOW() WHERE id=$1",[req.user.id]);if(old.rows[0]?.profile_photo_key)await deletePrivatePhoto(old.rows[0].profile_photo_key);res.json({success:true});}catch(e){next(e);}
 });
 
 // Admin/Super Admin may view student photos; only these roles can upload/remove them.
@@ -81,8 +81,9 @@ router.delete("/students/:studentId",async(req,res,next)=>{
   if(!p.rows[0]?.granted)return res.status(403).json({success:false,message:"Student management permission required."});
  }
  try{
-  const r=await pool.query("UPDATE users u SET profile_photo_key=NULL,profile_photo_type=NULL,updated_at=NOW() FROM students s WHERE s.id=$1 AND s.user_id=u.id RETURNING u.id",[req.params.studentId]);
+  const r=await pool.query("UPDATE users u SET profile_photo_key=NULL,profile_photo_type=NULL,updated_at=NOW() FROM students s WHERE s.id=$1 AND s.user_id=u.id RETURNING u.id,u.profile_photo_key",[req.params.studentId]);
   if(!r.rows.length)return res.status(404).json({success:false,message:"Student not found."});
+  if(r.rows[0].profile_photo_key)await deletePrivatePhoto(r.rows[0].profile_photo_key);
   res.json({success:true,message:"Student photo removed."});
  }catch(e){next(e);}
 });
@@ -111,6 +112,6 @@ router.post("/users/:userId",raw,async(req,res,next)=>{
 });
 router.delete("/users/:userId",async(req,res,next)=>{
  if(req.user.role!=="super_admin")return res.status(403).json({success:false,message:"Super Admin access required."});
- try{const r=await pool.query("UPDATE users SET profile_photo_key=NULL,profile_photo_type=NULL,updated_at=NOW() WHERE id=$1 AND role IN ('admin','teacher') RETURNING id",[req.params.userId]);if(!r.rowCount)return res.status(404).json({success:false,message:"Staff account not found."});res.json({success:true,message:"Profile photo removed."});}catch(e){next(e);}
+ try{const r=await pool.query("UPDATE users SET profile_photo_key=NULL,profile_photo_type=NULL,updated_at=NOW() WHERE id=$1 AND role IN ('admin','teacher') RETURNING id,profile_photo_key",[req.params.userId]);if(!r.rowCount)return res.status(404).json({success:false,message:"Staff account not found."});if(r.rows[0].profile_photo_key)await deletePrivatePhoto(r.rows[0].profile_photo_key);res.json({success:true,message:"Profile photo removed."});}catch(e){next(e);}
 });
 export default router;
