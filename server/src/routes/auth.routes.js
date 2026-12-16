@@ -212,7 +212,7 @@ router.post("/forgot-password/request", recoveryLimiter, async (req, res, next) 
     return res.json({ success: true, message: "If the active account details match, a verification code has been sent." });
   } catch (error) {
     if (error.message === "RECOVERY_EMAIL_FAILED") {
-      return res.status(503).json({ success: false, message: "Email delivery is temporarily unavailable. Please contact the school office." });
+      return res.json({ success: true, message: "If the active account details match, a verification code has been sent. If it does not arrive, contact the school office." });
     }
     next(error);
   }
