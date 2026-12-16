@@ -148,7 +148,7 @@ export default function StudentManagement({ canCreate = false, canManage = canCr
     </div>
     {loading?<p className="account-muted">Loading students...</p>:filteredStudents.length===0?<p className="account-empty">{recordView==="active"?"No active students found.":"No inactive or transferred students found."}</p>:
       <div className="student-class-groups">{Object.entries(groupedStudents).map(([classLabel,group])=><section className="student-class-group" key={classLabel}>
-        <header><h3>{classLabel}</h3><span>{group.length} student{group.length===1?"":"s"}</span></header>
+        <header><div><h3>{classLabel}</h3><span>{group.length} student{group.length===1?"":"s"}</span></div>{canManage&&<button type="button" className="student-add-class" onClick={()=>{setForm({...emptyForm,class_id:group[0].class_id||"",section_id:group[0].section_id||""});setEditingId(null);setOpen(true);setCredentials(null);window.scrollTo({top:0,behavior:"smooth"});}}>+ Add to this class</button>}</header>
         <div className="account-table-wrap"><table className="account-table"><thead><tr>
           <th>Photo</th><th>Admission No.</th><th>Student Name</th><th>Login ID</th><th>Guardian Phone</th><th>Admission Date</th><th>Status</th><th>Actions</th>
         </tr></thead><tbody>{group.map(s=><tr key={s.id}>
