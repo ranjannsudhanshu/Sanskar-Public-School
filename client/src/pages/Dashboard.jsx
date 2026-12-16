@@ -96,7 +96,15 @@ function Dashboard({ user, onLogout }) {
     setError("");
 
     try {
-  if (isTeacher) {\n    navigation.push({ id: "teacher-workspace", label: "Teacher Workspace", icon: BookOpen });\n  }\n\n  if (isStudent) {
+  if (isTeacher) {
+    navigation.push({ id: "teacher-workspace", label: "Teacher Workspace", icon: BookOpen });
+  }
+
+  if (isTeacher) {
+    navigation.push({ id: "teacher-workspace", label: "Teacher Workspace", icon: BookOpen });
+  }
+
+  if (isStudent) {
         const [profileResponse, recordsResponse] = await Promise.all([api.get("/students/me"), api.get("/students/me/records")]);
         const data = profileResponse.data;
         setStudentProfile(data.student || data.profile || data.data || data);
@@ -186,7 +194,8 @@ function Dashboard({ user, onLogout }) {
       { id: "notices", label: "Notices", icon: Bell },
       { id: "attendance", label: "Attendance", icon: CalendarCheck },
       { id: "school-timing", label: "School Timing", icon: Clock3 },
-      { id: "timetable", label: "Class Timetable", icon: CalendarDays }
+      { id: "timetable", label: "Class Timetable", icon: CalendarDays },
+      { id: "teacher-management", label: "Teacher Management", icon: UserCheck }
     );
   }
 
@@ -199,7 +208,8 @@ function Dashboard({ user, onLogout }) {
       { id: "fees", label: "My Fees", icon: Wallet },
       { id: "results", label: "My Results", icon: ClipboardCheck },
       { id: "timetable", label: "My Timetable", icon: CalendarDays },
-      { id: "notices", label: "School Notices", icon: Bell },\n      { id: "homework", label: "Homework", icon: BookOpen }
+      { id: "notices", label: "School Notices", icon: Bell },
+      { id: "homework", label: "Homework", icon: BookOpen }
     );
   }
 
@@ -560,7 +570,10 @@ function Dashboard({ user, onLogout }) {
               {activeTab === "admissions" && (isAdmin || isSuperAdmin) && <Admissions />}
               {activeTab === "messages" && (isAdmin || isSuperAdmin) && <Messages />}
               {activeTab === "website-photos" && (isAdmin || isSuperAdmin) && <WebsitePhotos />}
-              {activeTab === "staff-management" && (isAdmin || isSuperAdmin) && <StaffManagement />}\n              {activeTab === "teacher-management" && (isAdmin || isSuperAdmin) && <TeacherManagement />}\n              {activeTab === "teacher-workspace" && isTeacher && <TeacherPortal />}\n              {activeTab === "homework" && isStudent && <StudentHomework />}
+              {activeTab === "staff-management" && (isAdmin || isSuperAdmin) && <StaffManagement />}
+              {activeTab === "teacher-management" && (isAdmin || isSuperAdmin) && <TeacherManagement />}
+              {activeTab === "teacher-workspace" && isTeacher && <TeacherPortal />}
+              {activeTab === "homework" && isStudent && <StudentHomework />}
               {activeTab === "admins" && isSuperAdmin && <AdminManagement />}
               {activeTab === "profile-photos" && isSuperAdmin && <ProfilePhotos user={user} />}
               {activeTab === "fees" && (isAdmin || isSuperAdmin) && <SchoolOperations section="fees" />}
