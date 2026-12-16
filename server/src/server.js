@@ -14,6 +14,8 @@ import contactMessageRoutes from "./routes/contact-messages.routes.js";
 import websiteMediaRoutes from "./routes/website-media.routes.js";
 import staffRoutes from "./routes/staff.routes.js";
 import schoolManagementRoutes from "./routes/school-management.routes.js";
+import teacherRoutes from "./routes/teachers.routes.js";
+import homeworkRoutes from "./routes/homework.routes.js";
 
 
 dotenv.config({ path: process.env.ENV_FILE || ".env" });
@@ -76,6 +78,8 @@ app.use("/api/contact-messages", contactMessageRoutes);
 app.use("/api/website-media", websiteMediaRoutes);
 app.use("/api/staff", staffRoutes);
 app.use("/api/school-management", schoolManagementRoutes);
+app.use("/api/teachers", teacherRoutes);
+app.use("/api/homework", homeworkRoutes);
 
 // GLOBAL ERROR HANDLER
 app.use((err, req, res, next) => {
