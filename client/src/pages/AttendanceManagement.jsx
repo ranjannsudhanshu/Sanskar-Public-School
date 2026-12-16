@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarCheck, RefreshCw, Save, Users, CheckCircle2, AlertCircle, Trash2 } from "lucide-react";
+import { CalendarCheck, RefreshCw, Save, Users, CheckCircle2, AlertCircle, Trash2, Printer } from "lucide-react";
 import api from "../lib/api";
+import { printSchoolReport } from "../lib/printSchoolReport";
 import "./AttendanceManagement.css";
 
 const today = () => {
@@ -54,6 +55,19 @@ export default function AttendanceManagement() {
   const updateStudent=(id,patch)=>setStudents(rows=>rows.map(s=>s.id===id?{...s,...patch}:s));
   const markAllPresent=()=>setStudents(rows=>rows.map(s=>({...s,attendance_status:"present"})));
 
+  const printAttendance = () => {
+    const selectedClass = classes.find(item => item.id === classId);
+    const label = selectedClass?.name || "All Classes";
+    const esc = value => String(value ?? "—").replace(/[&<>"\']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\'":"&#39;"}[ch]));
+    const rows = students.map((student,index) => "<tr><td>"+(index+1)+"</td><td>"+esc(student.admission_number)+"</td><td>"+esc(student.full_name)+"</td><td>"+esc([student.class_name,student.section_name].filter(Boolean).join(" / ") || label)+"</td><td>"+esc(student.attendance_status ? student.attendance_status.toUpperCase() : "NOT MARKED")+"</td><td>"+esc(student.remarks || "—")+"</td></tr>").join("");
+    const body = '<table class="student-details"><tbody><tr><td><b>Class:</b> '+esc(label)+'</td><td><b>Attendance Date:</b> '+esc(new Date(attendanceDate+"T00:00:00").toLocaleDateString("en-IN"))+'</td><td><b>Total Students:</b> '+students.length+'</td><td><b>Session:</b> 2026-27</td></tr></tbody></table>'+
+      '<div class="summary"><div><span>Present</span><strong>'+counts.present+'</strong></div><div><span>Absent</span><strong>'+counts.absent+'</strong></div><div><span>Late</span><strong>'+counts.late+'</strong></div><div><span>Leave</span><strong>'+counts.leave+'</strong></div><div><span>Not Marked</span><strong>'+counts.unmarked+'</strong></div></div>'+
+      '<table class="report-table"><thead><tr><th>Sr. No.</th><th>Admission No.</th><th>Student Name</th><th>Class / Section</th><th>Attendance</th><th>Remarks</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<p class="report-notes">This attendance sheet is generated from the school ERP records for the selected date.</p>';
+    printSchoolReport("ATTENDANCE SUMMARY REPORT", body);
+  };
+
+
 
   const removeAttendance = async(student) => {
     if(!student.attendance_status) return;
@@ -88,7 +102,7 @@ export default function AttendanceManagement() {
     <div className="attendance-filters">
       <label>Attendance Date<input type="date" value={attendanceDate} onChange={e=>setAttendanceDate(e.target.value)}/></label>
       <label>Class<select value={classId} onChange={e=>setClassId(e.target.value)}><option value="">All Classes</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-      {canManage&&<button className="account-secondary" onClick={markAllPresent} disabled={loading||!students.length}>Mark All Present</button>}
+      {canManage&&<button className="account-secondary" onClick={markAllPresent} disabled={loading||!students.length}>Mark All Present</button>}<button className="account-secondary" onClick={printAttendance} disabled={loading||!students.length}><Printer size={15}/> Print Attendance</button>
     </div>
     <div className="attendance-counts">
       <article><span>Present</span><strong>{counts.present}</strong></article>
