@@ -73,7 +73,7 @@ const editableFacilities = facilities.map((item, index) => {
     title: wc(`facility.${n}.title`, item.title),
     text: wc(`facility.${n}.text`, item.text),
     detail: wc(`facility.${n}.detail`, item.detail),
-    points: wc(`facility.${n}.points`, item.points.join("\\n")).split("\\n").map((point) => point.trim()).filter(Boolean)
+    points: wc(`facility.${n}.points`, item.points.join("\n")).split("\n").map((point) => point.trim()).filter(Boolean)
   };
 });
 const editableClasses = classes.map((item, index) => {
@@ -83,7 +83,7 @@ const editableClasses = classes.map((item, index) => {
     name: wc(`program.${n}.name`, item.name),
     level: wc(`program.${n}.level`, item.level),
     detail: wc(`program.${n}.detail`, item.detail),
-    subjects: wc(`program.${n}.subjects`, item.subjects.join("\\n")).split("\\n").map((subject) => subject.trim()).filter(Boolean)
+    subjects: wc(`program.${n}.subjects`, item.subjects.join("\n")).split("\n").map((subject) => subject.trim()).filter(Boolean)
   };
 });
 const [publicNotices, setPublicNotices] = useState([]);
