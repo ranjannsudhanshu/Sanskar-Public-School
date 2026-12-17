@@ -25,9 +25,7 @@ const PERMISSIONS = [
   "exams.manage",
   "results.manage",
   "timetable.manage",
-  "notices.manage",
   "gallery.manage",
-  "website.manage",
   "reports.view",
 ];
 
