@@ -11,6 +11,7 @@ const MAX_BYTES = 8 * 1024 * 1024;
 const SLOTS = {
   school_logo: "School logo",
   home_hero: "Homepage banner",
+  home_hero_mobile: "Homepage Mobile Banner",
   about: "About school photo",
   academic_nursery: "Nursery programme",
   academic_kindergarten: "LKG & UKG programme",
