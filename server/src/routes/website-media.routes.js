@@ -13,6 +13,7 @@ const SLOTS = {
   home_hero: "Homepage banner",
   home_hero_mobile: "Homepage Mobile Banner",
   about: "About school photo",
+  about_mobile: "About school photo (mobile)",
   academic_nursery: "Nursery programme",
   academic_kindergarten: "LKG & UKG programme",
   academic_primary: "Classes I to V programme",
