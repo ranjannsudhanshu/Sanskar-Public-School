@@ -242,6 +242,7 @@ return (
       <section className="hero-section" id="home" style={{ ...(websiteMedia.home_hero?.image_url ? { backgroundImage: `url("${websiteMedia.home_hero.image_url}")` } : {}), "--mobile-hero-image": `url("${websiteMedia.home_hero_mobile?.image_url || websiteMedia.home_hero?.image_url || ""}")` }}>
         <div className="hero-overlay"></div>
         <div className="container hero-content">
+          <h1 className="mobile-hero-title">WELCOME TO SANSKAR</h1>
           <p>
             Welcome to Sanskar Public School, Jigna Dubey, where learning is a journey of discovery. From Nursery to Class VIII, we focus on strong foundations, good values, curiosity and the confidence children need to take their next steps.
           </p>
