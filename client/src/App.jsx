@@ -274,25 +274,25 @@ return (
           <div className="highlight-item">
             <div className="highlight-icon"><GraduationCap /></div>
             <div className="highlight-copy">
-              <strong>Holistic Education</strong>
-              <span className="highlight-tagline">Learning Beyond Textbooks</span>
-              <p>At Sanskar Public School, learning goes beyond lessons and textbooks. We encourage creativity, communication, curiosity, teamwork and practical life skills so every child can grow with confidence, kindness and a well-rounded outlook.</p>
+              <strong>{wc("highlight.1.title", "Holistic Education")}</strong>
+              <span className="highlight-tagline">{wc("highlight.1.tagline", "Learning Beyond Textbooks")}</span>
+              <p>{wc("highlight.1.text", "At Sanskar Public School, learning goes beyond lessons and textbooks. We encourage creativity, communication, curiosity, teamwork and practical life skills so every child can grow with confidence, kindness and a well-rounded outlook.")}</p>
             </div>
           </div>
           <div className="highlight-item">
             <div className="highlight-icon"><Users /></div>
             <div className="highlight-copy">
-              <strong>Individual Attention</strong>
-              <span className="highlight-tagline">Every Child Matters</span>
-              <p>Every child has their own strengths, interests and pace of learning. With patient guidance, caring teachers and regular encouragement, we help each learner feel valued, ask questions freely and make steady progress.</p>
+              <strong>{wc("highlight.2.title", "Individual Attention")}</strong>
+              <span className="highlight-tagline">{wc("highlight.2.tagline", "Every Child Matters")}</span>
+              <p>{wc("highlight.2.text", "Every child has their own strengths, interests and pace of learning. With patient guidance, caring teachers and regular encouragement, we help each learner feel valued, ask questions freely and make steady progress.")}</p>
             </div>
           </div>
           <div className="highlight-item">
             <div className="highlight-icon"><BookOpen /></div>
             <div className="highlight-copy">
-              <strong>Strong Foundation</strong>
-              <span className="highlight-tagline">Knowledge for Life</span>
-              <p>Strong basics in languages, mathematics and core subjects help children learn with confidence. We also nurture discipline, curiosity, problem-solving and independent thinking to prepare them for future classes and life's opportunities.</p>
+              <strong>{wc("highlight.3.title", "Strong Foundation")}</strong>
+              <span className="highlight-tagline">{wc("highlight.3.tagline", "Knowledge for Life")}</span>
+              <p>{wc("highlight.3.text", "Strong basics in languages, mathematics and core subjects help children learn with confidence. We also nurture discipline, curiosity, problem-solving and independent thinking to prepare them for future classes and life's opportunities.")}</p>
             </div>
           </div>
         </div>
@@ -456,7 +456,7 @@ return (
       {publicNotices.length > 0 && <section className="public-notices-section section-padding" id="notices">
         <div className="container">
           <div className="section-heading">
-            <span className="section-eyebrow">SCHOOL UPDATES</span>
+            <span className="section-eyebrow">{wc("notices.eyebrow", "SCHOOL UPDATES")}</span>
             <h2>{wc("notices.heading", "Latest Notices & Announcements")}</h2>
             <p>{wc("notices.description", "Important updates and announcements from Sanskar Public School.")}</p>
           </div>
