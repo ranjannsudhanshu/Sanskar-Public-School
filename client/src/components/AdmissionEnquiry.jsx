@@ -13,7 +13,8 @@ const initialForm = {
   address: "",
 };
 
-function AdmissionEnquiry() {
+function AdmissionEnquiry({ content = {} }) {
+  const wc = (key, fallback) => content[key] ?? fallback;
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -34,12 +35,12 @@ function AdmissionEnquiry() {
 
     try {
       const response = await api.post("/admissions", form);
-      setMessage(response.data.message || "Enquiry submitted successfully.");
+      setMessage(response.data.message || wc("admission.success", "Enquiry submitted successfully."));
       setForm(initialForm);
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "We could not submit your enquiry. Please try again."
+        wc("admission.error", "We could not submit your enquiry. Please try again.")
       );
     } finally {
       setLoading(false);
@@ -49,9 +50,9 @@ function AdmissionEnquiry() {
   return (
     <div className="admission-enquiry" id="admission-enquiry">
       <div className="admission-enquiry-heading">
-        <span className="section-eyebrow">ADMISSIONS 2026–27</span>
-        <h3>Start Your Child's <span>Journey With Us</span></h3>
-        <p>Share a few details and our school office will get in touch with you.</p>
+        <span className="section-eyebrow">{wc("admission.formEyebrow", "ADMISSIONS 2026–27")}</span>
+        <h3>{wc("admission.formHeading", "Start Your Child's")} <span>{wc("admission.formAccent", "Journey With Us")}</span></h3>
+        <p>{wc("admission.formIntro", "Share a few details and our school office will get in touch with you.")}</p>
       </div>
 
       {message && (
@@ -68,42 +69,42 @@ function AdmissionEnquiry() {
 
       <form className="admission-form" onSubmit={submitEnquiry}>
         <label>
-          Student Name *
-          <input name="applicant_name" value={form.applicant_name} onChange={updateField} required minLength={2} maxLength={150} placeholder="Enter student's full name" />
+          {wc("admission.studentName", "Student Name *")}
+          <input name="applicant_name" value={form.applicant_name} onChange={updateField} required minLength={2} maxLength={150} placeholder={wc("admission.studentPlaceholder", "Enter student's full name")} />
         </label>
         <label>
-          Date of Birth
+          {wc("admission.dob", "Date of Birth")}
           <input name="date_of_birth" type="date" value={form.date_of_birth} onChange={updateField} />
         </label>
         <label>
-          Applying for Class *
+          {wc("admission.class", "Applying for Class *")}
           <select name="applying_for_class" value={form.applying_for_class} onChange={updateField} required>
-            <option value="">Select class</option>
+            <option value="">{wc("admission.selectClass", "Select class")}</option>
             {["Nursery", "LKG", "UKG", "Class 1", "Class 2", "Class 3", "Class 4", "Class 5", "Class 6", "Class 7", "Class 8"].map((name) => (
               <option value={name} key={name}>{name}</option>
             ))}
           </select>
         </label>
         <label>
-          Parent / Guardian Name *
-          <input name="guardian_name" value={form.guardian_name} onChange={updateField} required minLength={2} maxLength={150} placeholder="Enter parent or guardian name" />
+          {wc("admission.guardian", "Parent / Guardian Name *")}
+          <input name="guardian_name" value={form.guardian_name} onChange={updateField} required minLength={2} maxLength={150} placeholder={wc("admission.guardianPlaceholder", "Enter parent or guardian name")} />
         </label>
         <label>
-          Mobile Number *
-          <input name="phone" type="tel" value={form.phone} onChange={updateField} required minLength={7} maxLength={20} placeholder="Enter contact number" />
+          {wc("admission.mobile", "Mobile Number *")}
+          <input name="phone" type="tel" value={form.phone} onChange={updateField} required minLength={7} maxLength={20} placeholder={wc("admission.phonePlaceholder", "Enter contact number")} />
         </label>
         <label>
-          Email Address
-          <input name="email" type="email" value={form.email} onChange={updateField} maxLength={255} placeholder="name@example.com" />
+          {wc("admission.email", "Email Address")}
+          <input name="email" type="email" value={form.email} onChange={updateField} maxLength={255} placeholder={wc("admission.emailPlaceholder", "name@example.com")} />
         </label>
         <label className="admission-form-wide">
-          Address
-          <textarea name="address" value={form.address} onChange={updateField} rows={3} maxLength={1000} placeholder="Enter your address (optional)" />
+          {wc("admission.address", "Address")}
+          <textarea name="address" value={form.address} onChange={updateField} rows={3} maxLength={1000} placeholder={wc("admission.addressPlaceholder", "Enter your address (optional)")} />
         </label>
         <div className="admission-form-actions admission-form-wide">
-          <p>Fields marked * are required.</p>
+          <p>{wc("admission.required", "Fields marked * are required.")}</p>
           <button type="submit" disabled={loading}>
-            {loading ? <><LoaderCircle className="admission-spin" size={18} /> Submitting...</> : <>Submit Enquiry <ArrowRight size={17} /></>}
+            {loading ? <><LoaderCircle className="admission-spin" size={18} /> {wc("admission.submitting", "Submitting...")}</> : <>{wc("admission.submit", "Submit Enquiry")} <ArrowRight size={17} /></>}
           </button>
         </div>
       </form>
