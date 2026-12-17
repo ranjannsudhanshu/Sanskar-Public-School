@@ -6,7 +6,8 @@ import "./WebsitePhotos.css";
 const photoGroups = [
   { title: "School Branding", items: [{ key: "school_logo", label: "School Logo", hint: "Logo shown in the website header and footer." }] },
   { title: "Homepage & About", items: [
-    { key: "home_hero", label: "Homepage Banner", hint: "Large background image at the top of the homepage." },
+    { key: "home_hero", label: "Homepage Banner (Desktop)", hint: "Large background image at the top of the homepage on desktop." },
+    { key: "home_hero_mobile", label: "Homepage Banner (Mobile)", hint: "Portrait image shown only on phones. Upload a vertical version; replacing it here updates the mobile homepage without changing desktop." },
     { key: "about", label: "About School Photo", hint: "Main photo in the About section." }
   ]},
   { title: "Academic Programmes", items: [
