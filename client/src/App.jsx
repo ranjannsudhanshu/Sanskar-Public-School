@@ -147,14 +147,14 @@ const handleLogout = async () => {
   const [activeFacility, setActiveFacility] = useState(null);
 
   const navLinks = [
-  { label: "Home", href: "#home", icon: Home },
-  { label: "About", href: "#about", icon: Info },
-  { label: "Academics", href: "#academics", icon: BookOpen },
-  { label: "Facilities", href: "#facilities", icon: Building2 },
-  { label: "Management", href: "#management", icon: Users },
-  { label: "Gallery", href: "#gallery", icon: Image },
-  ...(publicNotices.length ? [{ label: "Notices", href: "#notices", icon: Bell }] : []),
-  { label: "Contact", href: "#contact", icon: PhoneCall }
+  { label: wc("nav.home", "Home"), href: "#home", icon: Home },
+  { label: wc("nav.about", "About"), href: "#about", icon: Info },
+  { label: wc("nav.academics", "Academics"), href: "#academics", icon: BookOpen },
+  { label: wc("nav.facilities", "Facilities"), href: "#facilities", icon: Building2 },
+  { label: wc("nav.management", "Management"), href: "#management", icon: Users },
+  { label: wc("nav.gallery", "Gallery"), href: "#gallery", icon: Image },
+  ...(publicNotices.length ? [{ label: wc("nav.notices", "Notices"), href: "#notices", icon: Bell }] : []),
+  { label: wc("nav.contact", "Contact"), href: "#contact", icon: PhoneCall }
 ];
 
   const closeMenu = () => setMenuOpen(false);
