@@ -23,18 +23,18 @@ const noticeSchema = z.object({
   publish_date:z.string().optional().nullable()
 });
 
-router.get("/notices", requirePermission("notices.manage"), async (req,res,next)=>{
+router.get("/notices", requireRole("super_admin"), requirePermission("notices.manage"), async (req,res,next)=>{
   try { const r=await pool.query("SELECT * FROM notices ORDER BY created_at DESC"); res.json({success:true,notices:r.rows}); } catch(e){next(e);}
 });
-router.post("/notices", requirePermission("notices.manage"), async(req,res,next)=>{
+router.post("/notices", requireRole("super_admin"), requirePermission("notices.manage"), async(req,res,next)=>{
   const p=noticeSchema.safeParse(req.body); if(!p.success)return res.status(400).json({success:false,message:"Invalid notice details"});
   try { const d=p.data; const r=await pool.query("INSERT INTO notices(title,description,category,published,publish_date,created_by) VALUES($1,$2,$3,$4,COALESCE($5::timestamptz,NOW()),$6) RETURNING *",[d.title,d.description||null,d.category||"General",d.published,d.publish_date||null,req.user.id]); res.status(201).json({success:true,notice:r.rows[0]}); } catch(e){next(e);}
 });
-router.patch("/notices/:id", requirePermission("notices.manage"), async(req,res,next)=>{
+router.patch("/notices/:id", requireRole("super_admin"), requirePermission("notices.manage"), async(req,res,next)=>{
   const p=noticeSchema.partial().safeParse(req.body); if(!p.success)return res.status(400).json({success:false,message:"Invalid notice details"});
   try { const d=p.data; const r=await pool.query("UPDATE notices SET title=COALESCE($1,title),description=COALESCE($2,description),category=COALESCE($3,category),published=COALESCE($4,published),publish_date=COALESCE($5::timestamptz,publish_date) WHERE id=$6 RETURNING *",[d.title??null,d.description??null,d.category??null,d.published??null,d.publish_date??null,req.params.id]); if(!r.rows.length)return res.status(404).json({success:false,message:"Notice not found"}); res.json({success:true,notice:r.rows[0]}); } catch(e){next(e);}
 });
-router.delete("/notices/:id", requirePermission("notices.manage"), async(req,res,next)=>{
+router.delete("/notices/:id", requireRole("super_admin"), requirePermission("notices.manage"), async(req,res,next)=>{
   try { const r=await pool.query("DELETE FROM notices WHERE id=$1 RETURNING id",[req.params.id]); if(!r.rows.length)return res.status(404).json({success:false,message:"Notice not found"}); res.json({success:true,message:"Notice deleted"}); } catch(e){next(e);}
 });
 
