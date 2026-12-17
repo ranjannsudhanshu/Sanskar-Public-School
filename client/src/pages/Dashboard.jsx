@@ -165,6 +165,7 @@ function Dashboard({ user, onLogout }) {
       { id: "admissions", label: "Admissions", icon: ClipboardList },
       { id: "messages", label: "Messages", icon: Mail },
       { id: "website-content", label: "Website Content", icon: Images },
+      { id: "website-photos", label: "Website Photos", icon: Images },
       { id: "fees", label: "Fee Management", icon: Wallet },
       { id: "results", label: "Exam Results", icon: ClipboardCheck },
       { id: "attendance", label: "Attendance", icon: CalendarCheck },
@@ -182,7 +183,6 @@ function Dashboard({ user, onLogout }) {
       { id: "messages", label: "Messages", icon: Mail },
       { id: "fees", label: "Fee Management", icon: Wallet },
       { id: "results", label: "Exam Results", icon: ClipboardCheck },
-      { id: "notices", label: "Notices", icon: Bell },
       { id: "attendance", label: "Attendance", icon: CalendarCheck },
       { id: "school-timing", label: "School Timing", icon: Clock3 },
       { id: "timetable", label: "Class Timetable", icon: CalendarDays },
@@ -325,10 +325,11 @@ if (isStudent) {
             <button onClick={() => navigateToTab("students")}><GraduationCap/><span>Student Records & Profiles</span></button>
             <button onClick={() => navigateToTab("admissions")}><ClipboardList/><span>Admission Enquiries</span></button>
             <button onClick={() => navigateToTab("messages")}><Mail/><span>Parent & Public Messages</span></button>
-            <button onClick={() => navigateToTab("website-photos")}><Images/><span>Website Photos</span></button>
+            {isSuperAdmin && <button onClick={() => navigateToTab("website-content")}><Images/><span>Website Content Manager</span></button>}
+            {isSuperAdmin && <button onClick={() => navigateToTab("website-photos")}><Images/><span>Website Photos</span></button>}
             <button onClick={() => navigateToTab("fees")}><Wallet/><span>Fee Management</span></button>
             <button onClick={() => navigateToTab("results")}><ClipboardCheck/><span>Exam Results</span></button>
-            <button onClick={() => navigateToTab("notices")}><Bell/><span>School Notices</span></button>
+            {isSuperAdmin && <button onClick={() => navigateToTab("notices")}><Bell/><span>School Notices</span></button>}
             <button onClick={() => navigateToTab("school-timing")}><Clock3/><span>School Timing</span></button>
             {isSuperAdmin && <button onClick={() => navigateToTab("staff-management")}><Users/><span>Staff Directory</span></button>}
           </div>
