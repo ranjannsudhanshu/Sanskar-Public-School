@@ -239,7 +239,7 @@ return (
 </header>
 
 
-      <section className="hero-section" id="home" style={{ ...(websiteMedia.home_hero?.image_url ? { backgroundImage: `url("${websiteMedia.home_hero.image_url}")` } : {}), "--mobile-hero-image": websiteMedia.home_hero_mobile?.image_url ? `url("${websiteMedia.home_hero_mobile.image_url}")` : undefined }}>
+      <section className="hero-section" id="home" style={{ ...(websiteMedia.home_hero?.image_url ? { backgroundImage: `url("${websiteMedia.home_hero.image_url}")` } : {}), "--mobile-hero-image": `url("${websiteMedia.home_hero_mobile?.image_url || websiteMedia.home_hero?.image_url || ""}")` }}>
         <div className="hero-overlay"></div>
         <div className="container hero-content">
           <p>
@@ -296,7 +296,7 @@ return (
       <section className="about-section section-padding" id="about">
         <div className="container about-grid">
           <div className="about-visual">
-            <div className="about-image" style={{ ...(websiteMedia.about?.image_url ? { backgroundImage: `url("${websiteMedia.about.image_url}")` } : {}), "--mobile-about-image": websiteMedia.about_mobile?.image_url ? `url("${websiteMedia.about_mobile.image_url}")` : undefined }}></div>
+            <div className="about-image" style={{ ...(websiteMedia.about?.image_url ? { backgroundImage: `url("${websiteMedia.about.image_url}")` } : {}), "--mobile-about-image": `url("${websiteMedia.about_mobile?.image_url || websiteMedia.about?.image_url || ""}")` }}></div>
             <div className="experience-card">
               <strong>2017</strong>
               <span>Our journey<br />of education began</span>
