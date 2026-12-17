@@ -2700,3 +2700,15 @@ body {
 .school-identity-card strong{font-size:15px;color:#203a5b;overflow-wrap:anywhere}
 .footer-school-details p{margin:0 0 8px}
 @media(max-width:520px){.school-identity-card{gap:8px;padding:12px}.school-identity-card>div{padding:8px}.school-identity-card strong{font-size:13px}}
+
+/* Mobile homepage hero: fill the available screen with the school photo.
+   This override is mobile-only; desktop and tablet styles remain unchanged. */
+@media (max-width: 700px) {
+  .hero-section {
+    height: calc(100svh - 104px);
+    min-height: 620px;
+    background-size: cover !important;
+    background-position: 58% center !important;
+    background-repeat: no-repeat !important;
+  }
+}
