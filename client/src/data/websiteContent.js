@@ -98,3 +98,26 @@ WEBSITE_CONTENT_GROUPS.push({ title: "Academic Programme Details", fields: edita
 WEBSITE_CONTENT_GROUPS.push({ title: "School Facilities Details", fields: editableFacilities.flatMap((item, index) => { const n = index + 1; return [[`facility.${n}.title`, `Facility ${n} title`, "short"], [`facility.${n}.text`, `Facility ${n} short description`, "long"], [`facility.${n}.detail`, `Facility ${n} full description`, "long"], [`facility.${n}.points`, `Facility ${n} points (one per line)`, "long"]]; }) });
 editableProgrammes.forEach((item, index) => { const n = index + 1; WEBSITE_CONTENT_DEFAULTS[`program.${n}.name`] = item.name; WEBSITE_CONTENT_DEFAULTS[`program.${n}.level`] = item.level; WEBSITE_CONTENT_DEFAULTS[`program.${n}.detail`] = item.detail; WEBSITE_CONTENT_DEFAULTS[`program.${n}.subjects`] = item.subjects.join("\n"); });
 editableFacilities.forEach((item, index) => { const n = index + 1; WEBSITE_CONTENT_DEFAULTS[`facility.${n}.title`] = item.title; WEBSITE_CONTENT_DEFAULTS[`facility.${n}.text`] = item.text; WEBSITE_CONTENT_DEFAULTS[`facility.${n}.detail`] = item.detail; WEBSITE_CONTENT_DEFAULTS[`facility.${n}.points`] = item.points.join("\n"); });
+
+
+// Dedicated leadership messages, editable only through the Super Admin Website Content Manager.
+WEBSITE_CONTENT_GROUPS.push({
+  title: "Director & Principal Messages",
+  fields: [
+    ["director.eyebrow", "Director message label", "short"],
+    ["director.heading", "Director message heading", "short"],
+    ["director.message", "Director message", "long"],
+    ["principal.eyebrow", "Principal message label", "short"],
+    ["principal.heading", "Principal message heading", "short"],
+    ["principal.message", "Principal message", "long"]
+  ]
+});
+
+Object.assign(WEBSITE_CONTENT_DEFAULTS, {
+  "director.eyebrow": "MESSAGE FROM THE DIRECTOR",
+  "director.heading": "A Vision for Every Child",
+  "director.message": "At Sanskar Public School, our vision is to provide meaningful education that builds knowledge, character and confidence. We are committed to creating opportunities for every child to discover their abilities, develop strong values and prepare for a bright future.",
+  "principal.eyebrow": "MESSAGE FROM THE PRINCIPAL",
+  "principal.heading": "Learning with Purpose",
+  "principal.message": "We believe every child deserves a supportive environment where curiosity is encouraged, discipline is nurtured and learning is enjoyable. Our teachers and staff work together with parents to help students grow academically, socially and emotionally."
+});
