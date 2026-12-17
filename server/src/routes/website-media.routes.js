@@ -119,7 +119,7 @@ router.get("/public", async (req, res, next) => {
   }
 });
 
-router.use(requireAuth, requireRole("admin", "super_admin"), requirePasswordChanged, requirePermission("website.manage"));
+router.use(requireAuth, requireRole("super_admin"), requirePasswordChanged);
 
 router.get("/", async (req, res, next) => {
   try {
