@@ -34,6 +34,7 @@ import {
 import Login from "./pages/Login";
 import AdmissionEnquiry from "./components/AdmissionEnquiry";
 import StaffDirectory from "./components/StaffDirectory";
+import LeadershipMessages from "./components/LeadershipMessages";
 import "./App.css";
 import "./mobile-hero.css";
 
@@ -358,6 +359,8 @@ return (
           </div>
         </div>
       </section>
+
+      <LeadershipMessages content={websiteContent} />
 
       <section className="school-approach-section section-padding">
         <div className="container">
