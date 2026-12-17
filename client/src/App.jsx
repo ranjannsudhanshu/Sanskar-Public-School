@@ -66,6 +66,26 @@ const [currentUser, setCurrentUser] = useState(null);
 const [websiteMedia, setWebsiteMedia] = useState({});
 const [websiteContent, setWebsiteContent] = useState({});
 const wc = (key, fallback) => websiteContent[key] ?? fallback;
+const editableFacilities = facilities.map((item, index) => {
+  const n = index + 1;
+  return {
+    ...item,
+    title: wc(`facility.${n}.title`, item.title),
+    text: wc(`facility.${n}.text`, item.text),
+    detail: wc(`facility.${n}.detail`, item.detail),
+    points: wc(`facility.${n}.points`, item.points.join("\\n")).split("\\n").map((point) => point.trim()).filter(Boolean)
+  };
+});
+const editableClasses = classes.map((item, index) => {
+  const n = index + 1;
+  return {
+    ...item,
+    name: wc(`program.${n}.name`, item.name),
+    level: wc(`program.${n}.level`, item.level),
+    detail: wc(`program.${n}.detail`, item.detail),
+    subjects: wc(`program.${n}.subjects`, item.subjects.join("\\n")).split("\\n").map((subject) => subject.trim()).filter(Boolean)
+  };
+});
 const [publicNotices, setPublicNotices] = useState([]);
 const [schoolTiming, setSchoolTiming] = useState(null);
 
@@ -365,7 +385,7 @@ return (
 
           <div className="academic-explorer">
             <div className="academic-list" role="tablist" aria-label="Academic programmes">
-              {classes.map(item => (
+              {editableClasses.map(item => (
                 <button type="button" role="tab" aria-selected={activeAcademic === item.number}
                   aria-controls="academic-detail-content"
                   className={`academic-list-item ${activeAcademic === item.number ? "is-active" : ""}`}
@@ -378,7 +398,7 @@ return (
             </div>
             <div className="academic-detail-area" id="academic-detail-content" role="tabpanel">
               {activeAcademic ? (() => {
-                const item = classes.find(programme => programme.number === activeAcademic);
+                const item = editableClasses.find(programme => programme.number === activeAcademic);
                 return <article className="academic-detail-content">
                   {websiteMedia[item.imageKey]?.image_url && <img className="academic-programme-photo" src={websiteMedia[item.imageKey].image_url} alt={`${item.name} academic programme`} />}
                   <span className="section-eyebrow">{item.level} · LEARNING FOCUS</span>
@@ -408,7 +428,7 @@ return (
 
           <div className="facility-explorer">
             <div className="facility-list" role="tablist" aria-label="School facilities">
-              {facilities.map((item, index) => (
+              {editableFacilities.map((item, index) => (
                 <button
                   type="button"
                   role="tab"
@@ -434,7 +454,7 @@ return (
                   <div className="facility-placeholder-hint"><ArrowRight size={16}/> Select a facility to discover more</div>
                 </div>
               ) : (() => {
-                const item = facilities[activeFacility];
+                const item = editableFacilities[activeFacility];
                 const photo = websiteMedia[item.imageKey]?.image_url;
                 return <article className="facility-detail-content">
                   {photo && <div className="facility-detail-photo" style={{ backgroundImage: `url("${photo}")` }} />}
