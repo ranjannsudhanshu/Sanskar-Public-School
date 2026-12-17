@@ -253,10 +253,10 @@ return (
 
           <div className="hero-buttons">
             <a href="#admission-enquiry" className="btn btn-gold">
-              Admission Enquiry <ArrowRight size={18} />
+              {wc("home.admissionButton", "Admission Enquiry")} <ArrowRight size={18} />
             </a>
             <a href="#about" className="btn btn-outline">
-              Discover Our School
+              {wc("home.discoverButton", "Discover Our School")}
             </a>
           </div>
 
@@ -316,13 +316,13 @@ return (
               {wc("about.paragraph1", "At Sanskar Public School, education is about helping every child grow in knowledge, character and confidence. We want students to develop strong academic foundations while learning to communicate clearly, think independently, respect others and take responsibility for their actions.")}
             </p>
             <p>
-              Established in 2017, Sanskar Public School serves learners from Nursery to Class VIII. Our approach brings together classroom learning, regular practice, creative expression, physical activity and values-based guidance. We believe that children learn best when they feel encouraged to participate, ask questions and keep improving. We work to build a positive partnership with parents so that each child's learning journey receives attention at school and support at home.
+              {wc("about.paragraph2", "Established in 2017, Sanskar Public School serves learners from Nursery to Class VIII. Our approach brings together classroom learning, regular practice, creative expression, physical activity and values-based guidance. We believe that children learn best when they feel encouraged to participate, ask questions and keep improving. We work to build a positive partnership with parents so that each child's learning journey receives attention at school and support at home.")}
             </p>
 
             <div className="about-points">
-              <div><ShieldCheck /> Caring learning environment</div>
-              <div><Star /> Focus on values and discipline</div>
-              <div><Trophy /> Encouragement for every talent</div>
+              <div><ShieldCheck /> {wc("about.point1", "Caring learning environment")}</div>
+              <div><Star /> {wc("about.point2", "Focus on values and discipline")}</div>
+              <div><Trophy /> {wc("about.point3", "Encouragement for every talent")}</div>
             </div>
 
             <div className="school-identity-card" aria-label="Official school details">
@@ -333,7 +333,7 @@ return (
             </div>
 
             <a href="#academics" className="text-link">
-              Explore Our School <ArrowRight size={17} />
+              {wc("about.explore", "Explore Our School")} <ArrowRight size={17} />
             </a>
           </div>
         </div>
@@ -347,10 +347,10 @@ return (
             <p>{wc("approach.description", "Education is strongest when academic learning is supported by confidence, curiosity, good habits and a caring partnership between school and family.")}</p>
           </div>
           <div className="approach-grid">
-            <article><div><BookOpen/></div><h3>Strong Learning Foundations</h3><p>We emphasise clear concepts, reading, communication, number skills and regular practice so children can progress with confidence.</p></article>
-            <article><div><Users/></div><h3>Confidence & Participation</h3><p>Students should feel encouraged to ask questions, share ideas, take part in classroom activities and learn from one another.</p></article>
-            <article><div><ShieldCheck/></div><h3>Values & Responsibility</h3><p>Respect, honesty, discipline, kindness and responsibility are important habits that help children grow into thoughtful individuals.</p></article>
-            <article><div><Heart/></div><h3>School–Family Partnership</h3><p>Parents and teachers share an important role in a child's progress. Open communication helps support learning, attendance and positive habits.</p></article>
+            <article><div><BookOpen/></div><h3>{wc("approach.1.title", "Strong Learning Foundations")}</h3><p>{wc("approach.1.text", "We emphasise clear concepts, reading, communication, number skills and regular practice so children can progress with confidence.")}</p></article>
+            <article><div><Users/></div><h3>{wc("approach.2.title", "Confidence & Participation")}</h3><p>{wc("approach.2.text", "Students should feel encouraged to ask questions, share ideas, take part in classroom activities and learn from one another.")}</p></article>
+            <article><div><ShieldCheck/></div><h3>{wc("approach.3.title", "Values & Responsibility")}</h3><p>{wc("approach.3.text", "Respect, honesty, discipline, kindness and responsibility are important habits that help children grow into thoughtful individuals.")}</p></article>
+            <article><div><Heart/></div><h3>{wc("approach.4.title", "School–Family Partnership")}</h3><p>{wc("approach.4.text", "Parents and teachers share an important role in a child's progress. Open communication helps support learning, attendance and positive habits.")}</p></article>
           </div>
         </div>
       </section>
@@ -360,7 +360,7 @@ return (
           <div className="section-heading">
             <span className="section-eyebrow">{wc("academics.eyebrow", "LEARNING JOURNEY")}</span>
             <h2>{wc("academics.heading", "Our Academic Programmes")}</h2>
-            <p>Our school welcomes children from Nursery to Class VIII. Each stage is planned around age-appropriate learning goals—from early language and number readiness to stronger subject knowledge, study habits and independent thinking. Select a programme to explore its learning focus.</p>
+            <p>{wc("academics.description", "Our school welcomes children from Nursery to Class VIII. Each stage is planned around age-appropriate learning goals—from early language and number readiness to stronger subject knowledge, study habits and independent thinking. Select a programme to explore its learning focus.")}</p>
           </div>
 
           <div className="academic-explorer">
@@ -390,7 +390,7 @@ return (
               })() : <div className="academic-detail-placeholder">
                 <div className="facility-placeholder-icon"><BookOpen size={32}/></div>
                 <span className="section-eyebrow">OUR LEARNING JOURNEY</span>
-                <h3>Choose a programme to explore.</h3>
+                <h3>{wc("academics.placeholder", "Choose a programme to explore.")}</h3>
                 <p>Select Nursery, Kindergarten, Primary or Middle School from the list to see its learning focus and subjects.</p>
               </div>}
             </div>
@@ -403,7 +403,7 @@ return (
           <div className="section-heading">
             <span className="section-eyebrow">{wc("facilities.eyebrow", "A PLACE TO THRIVE")}</span>
             <h2>{wc("facilities.heading", "Explore Our Facilities")}</h2>
-            <p>Facilities and learning opportunities are meaningful when they help children learn, stay active and discover their interests. Explore the areas we focus on at Sanskar Public School.</p>
+            <p>{wc("facilities.description", "Facilities and learning opportunities are meaningful when they help children learn, stay active and discover their interests. Explore the areas we focus on at Sanskar Public School.")}</p>
           </div>
 
           <div className="facility-explorer">
@@ -429,8 +429,8 @@ return (
                 <div className="facility-detail-placeholder">
                   <div className="facility-placeholder-icon"><Building2 size={34}/></div>
                   <span className="section-eyebrow">DISCOVER SANSKAR</span>
-                  <h3>Everything You Need for a Brighter Learning Journey.</h3>
-                  <p>From engaging classrooms and digital learning to sports, creativity and student wellbeing, discover how our school environment supports children at every step. Choose a facility from the list to explore its features and benefits.</p>
+                  <h3>{wc("facilities.placeholder", "Everything You Need for a Brighter Learning Journey.")}</h3>
+                  <p>{wc("facilities.placeholderText", "From engaging classrooms and digital learning to sports, creativity and student wellbeing, discover how our school environment supports children at every step. Choose a facility from the list to explore its features and benefits.")}</p>
                   <div className="facility-placeholder-hint"><ArrowRight size={16}/> Select a facility to discover more</div>
                 </div>
               ) : (() => {
@@ -457,8 +457,8 @@ return (
         <div className="container">
           <div className="section-heading">
             <span className="section-eyebrow">SCHOOL UPDATES</span>
-            <h2>Latest <span>Notices & Announcements</span></h2>
-            <p>Important updates and announcements from Sanskar Public School.</p>
+            <h2>{wc("notices.heading", "Latest Notices & Announcements")}</h2>
+            <p>{wc("notices.description", "Important updates and announcements from Sanskar Public School.")}</p>
           </div>
           <div className="public-notices-grid">
             {publicNotices.map((notice) => <article className="public-notice-card" key={notice.id}>
@@ -477,11 +477,9 @@ return (
             <span className="section-eyebrow">{wc("message.eyebrow", "A MESSAGE FOR OUR COMMUNITY")}</span>
             <h2>{wc("message.heading", "Growing Together, Learning Together.")}</h2>
             <p>
-              Our commitment is to create an environment where students feel
-              valued, teachers feel inspired and families feel connected.
-              Together, we aim to give every child the encouragement to learn, the discipline to keep trying and the confidence to use their abilities in a positive way. We value the trust of parents and the dedication of our teachers in shaping a supportive school community.
+              {wc("message.text", "Our commitment is to create an environment where students feel valued, teachers feel inspired and families feel connected. Together, we aim to give every child the encouragement to learn, the discipline to keep trying and the confidence to use their abilities in a positive way. We value the trust of parents and the dedication of our teachers in shaping a supportive school community.")}
             </p>
-            <span className="message-signature">The Sanskar Public School Team</span>
+            <span className="message-signature">{wc("message.signature", "The Sanskar Public School Team")}</span>
           </div>
         </div>
       </section>
@@ -500,7 +498,7 @@ return (
     <StaffDirectory />
 
     <div className="management-footer">
-      <p>Dedicated people. Shared vision. Brighter futures.</p>
+      <p>{wc("management.footer", "Dedicated people. Shared vision. Brighter futures.")}</p>
     </div>
   </div>
 </section>
@@ -511,16 +509,16 @@ return (
           <div className="section-heading">
             <span className="section-eyebrow">{wc("gallery.eyebrow", "LIFE AT SANSKAR")}</span>
             <h2>{wc("gallery.heading", "Moments That Matter")}</h2>
-            <p>School life is made up of everyday achievements—new ideas understood, friendships formed, creative work shared and confidence gained. Our gallery is a window into the learning experiences and activities of the Sanskar community.</p>
+            <p>{wc("gallery.description", "School life is made up of everyday achievements—new ideas understood, friendships formed, creative work shared and confidence gained. Our gallery is a window into the learning experiences and activities of the Sanskar community.")}</p>
           </div>
 
           <div className="gallery-grid">
-            <div className="gallery-tile gallery-one" style={websiteMedia.gallery_1?.image_url ? { backgroundImage: `url("${websiteMedia.gallery_1.image_url}")` } : undefined}><span>Learning Together</span></div>
-            <div className="gallery-tile gallery-two" style={websiteMedia.gallery_2?.image_url ? { backgroundImage: `url("${websiteMedia.gallery_2.image_url}")` } : undefined}><span>Creative Minds</span></div>
-            <div className="gallery-tile gallery-three" style={websiteMedia.gallery_3?.image_url ? { backgroundImage: `url("${websiteMedia.gallery_3.image_url}")` } : undefined}><span>Celebrating Talent</span></div>
+            <div className="gallery-tile gallery-one" style={websiteMedia.gallery_1?.image_url ? { backgroundImage: `url("${websiteMedia.gallery_1.image_url}")` } : undefined}><span>{wc("gallery.caption1", "Learning Together")}</span></div>
+            <div className="gallery-tile gallery-two" style={websiteMedia.gallery_2?.image_url ? { backgroundImage: `url("${websiteMedia.gallery_2.image_url}")` } : undefined}><span>{wc("gallery.caption2", "Creative Minds")}</span></div>
+            <div className="gallery-tile gallery-three" style={websiteMedia.gallery_3?.image_url ? { backgroundImage: `url("${websiteMedia.gallery_3.image_url}")` } : undefined}><span>{wc("gallery.caption3", "Celebrating Talent")}</span></div>
           </div>
           <p className="gallery-note">
-            Explore moments from classroom learning, creative activities and school celebrations. The school team updates this gallery with photographs as they are made available.
+            {wc("gallery.note", "Explore moments from classroom learning, creative activities and school celebrations. The school team updates this gallery with photographs as they are made available.")}
           </p>
         </div>
       </section>
@@ -530,10 +528,10 @@ return (
           <div>
             <span className="section-eyebrow">{wc("admission.eyebrow", "TAKE THE FIRST STEP")}</span>
             <h2>{wc("admission.heading", "Your Child's Journey Starts Here.")}</h2>
-            <p>Looking for a supportive start to your child's education? Speak with our school team about classes from Nursery to VIII, the admission process, learning approach and the information you need before applying.</p>
+            <p>{wc("admission.description", "Looking for a supportive start to your child's education? Speak with our school team about classes from Nursery to VIII, the admission process, learning approach and the information you need before applying.")}</p>
           </div>
           <a href="#admission-enquiry" className="btn btn-gold">
-            Enquire About Admission <ArrowRight size={18} />
+            {wc("admission.button", "Enquire About Admission")} <ArrowRight size={18} />
           </a>
         </div>
       </section>
@@ -543,25 +541,25 @@ return (
           <div className="section-heading">
             <span className="section-eyebrow">{wc("contact.eyebrow", "GET IN TOUCH")}</span>
             <h2>{wc("contact.heading", "We'd Love to Hear From You")}</h2>
-            <p>We welcome parents and families who would like to know more about Sanskar Public School. Contact us for admission enquiries, class information, school facilities, visiting arrangements and general questions. Our team will be happy to guide you.</p>
+            <p>{wc("contact.description", "We welcome parents and families who would like to know more about Sanskar Public School. Contact us for admission enquiries, class information, school facilities, visiting arrangements and general questions. Our team will be happy to guide you.")}</p>
           </div>
 
           <div className="contact-grid">
             <div className="contact-card">
               <div className="contact-icon"><MapPin /></div>
               <h3>{wc("contact.addressTitle", "Visit Our School")}</h3>
-              <p>Sanskar Public School, Jigna Dubey, Bhore, Gopalganj, Bihar 841426</p>
-              <a className="contact-detail-link" href="https://www.google.com/maps/place/Sanskar+public+school+jigna+Dube/@26.4809451,84.0798037,19.28z/data=!4m6!3m5!1s0x3993b117d2af69df:0x297e122538239bbe!8m2!3d26.4806187!4d84.0802289!16s%2Fg%2F11h5653pr7?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">Get Directions <ArrowRight size={14} /></a>
+              <p>{wc("contact.address", "Sanskar Public School, Jigna Dubey, Bhore, Gopalganj, Bihar 841426")}</p>
+              <a className="contact-detail-link" href="https://www.google.com/maps/place/Sanskar+public+school+jigna+Dube/@26.4809451,84.0798037,19.28z/data=!4m6!3m5!1s0x3993b117d2af69df:0x297e122538239bbe!8m2!3d26.4806187!4d84.0802289!16s%2Fg%2F11h5653pr7?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">{wc("contact.directions", "Get Directions")} <ArrowRight size={14} /></a>
             </div>
             <div className="contact-card">
               <div className="contact-icon"><Phone /></div>
               <h3>{wc("contact.phoneTitle", "Call Us")}</h3>
-              <p>Contact the school office for enquiries.</p>
+              <p>{wc("contact.phoneText", "Contact the school office for enquiries.")}</p>
             </div>
             <div className="contact-card">
               <div className="contact-icon"><Mail /></div>
               <h3>{wc("contact.emailTitle", "Email Us")}</h3>
-              <p><a className="contact-detail-link" href="mailto:sanskarpubschool2017@gmail.com">sanskarpubschool2017@gmail.com</a></p>
+              <p><a className="contact-detail-link" href={`mailto:${wc("contact.email", "sanskarpubschool2017@gmail.com")}`}>{wc("contact.email", "sanskarpubschool2017@gmail.com")}</a></p>
             </div>
           </div>
           <AdmissionEnquiry />
@@ -580,8 +578,7 @@ return (
               </div>
             </a>
             <p>
-              Inspiring young minds through knowledge, values and opportunities
-              for a brighter tomorrow.
+              {wc("footer.tagline", "Inspiring young minds through knowledge, values and opportunities for a brighter tomorrow.")}
             </p>
             <div className="social-links" aria-label="Follow Sanskar Public School">
               <a href="https://www.facebook.com/share/1FuinbWy4h/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
@@ -607,7 +604,7 @@ return (
           </div>
 
           <div className="footer-links">
-            <h3>School</h3>
+            <h3>{wc("footer.school", "School")}</h3>
             <a href="#academics">Nursery – Class VIII</a>
             <a href="#admission-enquiry">Admissions</a>
             <a href="#contact">School Enquiry</a>
