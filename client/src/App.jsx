@@ -579,7 +579,7 @@ return (
               <p><a className="contact-detail-link" href={`mailto:${wc("contact.email", "sanskarpubschool2017@gmail.com")}`}>{wc("contact.email", "sanskarpubschool2017@gmail.com")}</a></p>
             </div>
           </div>
-          <AdmissionEnquiry />
+          <AdmissionEnquiry content={websiteContent} />
           <ContactMessageForm />
         </div>
       </section>
