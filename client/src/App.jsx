@@ -580,7 +580,7 @@ return (
             </div>
           </div>
           <AdmissionEnquiry content={websiteContent} />
-          <ContactMessageForm />
+          <ContactMessageForm content={websiteContent} />
         </div>
       </section>
 
@@ -653,7 +653,8 @@ return (
 }
 
 
-function ContactMessageForm() {
+function ContactMessageForm({ content = {} }) {
+  const wc = (key, fallback) => content[key] ?? fallback;
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState({ type: "", text: "" });
@@ -666,10 +667,10 @@ function ContactMessageForm() {
     setFeedback({ type: "", text: "" });
     try {
       const response = await api.post("/contact-messages", form);
-      setFeedback({ type: "success", text: response.data.message || "Your message has been sent successfully." });
+      setFeedback({ type: "success", text: response.data.message || wc("contactForm.success", "Your message has been sent successfully.") });
       setForm({ name: "", email: "", phone: "", message: "" });
     } catch (error) {
-      setFeedback({ type: "error", text: error.response?.data?.message || "Unable to send your message. Please try again." });
+      setFeedback({ type: "error", text: error.response?.data?.message || wc("contactForm.error", "Unable to send your message. Please try again.") });
     } finally {
       setSending(false);
     }
@@ -678,30 +679,30 @@ function ContactMessageForm() {
   return (
     <div className="contact-message-card">
       <div className="contact-message-heading">
-        <span className="section-eyebrow">SEND AN ENQUIRY</span>
-        <h3>Send Us a Message</h3>
-        <p>Share your question with our school team. We will get back to you.</p>
+        <span className="section-eyebrow">{wc("contactForm.eyebrow", "SEND AN ENQUIRY")}</span>
+        <h3>{wc("contactForm.heading", "Send Us a Message")}</h3>
+        <p>{wc("contactForm.intro", "Share your question with our school team. We will get back to you.")}</p>
       </div>
       <form className="contact-message-form" onSubmit={submit}>
         <label>
-          Your Name
-          <input name="name" value={form.name} onChange={update} placeholder="Enter your full name" minLength={2} maxLength={150} required />
+          {wc("contactForm.name", "Your Name")}
+          <input name="name" value={form.name} onChange={update} placeholder={wc("contactForm.namePlaceholder", "Enter your full name")} minLength={2} maxLength={150} required />
         </label>
         <label>
-          Email Address
-          <input type="email" name="email" value={form.email} onChange={update} placeholder="you@example.com" maxLength={255} required />
+          {wc("contactForm.email", "Email Address")}
+          <input type="email" name="email" value={form.email} onChange={update} placeholder={wc("contactForm.emailPlaceholder", "you@example.com")} maxLength={255} required />
         </label>
         <label>
-          Phone Number
-          <input type="tel" name="phone" value={form.phone} onChange={update} placeholder="Enter your phone number" minLength={7} maxLength={20} required />
+          {wc("contactForm.phone", "Phone Number")}
+          <input type="tel" name="phone" value={form.phone} onChange={update} placeholder={wc("contactForm.phonePlaceholder", "Enter your phone number")} minLength={7} maxLength={20} required />
         </label>
         <label className="contact-message-full">
-          Brief Message
-          <textarea name="message" value={form.message} onChange={update} placeholder="How can we help you?" minLength={5} maxLength={2000} rows={5} required />
+          {wc("contactForm.message", "Brief Message")}
+          <textarea name="message" value={form.message} onChange={update} placeholder={wc("contactForm.messagePlaceholder", "How can we help you?")} minLength={5} maxLength={2000} rows={5} required />
         </label>
         {feedback.text && <p className={`contact-message-feedback ${feedback.type}`} role="status">{feedback.text}</p>}
         <button className="btn btn-gold contact-message-submit" type="submit" disabled={sending}>
-          {sending ? "Sending..." : "Send Message"} <ArrowRight size={17} />
+          {sending ? wc("contactForm.sending", "Sending...") : wc("contactForm.send", "Send Message")} <ArrowRight size={17} />
         </button>
       </form>
     </div>
