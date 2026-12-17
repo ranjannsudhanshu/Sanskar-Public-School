@@ -10,8 +10,7 @@ const permissionGroups = [
   ["fees.manage", "Manage fees"], ["attendance.view", "View attendance"],
   ["attendance.manage", "Manage attendance"], ["exams.manage", "Manage exams"],
   ["results.manage", "Manage results"], ["timetable.manage", "Manage timetable"],
-  ["notices.manage", "Manage notices"], ["gallery.manage", "Manage gallery"],
-["reports.view", "View reports"]
+  ["gallery.manage", "Manage gallery"], ["reports.view", "View reports"]
 ];
 
 export default function AdminManagement() {
