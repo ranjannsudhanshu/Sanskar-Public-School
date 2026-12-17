@@ -296,7 +296,7 @@ return (
       <section className="about-section section-padding" id="about">
         <div className="container about-grid">
           <div className="about-visual">
-            <div className="about-image" style={websiteMedia.about?.image_url ? { backgroundImage: `url("${websiteMedia.about.image_url}")` } : undefined}></div>
+            <div className="about-image" style={{ ...(websiteMedia.about?.image_url ? { backgroundImage: `url("${websiteMedia.about.image_url}")` } : {}), "--mobile-about-image": websiteMedia.about_mobile?.image_url ? `url("${websiteMedia.about_mobile.image_url}")` : undefined }}></div>
             <div className="experience-card">
               <strong>2017</strong>
               <span>Our journey<br />of education began</span>
