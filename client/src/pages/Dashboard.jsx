@@ -167,7 +167,6 @@ function Dashboard({ user, onLogout }) {
       { id: "website-content", label: "Website Content", icon: Images },
       { id: "fees", label: "Fee Management", icon: Wallet },
       { id: "results", label: "Exam Results", icon: ClipboardCheck },
-      { id: "notices", label: "Notices", icon: Bell },
       { id: "attendance", label: "Attendance", icon: CalendarCheck },
       { id: "school-timing", label: "School Timing", icon: Clock3 },
       { id: "timetable", label: "Class Timetable", icon: CalendarDays },
@@ -181,7 +180,6 @@ function Dashboard({ user, onLogout }) {
       { id: "students", label: "Students", icon: GraduationCap },
       { id: "admissions", label: "Admissions", icon: ClipboardList },
       { id: "messages", label: "Messages", icon: Mail },
-      { id: "website-photos", label: "Website Photos", icon: Images },
       { id: "fees", label: "Fee Management", icon: Wallet },
       { id: "results", label: "Exam Results", icon: ClipboardCheck },
       { id: "notices", label: "Notices", icon: Bell },
@@ -579,7 +577,7 @@ if (isStudent) {
               {activeTab === "notices" && isStudent && <StudentRecords section="notices" notices={studentNotices} />}
               {activeTab === "timetable" && isStudent && <StudentRecords section="timetable" timetable={studentTimetable} />}
               {activeTab === "timetable" && (isAdmin || isSuperAdmin) && <SchoolOperations section="timetable" />}
-              {activeTab === "notices" && (isAdmin || isSuperAdmin) && <SchoolOperations section="notices" />}
+              {activeTab === "notices" && isSuperAdmin && <SchoolOperations section="notices" />}
               {activeTab === "school-timing" && (isAdmin || isSuperAdmin) && <SchoolOperations section="timing" />}
               {activeTab === "reports" && (isAdmin || isSuperAdmin) && <Reports />}
               {activeTab === "profile" && isStudent && renderProfile()}
