@@ -11,17 +11,19 @@ const groups = [
   { key:"support", title:"Support Staff", description:"Campus and school support team", icon:UserRound }
 ];
 
-export default function StaffDirectory() {
+export default function StaffDirectory({ content = {} }) {
+  const wc = (key, fallback) => content[key] ?? fallback;
+  const displayGroups = groups.map((group) => ({...group, title: wc(`staff.${group.key}.title`, group.title), description: wc(`staff.${group.key}.description`, group.description)}));
   const [staff,setStaff]=useState([]);
   const [selected,setSelected]=useState(null);
   const [profile,setProfile]=useState(null);
   useEffect(()=>{ api.get("/staff/public").then(r=>setStaff(r.data.staff||[])).catch(e=>console.error("Staff directory unavailable",e)); },[]);
   const grouped=useMemo(()=>Object.fromEntries(groups.map(g=>[g.key,staff.filter(s=>s.category===g.key)])),[staff]);
-  const activeGroup=groups.find(g=>g.key===selected);
+  const activeGroup=displayGroups.find(g=>g.key===selected);
   return (
     <div className="staff-directory staff-explorer">
-      <div className="staff-category-list" role="tablist" aria-label="Management and staff categories">
-        {groups.map(({key,title,description,icon:Icon})=>(
+      <div className="staff-category-list" role="tablist" aria-label={wc("staff.aria", "Management and staff categories")}>
+        {displayGroups.map(({key,title,description,icon:Icon})=>(
           <button type="button" role="tab" aria-selected={selected===key} aria-controls="staff-detail-content"
             className={`staff-category-row ${selected===key?"is-active":""}`} key={key} onClick={()=>setSelected(key)}>
             <span className="staff-category-icon"><Icon size={23}/></span>
@@ -34,14 +36,14 @@ export default function StaffDirectory() {
         {selected === null ? (
           <div className="staff-welcome-state">
             <div className="staff-welcome-icon"><Users size={34}/></div>
-            <span className="section-eyebrow">THE PEOPLE BEHIND OUR SUCCESS</span>
-            <h3>Meet the People Who Make a Difference.</h3>
-            <p>Our school is strengthened by committed leaders, caring teachers and a dedicated support team. Together, they guide, encourage and inspire every child to learn with confidence and grow with strong values.</p>
-            <div className="staff-welcome-hint"><ChevronRight size={16}/> Select a team from the list to meet our staff</div>
+            <span className="section-eyebrow">{wc("staff.welcomeEyebrow", "THE PEOPLE BEHIND OUR SUCCESS")}</span>
+            <h3>{wc("staff.welcomeHeading", "Meet the People Who Make a Difference.")}</h3>
+            <p>{wc("staff.welcomeText", "Our school is strengthened by committed leaders, caring teachers and a dedicated support team. Together, they guide, encourage and inspire every child to learn with confidence and grow with strong values.")}</p>
+            <div className="staff-welcome-hint"><ChevronRight size={16}/> {wc("staff.selectHint", "Select a team from the list to meet our staff")}</div>
           </div>
         ) : (
           <>
-            <div className="staff-group-heading"><div><span className="section-eyebrow">MEET OUR TEAM</span><h3>{activeGroup?.title}</h3><p>{activeGroup?.description}</p></div><span>{grouped[selected].length} profiles</span></div>
+            <div className="staff-group-heading"><div><span className="section-eyebrow">{wc("staff.meetTeam", "MEET OUR TEAM")}</span><h3>{activeGroup?.title}</h3><p>{activeGroup?.description}</p></div><span>{grouped[selected].length} {wc("staff.profiles", "profiles")}</span></div>
             {grouped[selected].length ? (
               <div className="staff-profile-grid">
                 {grouped[selected].map(person=>(
@@ -53,21 +55,21 @@ export default function StaffDirectory() {
                   </button>
                 ))}
               </div>
-            ) : <div className="staff-empty-state">Staff profiles for this category are being updated. Please check back soon.</div>}
+            ) : <div className="staff-empty-state">{wc("staff.empty", "Staff profiles for this category are being updated. Please check back soon.")}</div>}
           </>
         )}
       </section>
       {profile && <div className="staff-profile-overlay" role="presentation" onClick={()=>setProfile(null)}>
         <article className="staff-profile-modal" role="dialog" aria-modal="true" aria-label={profile.full_name} onClick={e=>e.stopPropagation()}>
-          <button className="staff-modal-close" onClick={()=>setProfile(null)} aria-label="Close profile"><X/></button>
+          <button className="staff-modal-close" onClick={()=>setProfile(null)} aria-label={wc("staff.close", "Close profile")}><X/></button>
           {profile.photo_url ? <img className="staff-modal-photo" src={profile.photo_url} alt={profile.full_name}/> : <div className="staff-modal-photo staff-avatar-fallback"><Users size={42}/></div>}
           <span className="section-eyebrow">SANSKAR PUBLIC SCHOOL</span><h3>{profile.full_name}</h3><strong className="staff-modal-designation">{profile.designation}</strong>
           <div className="staff-detail-list">
-            {profile.qualification && <p><b>Qualification</b><span>{profile.qualification}</span></p>}
-            {profile.subject && <p><b>Subject / Department</b><span>{profile.subject}</span></p>}
-            {Number(profile.experience_years)>0 && <p><b>Experience</b><span>{profile.experience_years} years</span></p>}
-            {profile.email && <p><b>Email</b><span>{profile.email}</span></p>}
-            {profile.phone && <p><b>Phone</b><span>{profile.phone}</span></p>}
+            {profile.qualification && <p><b>{wc("staff.qualification", "Qualification")}</b><span>{profile.qualification}</span></p>}
+            {profile.subject && <p><b>{wc("staff.subject", "Subject / Department")}</b><span>{profile.subject}</span></p>}
+            {Number(profile.experience_years)>0 && <p><b>{wc("staff.experience", "Experience")}</b><span>{profile.experience_years} years</span></p>}
+            {profile.email && <p><b>{wc("staff.email", "Email")}</b><span>{profile.email}</span></p>}
+            {profile.phone && <p><b>{wc("staff.phone", "Phone")}</b><span>{profile.phone}</span></p>}
           </div>
           {profile.bio && <p className="staff-modal-bio">{profile.bio}</p>}
         </article>
