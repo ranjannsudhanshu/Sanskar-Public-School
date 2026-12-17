@@ -154,6 +154,7 @@ const handleLogout = async () => {
   { label: wc("nav.facilities", "Facilities"), href: "#facilities", icon: Building2 },
   { label: wc("nav.management", "Management"), href: "#management", icon: Users },
   { label: wc("nav.gallery", "Gallery"), href: "#gallery", icon: Image },
+  { label: wc("nav.reviews", "Reviews"), href: "#reviews", icon: Star },
   ...(publicNotices.length ? [{ label: wc("nav.notices", "Notices"), href: "#notices", icon: Bell }] : []),
   { label: wc("nav.contact", "Contact"), href: "#contact", icon: PhoneCall }
 ];
@@ -541,6 +542,33 @@ return (
           <p className="gallery-note">
             {wc("gallery.note", "Explore moments from classroom learning, creative activities and school celebrations. The school team updates this gallery with photographs as they are made available.")}
           </p>
+        </div>
+      </section>
+
+      <section className="reviews-section section-padding" id="reviews">
+        <div className="container">
+          <div className="section-heading">
+            <span className="section-eyebrow">{wc("reviews.eyebrow", "PARENT & COMMUNITY FEEDBACK")}</span>
+            <h2>{wc("reviews.heading", "Your Experience Matters")}</h2>
+            <p>{wc("reviews.description", "Choosing a school is an important decision for every family. Read feedback shared by parents and guardians on Google, or share your own genuine experience with Sanskar Public School.")}</p>
+          </div>
+
+          <div className="reviews-panel">
+            <div className="reviews-stars" aria-label="Google reviews">
+              {[1, 2, 3, 4, 5].map((star) => <Star key={star} size={25} fill="currentColor" />)}
+            </div>
+            <h3>{wc("reviews.calloutHeading", "Have you been part of the Sanskar community?")}</h3>
+            <p>{wc("reviews.calloutText", "Parents and guardians are welcome to share honest feedback about their experience. Your review can help other families make an informed decision.")}</p>
+            <a
+              className="btn btn-gold reviews-google-button"
+              href="https://www.google.com/maps/place/Sanskar+public+school+jigna+Dube/@26.4809451,84.0798037,19.28z/data=!4m6!3m5!1s0x3993b117d2af69df:0x297e122538239bbe!8m2!3d26.4806187!4d84.0802289!16s%2Fg%2F11h5653pr7?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {wc("reviews.googleButton", "Read & Write Google Reviews")} <ArrowRight size={17} />
+            </a>
+            <span className="reviews-note">{wc("reviews.note", "Reviews open on Google. Please share only your genuine experience; no sample or fabricated testimonials are displayed here.")}</span>
+          </div>
         </div>
       </section>
 
