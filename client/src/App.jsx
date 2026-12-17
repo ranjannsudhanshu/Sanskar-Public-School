@@ -239,7 +239,7 @@ return (
 </header>
 
 
-      <section className="hero-section" id="home" style={{ ...(websiteMedia.home_hero?.image_url ? { backgroundImage: `url("${websiteMedia.home_hero.image_url}")` } : {}), "--mobile-hero-image": 'url("/images/sanskar-school-hero-mobile.webp")' }}>
+      <section className="hero-section" id="home" style={{ ...(websiteMedia.home_hero?.image_url ? { backgroundImage: `url("${websiteMedia.home_hero.image_url}")` } : {}), "--mobile-hero-image": websiteMedia.home_hero_mobile?.image_url ? `url("${websiteMedia.home_hero_mobile.image_url}")` : undefined }}>
         <div className="hero-overlay"></div>
         <div className="container hero-content">
           <p>
