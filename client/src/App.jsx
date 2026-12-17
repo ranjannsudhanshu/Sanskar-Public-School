@@ -489,10 +489,7 @@ return (
     <div className="section-heading">
       <span className="section-eyebrow">{wc("management.eyebrow", "THE PEOPLE BEHIND SANSKAR")}</span>
       <h2>{wc("management.heading", "Our Management & Staff")}</h2>
-      <p>
-        Meet the leadership, educators and dedicated team working
-        together to create a better learning environment.
-      </p>
+      <p>{wc("management.description", "Meet the leadership, educators and dedicated team working together to create a better learning environment.")}</p>
     </div>
 
     <StaffDirectory />
