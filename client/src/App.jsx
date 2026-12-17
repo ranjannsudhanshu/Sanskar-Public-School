@@ -35,6 +35,7 @@ import Login from "./pages/Login";
 import AdmissionEnquiry from "./components/AdmissionEnquiry";
 import StaffDirectory from "./components/StaffDirectory";
 import "./App.css";
+import "./mobile-hero.css";
 
 const facilities = [
   { icon: <Monitor />, imageKey: "facility_classrooms", title: "Classroom Learning", text: "A structured and supportive classroom environment for everyday learning.", detail: "Students build strong foundations through guided lessons, classroom interaction, practice and regular encouragement. The focus is on understanding concepts, asking questions and learning with confidence.", points: ["Teacher-guided lessons and explanations", "Clear understanding of basic concepts", "Reading, writing and communication practice", "Mathematical thinking and everyday problem-solving", "Classroom discussions and asking questions", "Regular revision and learning reinforcement", "Concentration, listening and participation", "Confidence, discipline and independent study habits"] },
@@ -238,7 +239,7 @@ return (
 </header>
 
 
-      <section className="hero-section" id="home" style={websiteMedia.home_hero?.image_url ? { backgroundImage: `url("${websiteMedia.home_hero.image_url}")` } : undefined}>
+      <section className="hero-section" id="home" style={{ ...(websiteMedia.home_hero?.image_url ? { backgroundImage: `url("${websiteMedia.home_hero.image_url}")` } : {}), "--mobile-hero-image": 'url("/images/sanskar-school-hero-mobile.webp")' }}>
         <div className="hero-overlay"></div>
         <div className="container hero-content">
           <p>
