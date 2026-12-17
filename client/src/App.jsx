@@ -512,7 +512,7 @@ return (
       <p>{wc("management.description", "Meet the leadership, educators and dedicated team working together to create a better learning environment.")}</p>
     </div>
 
-    <StaffDirectory />
+    <StaffDirectory content={websiteContent} />
 
     <div className="management-footer">
       <p>{wc("management.footer", "Dedicated people. Shared vision. Brighter futures.")}</p>
