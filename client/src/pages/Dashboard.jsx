@@ -35,6 +35,7 @@ import "./Dashboard.css";
 import Admissions from "./Admissions";
 import Messages from "./Messages";
 import WebsitePhotos from "./WebsitePhotos";
+import WebsiteContent from "./WebsiteContent";
 import StaffManagement from "./StaffManagement";
 import AdminManagement from "./AdminManagement";
 import StudentManagement from "./StudentManagement";
@@ -163,7 +164,7 @@ function Dashboard({ user, onLogout }) {
       { id: "students", label: "Students", icon: GraduationCap },
       { id: "admissions", label: "Admissions", icon: ClipboardList },
       { id: "messages", label: "Messages", icon: Mail },
-      { id: "website-photos", label: "Website Photos", icon: Images },
+      { id: "website-content", label: "Website Content", icon: Images },
       { id: "fees", label: "Fee Management", icon: Wallet },
       { id: "results", label: "Exam Results", icon: ClipboardCheck },
       { id: "notices", label: "Notices", icon: Bell },
@@ -561,7 +562,8 @@ if (isStudent) {
               {activeTab === "students" && (isAdmin || isSuperAdmin) && <StudentManagement canCreate={true} canManage={true} />}
               {activeTab === "admissions" && (isAdmin || isSuperAdmin) && <Admissions />}
               {activeTab === "messages" && (isAdmin || isSuperAdmin) && <Messages />}
-              {activeTab === "website-photos" && (isAdmin || isSuperAdmin) && <WebsitePhotos />}
+              {activeTab === "website-content" && isSuperAdmin && <WebsiteContent />}
+              {activeTab === "website-photos" && isSuperAdmin && <WebsitePhotos />}
               {activeTab === "staff-management" && (isAdmin || isSuperAdmin) && <StaffManagement />}
               {activeTab === "teacher-management" && (isAdmin || isSuperAdmin) && <TeacherManagement />}
               {activeTab === "teacher-workspace" && isTeacher && <TeacherPortal />}
