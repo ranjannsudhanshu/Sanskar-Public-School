@@ -8,7 +8,8 @@ const photoGroups = [
   { title: "Homepage & About", items: [
     { key: "home_hero", label: "Homepage Banner (Desktop)", hint: "Large background image at the top of the homepage on desktop." },
     { key: "home_hero_mobile", label: "Homepage Banner (Mobile)", hint: "Portrait image shown only on phones. Upload a vertical version; replacing it here updates the mobile homepage without changing desktop." },
-    { key: "about", label: "About School Photo", hint: "Main photo in the About section." }
+    { key: "about", label: "About School Photo", hint: "Main photo in the About section." },
+    { key: "about_mobile", label: "About School Photo (Mobile)", hint: "Separate portrait photo for the About section on phones. Replacing this does not change the desktop About photo." }
   ]},
   { title: "Academic Programmes", items: [
     { key: "academic_nursery", label: "Nursery", hint: "Photo displayed with the Nursery programme." },
