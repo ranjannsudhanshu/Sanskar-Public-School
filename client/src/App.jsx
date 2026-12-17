@@ -182,9 +182,9 @@ return (
       <div className="topbar">
         <div className="container topbar-inner">
           <span className="topbar-right">
-            <Clock size={14} /> Monday – Saturday
+            <Clock size={14} /> {wc("header.days", "Monday – Saturday")}
             <span className="topbar-divider">|</span>
-            <Mail size={14} /> <a href="mailto:sanskarpubschool2017@gmail.com">sanskarpubschool2017@gmail.com</a>
+            <Mail size={14} /> <a href="mailto:sanskarpubschool2017@gmail.com">{wc("header.email", "sanskarpubschool2017@gmail.com")}</a>
           </span>
         </div>
       </div>
@@ -197,8 +197,8 @@ return (
       </div>
 
       <div className="brand-text">
-        <strong>SANSKAR</strong>
-        <span>PUBLIC SCHOOL</span>
+        <strong>{wc("brand.name", "SANSKAR")}</strong>
+        <span>{wc("brand.type", "PUBLIC SCHOOL")}</span>
       </div>
     </a>
 
@@ -234,7 +234,7 @@ return (
           }}
         >
           <LogOut size={16} />
-          Logout
+          {wc("nav.logout", "Logout")}
         </button>
       ) : (
         <button
@@ -246,7 +246,7 @@ return (
           }}
         >
           <LogIn size={16} />
-          Login Portal
+          {wc("nav.login", "Login Portal")}
         </button>
       )}
 
@@ -255,7 +255,7 @@ return (
         className="nav-admission"
         onClick={closeMenu}
       >
-        Admission Enquiry
+        {wc("nav.admission", "Admission Enquiry")}
         <ArrowRight size={16} />
       </a>
 
@@ -323,8 +323,8 @@ return (
           <div className="about-visual">
             <div className="about-image" style={{ ...(websiteMedia.about?.image_url ? { backgroundImage: `url("${websiteMedia.about.image_url}")` } : {}), "--mobile-about-image": `url("${websiteMedia.about_mobile?.image_url || websiteMedia.about?.image_url || ""}")` }}></div>
             <div className="experience-card">
-              <strong>2017</strong>
-              <span>Our journey<br />of education began</span>
+              <strong>{wc("identity.year", "2017")}</strong>
+              <span>{wc("about.experience", "Our journey\nof education began").split("\\n").map((line, index) => <span key={index}>{index > 0 && <br/>}{line}</span>)}</span>
             </div>
             <div className="about-image-decoration"></div>
           </div>
@@ -346,10 +346,10 @@ return (
             </div>
 
             <div className="school-identity-card" aria-label="Official school details">
-              <div><span>School Registration No.</span><strong>SSA/GPJ324</strong></div>
-              <div><span>UDISE Code</span><strong>10150300703</strong></div>
-              <div><span>Board</span><strong>CBSE</strong></div>
-              <div><span>Medium of Instruction</span><strong>English Medium</strong></div>
+              <div><span>{wc("identity.registrationLabel", "School Registration No.")}</span><strong>{wc("identity.registrationValue", "SSA/GPJ324")}</strong></div>
+              <div><span>{wc("identity.udiseLabel", "UDISE Code")}</span><strong>{wc("identity.udiseValue", "10150300703")}</strong></div>
+              <div><span>{wc("identity.boardLabel", "Board")}</span><strong>{wc("identity.boardValue", "CBSE")}</strong></div>
+              <div><span>{wc("identity.mediumLabel", "Medium of Instruction")}</span><strong>{wc("identity.mediumValue", "English Medium")}</strong></div>
             </div>
 
             <a href="#academics" className="text-link">
@@ -384,7 +384,7 @@ return (
           </div>
 
           <div className="academic-explorer">
-            <div className="academic-list" role="tablist" aria-label="Academic programmes">
+            <div className="academic-list" role="tablist" aria-label={wc("academics.aria", "Academic programmes")}>
               {editableClasses.map(item => (
                 <button type="button" role="tab" aria-selected={activeAcademic === item.number}
                   aria-controls="academic-detail-content"
@@ -401,17 +401,17 @@ return (
                 const item = editableClasses.find(programme => programme.number === activeAcademic);
                 return <article className="academic-detail-content">
                   {websiteMedia[item.imageKey]?.image_url && <img className="academic-programme-photo" src={websiteMedia[item.imageKey].image_url} alt={`${item.name} academic programme`} />}
-                  <span className="section-eyebrow">{item.level} · LEARNING FOCUS</span>
+                  <span className="section-eyebrow">{item.level} · {wc("academics.focusSuffix", "LEARNING FOCUS")}</span>
                   <h3>{item.name}</h3>
                   <p>{item.detail}</p>
-                  <h4>Learning areas</h4>
+                  <h4>{wc("academics.learningAreas", "Learning areas")}</h4>
                   <div className="detail-topic-grid">{item.subjects.map(topic => <span key={topic}><CheckCircle2 size={16}/>{topic}</span>)}</div>
                 </article>;
               })() : <div className="academic-detail-placeholder">
                 <div className="facility-placeholder-icon"><BookOpen size={32}/></div>
-                <span className="section-eyebrow">OUR LEARNING JOURNEY</span>
+                <span className="section-eyebrow">{wc("academics.placeholderEyebrow", "OUR LEARNING JOURNEY")}</span>
                 <h3>{wc("academics.placeholder", "Choose a programme to explore.")}</h3>
-                <p>Select Nursery, Kindergarten, Primary or Middle School from the list to see its learning focus and subjects.</p>
+                <p>{wc("academics.selectHint", "Select Nursery, Kindergarten, Primary or Middle School from the list to see its learning focus and subjects.")}</p>
               </div>}
             </div>
           </div>
@@ -427,7 +427,7 @@ return (
           </div>
 
           <div className="facility-explorer">
-            <div className="facility-list" role="tablist" aria-label="School facilities">
+            <div className="facility-list" role="tablist" aria-label={wc("facilities.aria", "School facilities")}>
               {editableFacilities.map((item, index) => (
                 <button
                   type="button"
@@ -448,10 +448,10 @@ return (
               {activeFacility === null ? (
                 <div className="facility-detail-placeholder">
                   <div className="facility-placeholder-icon"><Building2 size={34}/></div>
-                  <span className="section-eyebrow">DISCOVER SANSKAR</span>
+                  <span className="section-eyebrow">{wc("facilities.discoverEyebrow", "DISCOVER SANSKAR")}</span>
                   <h3>{wc("facilities.placeholder", "Everything You Need for a Brighter Learning Journey.")}</h3>
                   <p>{wc("facilities.placeholderText", "From engaging classrooms and digital learning to sports, creativity and student wellbeing, discover how our school environment supports children at every step. Choose a facility from the list to explore its features and benefits.")}</p>
-                  <div className="facility-placeholder-hint"><ArrowRight size={16}/> Select a facility to discover more</div>
+                  <div className="facility-placeholder-hint"><ArrowRight size={16}/> {wc("facilities.selectHint", "Select a facility to discover more")}</div>
                 </div>
               ) : (() => {
                 const item = editableFacilities[activeFacility];
@@ -460,12 +460,12 @@ return (
                   {photo && <div className="facility-detail-photo" style={{ backgroundImage: `url("${photo}")` }} />}
                   <div className="facility-detail-heading">
                     <div className="facility-icon">{item.icon}</div>
-                    <div><span className="section-eyebrow">LEARNING & STUDENT DEVELOPMENT</span><h3>{item.title}</h3></div>
+                    <div><span className="section-eyebrow">{wc("facilities.detailEyebrow", "LEARNING & STUDENT DEVELOPMENT")}</span><h3>{item.title}</h3></div>
                   </div>
                   <p className="facility-detail-description">{item.detail}</p>
-                  <h4>What students can gain</h4>
+                  <h4>{wc("facilities.gainHeading", "What students can gain")}</h4>
                   <div className="detail-topic-grid">{item.points.map(point => <span key={point}><CheckCircle2 size={16}/>{point}</span>)}</div>
-                  <p className="detail-note">Specific equipment, available resources and activity schedules may vary. Please contact the school office for the latest details.</p>
+                  <p className="detail-note">{wc("facilities.detailNote", "Specific equipment, available resources and activity schedules may vary. Please contact the school office for the latest details.")}</p>
                 </article>;
               })()}
             </div>
@@ -482,7 +482,7 @@ return (
           </div>
           <div className="public-notices-grid">
             {publicNotices.map((notice) => <article className="public-notice-card" key={notice.id}>
-              <span>{notice.category || "General"}{notice.publish_date ? " · " + new Date(notice.publish_date).toLocaleDateString("en-IN") : ""}</span>
+              <span>{notice.category || wc("notices.general", "General")}{notice.publish_date ? " · " + new Date(notice.publish_date).toLocaleDateString("en-IN") : ""}</span>
               <h3>{notice.title}</h3>
               {notice.description && <p>{notice.description}</p>}
             </article>)}
@@ -597,7 +597,7 @@ return (
             <p>
               {wc("footer.tagline", "Inspiring young minds through knowledge, values and opportunities for a brighter tomorrow.")}
             </p>
-            <div className="social-links" aria-label="Follow Sanskar Public School">
+            <div className="social-links" aria-label={wc("footer.followLabel", "Follow Sanskar Public School")}>
               <a href="https://www.facebook.com/share/1FuinbWy4h/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21h3.4Z"/></svg>
               </a>
@@ -612,39 +612,39 @@ return (
 
           <div className="footer-links">
             <h3>{wc("footer.quickLinks", "Quick Links")}</h3>
-            <a href="#about">About Us</a>
-            <a href="#academics">Academics</a>
-            <a href="#facilities">Facilities</a>
-            <a href="#gallery">Gallery</a>
-            {publicNotices.length > 0 && <a href="#notices">Notices</a>}
-            <a href="#contact">Contact</a>
+            <a href="#about">{wc("footer.aboutLink", "About Us")}</a>
+            <a href="#academics">{wc("footer.academicsLink", "Academics")}</a>
+            <a href="#facilities">{wc("footer.facilitiesLink", "Facilities")}</a>
+            <a href="#gallery">{wc("footer.galleryLink", "Gallery")}</a>
+            {publicNotices.length > 0 && <a href="#notices">{wc("footer.noticesLink", "Notices")}</a>}
+            <a href="#contact">{wc("footer.contactLink", "Contact")}</a>
           </div>
 
           <div className="footer-links">
             <h3>{wc("footer.school", "School")}</h3>
-            <a href="#academics">Nursery – Class VIII</a>
-            <a href="#admission-enquiry">Admissions</a>
-            <a href="#contact">School Enquiry</a>
+            <a href="#academics">{wc("footer.classesLink", "Nursery – Class VIII")}</a>
+            <a href="#admission-enquiry">{wc("footer.admissionsLink", "Admissions")}</a>
+            <a href="#contact">{wc("footer.enquiryLink", "School Enquiry")}</a>
           </div>
 
           <div className="footer-links footer-school-details">
             <h3>{wc("footer.details", "School Details")}</h3>
-            <p>Registration: SSA/GPJ324</p>
-            <p>UDISE: 10150300703</p>
-            <p>CBSE · English Medium</p>
+            <p>{wc("footer.registration", "Registration: SSA/GPJ324")}</p>
+            <p>{wc("footer.udise", "UDISE: 10150300703")}</p>
+            <p>{wc("footer.boardMedium", "CBSE · English Medium")}</p>
           </div>
 
           <div className="footer-links">
             <h3>{wc("footer.hours", "School Hours")}</h3>
-            <p>{schoolTiming?.enabled && schoolTiming.working_days?.length ? schoolTiming.working_days.join(" – ") : "School days"}</p>
-            <p>{schoolTiming?.enabled ? `${schoolTiming.start_time} – ${schoolTiming.end_time}` : "Contact the school office for timings."}</p>
+            <p>{schoolTiming?.enabled && schoolTiming.working_days?.length ? schoolTiming.working_days.join(" – ")  : wc("footer.schoolDays", "School days")}</p>
+            <p>{schoolTiming?.enabled ? `${schoolTiming.start_time} – ${schoolTiming.end_time}` : wc("footer.schoolHoursFallback", "Contact the school office for timings.")}</p>
           </div>
         </div>
 
         <div className="footer-bottom">
           <div className="container footer-bottom-inner">
-            <span>© {new Date().getFullYear()} Sanskar Public School. All rights reserved.</span>
-            <span className="footer-credit">Made with <Heart size={13} fill="currentColor" aria-label="love" /> by <a href="https://github.com/srcyberlabs" target="_blank" rel="noopener noreferrer">SR CyberLabs</a></span>
+            <span>© {new Date().getFullYear()} {wc("footer.copyright", "Sanskar Public School. All rights reserved.")}</span>
+            <span className="footer-credit">Made with <Heart size={13} fill="currentColor" aria-label="love" /> by <a href="https://github.com/srcyberlabs" target="_blank" rel="noopener noreferrer">{wc("footer.creditName", "SR CyberLabs")}</a></span>
           </div>
         </div>
       </footer>
