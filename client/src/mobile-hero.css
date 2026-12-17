@@ -1,17 +1,65 @@
-/* Mobile-only portrait hero image. Desktop continues using the original admin-managed image. */
+/* Mobile-only responsive hero image with the same homepage copy and calls to action. */
 @media (max-width: 700px) {
   .hero-section {
-    height: calc(100svh - 104px) !important;
-    min-height: 560px !important;
+    height: auto !important;
+    min-height: max(720px, calc(100svh - 104px)) !important;
     background-image: var(--mobile-hero-image) !important;
     background-size: cover !important;
     background-position: center center !important;
     background-repeat: no-repeat !important;
+    align-items: flex-end !important;
+    display: flex !important;
   }
 
-  .hero-section .hero-overlay,
-  .hero-section .hero-content,
-  .hero-section .hero-side-text {
-    display: none !important;
+  .hero-section .hero-overlay {
+    display: block !important;
+    background: linear-gradient(180deg, rgba(7, 24, 48, .08) 0%, rgba(7, 24, 48, .18) 38%, rgba(7, 24, 48, .88) 100%) !important;
+  }
+
+  .hero-section .hero-content {
+    display: block !important;
+    position: relative;
+    z-index: 2;
+    width: calc(100% - 34px) !important;
+    margin: auto auto 0 !important;
+    padding: 220px 0 24px !important;
+    text-align: center !important;
+  }
+
+  .hero-section .hero-content > p {
+    display: block !important;
+    max-width: 540px !important;
+    margin: 0 auto !important;
+    color: #fff !important;
+    font-size: clamp(14px, 3.8vw, 17px) !important;
+    line-height: 1.55 !important;
+    font-weight: 600;
+    text-shadow: 0 2px 8px rgba(0,0,0,.7);
+  }
+
+  .hero-section .hero-buttons {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: center !important;
+    gap: 10px !important;
+    margin: 17px auto 0 !important;
+  }
+
+  .hero-section .hero-bottom {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin: 17px auto 0 !important;
+    color: #fff !important;
+    font-size: 9px !important;
+  }
+
+  .hero-section .hero-side-text { display: none !important; }
+
+  .about-visual .about-image {
+    background-image: var(--mobile-about-image) !important;
+    background-size: cover !important;
+    background-position: center center !important;
   }
 }
