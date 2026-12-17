@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sanskar-public-school-two.vercel.app/sitemap.xml
