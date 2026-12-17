@@ -1,0 +1,17 @@
+/* Mobile-only portrait hero image. Desktop continues using the original admin-managed image. */
+@media (max-width: 700px) {
+  .hero-section {
+    height: calc(100svh - 104px) !important;
+    min-height: 560px !important;
+    background-image: var(--mobile-hero-image) !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+  }
+
+  .hero-section .hero-overlay,
+  .hero-section .hero-content,
+  .hero-section .hero-side-text {
+    display: none !important;
+  }
+}
