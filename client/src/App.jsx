@@ -679,7 +679,7 @@ function ContactMessageForm({ content = {} }) {
   return (
     <div className="contact-message-card">
       <div className="contact-message-heading">
-        <span className="section-eyebrow">{wc("contactForm.eyebrow", "SEND AN ENQUIRY")}</span>
+        <span className="section-eyebrow">{wc("contactForm.eyebrow", "{wc("contactForm.eyebrow", "SEND AN ENQUIRY")}")}</span>
         <h3>{wc("contactForm.heading", "Send Us a Message")}</h3>
         <p>{wc("contactForm.intro", "Share your question with our school team. We will get back to you.")}</p>
       </div>
