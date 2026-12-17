@@ -32,7 +32,7 @@ router.get("/", async (req, res, next) => {
 
 router.put("/", async (req, res, next) => {
   const parsed = z.object({
-    content: z.record(z.string().max(160), z.string().max(6000)).refine((value) => Object.keys(value).length <= 250, "Too many content fields")
+    content: z.record(z.string().max(160), z.string().max(6000)).refine((value) => Object.keys(value).length <= 400, "Too many content fields (maximum 400)")
   }).safeParse(req.body);
 
   if (!parsed.success) {
