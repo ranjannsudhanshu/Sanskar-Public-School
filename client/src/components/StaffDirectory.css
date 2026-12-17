@@ -25,3 +25,15 @@
 .staff-welcome-state h3{font-size:clamp(24px,3vw,32px);line-height:1.2;color:#19344b;margin:12px 0}
 .staff-welcome-state>p{font-size:15px;line-height:1.8;color:#64758a;margin:0;max-width:560px}
 .staff-welcome-hint{display:flex;align-items:center;gap:8px;margin-top:25px;padding:11px 15px;border-radius:999px;background:#fff5df;color:#8b692d;font-size:13px;font-weight:700}
+
+
+/* Separate Director and Principal message cards */
+.leadership-messages{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:2px}
+.leadership-message-card{min-width:0;padding:clamp(20px,2.5vw,30px);border:1px solid #e3e9f0;border-radius:18px;background:linear-gradient(145deg,#fff,#f8fafc);box-shadow:0 12px 30px #102b4e0a}
+.leadership-message-person{display:flex;align-items:center;gap:15px;margin-bottom:17px}
+.leadership-message-person img,.leadership-message-avatar{width:76px;height:76px;flex:0 0 76px;border-radius:50%;object-fit:cover;background:#edf3f8;color:#466b86;display:grid;place-items:center}
+.leadership-message-person h3{margin:5px 0 7px;color:#19344b;font-size:clamp(19px,2vw,24px)}
+.leadership-message-person strong,.leadership-message-person small{display:block;color:#536b80;font-size:13px;line-height:1.5}
+.leadership-message-person small{color:#7a8998}
+.leadership-message-card>p{margin:0;color:#64758a;font-size:14px;line-height:1.85}
+@media(max-width:700px){.leadership-messages{grid-template-columns:1fr}}
